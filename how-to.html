@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c22">
+  <meta name="description" content="The complete LearnSpace user guide: accounts, courses, subjects, lessons, materials, activities, grades, calendar, notifications, search, profile, and role-based tools.">
+  <title>How to Use LearnSpace — Complete User Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="public-page guide-page">
+    <header class="public-header guide-site-header">
+      <a class="brand" href="index.html"><span class="brand-mark">L</span><span><span class="brand-name">LearnSpace</span><span class="brand-caption">Learning workspace</span></span></a>
+      <nav class="public-nav" aria-label="Public navigation">
+        <a href="index.html#what-is-lms">What is LMS</a>
+        <a href="index.html#features">Features</a>
+        <a href="#guide-start" aria-current="page">How to use</a>
+        <a href="index.html#roles">For roles</a>
+        <a href="index.html#about">About</a>
+      </nav>
+      <a class="btn small" href="index.html#signin">Sign in <span aria-hidden="true">→</span></a>
+    </header>
+
+    <main>
+      <section class="guide-hero" id="guide-start">
+        <div>
+          <div class="eyebrow">Complete user guide</div>
+          <h1>LearnSpace,<br>step by step.</h1>
+          <p>Learn how to use the workspace, find your course content, submit activities, track progress, and manage your academic information. Follow the guide from top to bottom or jump to the feature you need.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#account">Create or access your account <span aria-hidden="true">→</span></a>
+            <a class="btn secondary" href="#topics">Browse all topics</a>
+          </div>
+        </div>
+        <aside class="guide-hero-card">
+          <span class="badge">LearnSpace workflow</span>
+          <h2>From sign-in to progress</h2>
+          <ol>
+            <li><strong>Sign in</strong><span>Use your registered email and password.</span></li>
+            <li><strong>Join or open a course</strong><span>Enroll from Explore or continue a current course.</span></li>
+            <li><strong>Learn and submit</strong><span>Complete lessons and send activity responses.</span></li>
+            <li><strong>Review and plan</strong><span>Check grades, deadlines, notifications, and saved items.</span></li>
+          </ol>
+        </aside>
+      </section>
+
+      <div class="guide-layout" id="topics">
+        <aside class="guide-toc" aria-label="Guide contents">
+          <div class="guide-toc-card">
+            <div class="eyebrow">On this page</div>
+            <nav>
+              <a href="#overview">1. Overview and roles</a>
+              <a href="#account">2. Account access</a>
+              <a href="#navigation">3. Navigation</a>
+              <a href="#dashboard">4. Home and dashboard</a>
+              <a href="#courses">5. Courses and enrollment</a>
+              <a href="#subjects">6. Subjects and lessons</a>
+              <a href="#materials">7. Materials and uploads</a>
+              <a href="#search">8. Global search</a>
+              <a href="#activities">9. Activities and submissions</a>
+              <a href="#progress">10. Progress and grades</a>
+              <a href="#calendar">11. Calendar and reminders</a>
+              <a href="#announcements">12. Announcements and notifications</a>
+              <a href="#bookmarks">13. Bookmarks</a>
+              <a href="#profile">14. Profile and account</a>
+              <a href="#instructors">15. Instructor workflow</a>
+              <a href="#admins">16. Administrator workflow</a>
+              <a href="#security">17. Privacy and security</a>
+              <a href="#troubleshooting">18. Help and troubleshooting</a>
+            </nav>
+          </div>
+          <a class="guide-toc-help" href="https://github.com/learningmanagementqcu-art/lmsqcubait-1b/issues" target="_blank" rel="noopener">Need more help? Report an issue <span aria-hidden="true">↗</span></a>
+        </aside>
+
+        <article class="guide-article">
+          <section class="guide-section" id="overview">
+            <span class="guide-number">01</span>
+            <div class="eyebrow">Start here</div>
+            <h2>What LearnSpace does</h2>
+            <p>LearnSpace is a Learning Management System, or LMS. It brings course information, lessons, files, activities, deadlines, announcements, and progress into one secure workspace.</p>
+            <div class="guide-role-grid">
+              <div><span class="badge">Student</span><h3>Learn and track work</h3><p>Enroll in courses, open lessons, organize personal materials, submit activities, and review progress.</p></div>
+              <div><span class="badge blue">Instructor</span><h3>Manage a course</h3><p>Create and edit courses you own, then add subjects, lessons, materials, activities, announcements, and events.</p></div>
+              <div><span class="badge amber">Administrator</span><h3>Oversee the platform</h3><p>Manage trusted user roles and monitor platform-level information. Administrators do not bypass database security.</p></div>
+            </div>
+            <div class="guide-note"><strong>Visibility follows your role.</strong> A button appears only when your account is allowed to use that feature. Course content, personal files, submissions, and notifications are protected by Supabase Row Level Security.</div>
+          </section>
+
+          <section class="guide-section" id="account">
+            <span class="guide-number">02</span>
+            <div class="eyebrow">Account access</div>
+            <h2>Create an account or sign in</h2>
+            <ol class="guide-steps">
+              <li><strong>Open the public LearnSpace page.</strong> The landing page explains the platform before asking you to sign in.</li>
+              <li><strong>Select Sign in.</strong> A separate authentication dialog opens; the public page does not display a login form by default.</li>
+              <li><strong>Choose Create account if you are new.</strong> Enter your email and a password of at least six characters, then submit the form.</li>
+              <li><strong>Confirm your email when required.</strong> Supabase Auth may send a confirmation link. Open it, return to LearnSpace, and sign in.</li>
+              <li><strong>Use an existing account.</strong> Enter the same email and password you registered, then select Sign in.</li>
+            </ol>
+            <p>After a successful sign-in, LearnSpace loads your profile, courses, materials, activities, notifications, and other authorized records. Your session is kept securely in the browser so you do not need to sign in after every refresh.</p>
+            <div class="guide-note"><strong>New accounts start as students.</strong> Instructor and administrator roles are assigned by an authorized administrator. An account cannot promote itself.</div>
+          </section>
+
+          <section class="guide-section" id="navigation">
+            <span class="guide-number">03</span>
+            <div class="eyebrow">Workspace basics</div>
+            <h2>Move around LearnSpace</h2>
+            <p>The authenticated workspace uses a sidebar on desktop and an expandable navigation drawer on smaller screens.</p>
+            <div class="guide-two-col">
+              <div><h3>Main areas</h3><ul><li><strong>Workspace:</strong> Home, Dashboard, My courses, My subjects, Materials, and Activities.</li><li><strong>Academic:</strong> Calendar, Announcements, and Progress &amp; grades.</li><li><strong>Personal:</strong> Bookmarks and Notifications.</li><li><strong>Account:</strong> Profile, Administration for admins, How to use, and Help &amp; support.</li></ul></div>
+              <div><h3>Useful controls</h3><ul><li><strong>Ctrl+K or Cmd+K:</strong> Open global search.</li><li><strong>Escape:</strong> Close search, a dialog, or the mobile navigation drawer.</li><li><strong>Open navigation:</strong> Show the sidebar on mobile.</li><li><strong>Notification bell:</strong> Jump directly to unread and recent updates.</li></ul></div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="dashboard">
+            <span class="guide-number">04</span>
+            <div class="eyebrow">Workspace basics</div>
+            <h2>Use Home and Dashboard</h2>
+            <p><strong>Home</strong> is a focused starting point for continuing your current course. <strong>Dashboard</strong> gives a broader operational view of your learning or teaching workload.</p>
+            <ol class="guide-steps">
+              <li><strong>Open Home</strong> to resume a course, see enrolled-course totals, and find your next deadline.</li>
+              <li><strong>Open Dashboard</strong> to review course progress, pending work, recent announcements, and recently added materials.</li>
+              <li><strong>Use the dashboard actions</strong> such as Continue learning, View calendar, Find anything, or Upload material.</li>
+              <li><strong>Check the counts</strong> to identify courses, upcoming activities, materials, or unread notifications that need attention.</li>
+            </ol>
+          </section>
+
+          <section class="guide-section" id="courses">
+            <span class="guide-number">05</span>
+            <div class="eyebrow">Learning</div>
+            <h2>Find, enroll in, and open courses</h2>
+            <ol class="guide-steps">
+              <li><strong>Open My courses.</strong> The page separates what you are learning, what you can explore, and what you teach when applicable.</li>
+              <li><strong>Select Explore</strong> to see published courses available to you.</li>
+              <li><strong>Search or filter</strong> by course title, description, category, university, or program.</li>
+              <li><strong>Open a course card</strong> to view its description, subjects, lessons, and materials.</li>
+              <li><strong>Select Enroll</strong> on an available course. It moves into My learning and begins appearing in your dashboard and progress pages.</li>
+            </ol>
+            <div class="guide-note"><strong>Course creation is restricted.</strong> Students enroll in existing official courses. Instructors and administrators can create official courses; personal subjects can still organize independent study material.</div>
+          </section>
+
+          <section class="guide-section" id="subjects">
+            <span class="guide-number">06</span>
+            <div class="eyebrow">Learning</div>
+            <h2>Organize subjects and complete lessons</h2>
+            <p>Subjects are modules or topic groups inside a course. Lessons are the individual learning units within a course.</p>
+            <ol class="guide-steps">
+              <li><strong>Open My subjects</strong> to see official course subjects and personal subjects you created.</li>
+              <li><strong>Use search and the course filter</strong> to narrow the list.</li>
+              <li><strong>Open a course</strong> and choose a lesson from its lesson list.</li>
+              <li><strong>Read the lesson content</strong> and check its position and estimated duration.</li>
+              <li><strong>Select Mark complete</strong> when finished. Use Mark incomplete if you need to revisit it.</li>
+              <li><strong>Use View materials</strong> on a subject to open related resources in the Materials page.</li>
+            </ol>
+            <p>Lesson completion updates the progress bar and the completed-lesson totals on Home, Dashboard, the course page, and Progress &amp; grades.</p>
+          </section>
+
+          <section class="guide-section" id="materials">
+            <span class="guide-number">07</span>
+            <div class="eyebrow">Learning resources</div>
+            <h2>Upload, preview, download, and organize materials</h2>
+            <ol class="guide-steps">
+              <li><strong>Open Materials</strong> and select Upload material.</li>
+              <li><strong>Choose a course</strong> and, optionally, a related subject.</li>
+              <li><strong>Add a title, description, and material type.</strong> Clear labels make files easier to find later.</li>
+              <li><strong>Choose a file or add an external URL.</strong> Supported uploads include PDF, DOC, DOCX, PPT, PPTX, TXT, Markdown, CSV, and common image formats. The upload limit is 20 MB.</li>
+              <li><strong>Keep Keep as a personal resource checked</strong> for your own private file. Authorized course managers can uncheck it to publish an official course resource.</li>
+              <li><strong>Submit the form.</strong> Files are stored in a private Supabase Storage bucket, not in a public folder.</li>
+              <li><strong>Use the row actions</strong> to bookmark, preview, or download a material. Uploaders can also delete their own materials.</li>
+            </ol>
+            <p>Use the Materials search field and the course/type filters to find a resource. PDF, DOCX, Markdown, CSV, and plain-text uploads can be indexed so global search can find text inside supported documents.</p>
+            <div class="guide-note"><strong>External links must use HTTP or HTTPS.</strong> LearnSpace rejects unsafe URL schemes. If a document cannot be previewed directly, download it and open it in the appropriate application.</div>
+          </section>
+
+          <section class="guide-section" id="search">
+            <span class="guide-number">08</span>
+            <div class="eyebrow">Find anything</div>
+            <h2>Search across the workspace</h2>
+            <ol class="guide-steps">
+              <li><strong>Open search</strong> from the sidebar, top bar, or Ctrl+K / Cmd+K.</li>
+              <li><strong>Enter a keyword</strong> from a course, lesson, subject, activity, material title, description, or supported document.</li>
+              <li><strong>Choose a result type</strong> to narrow results to a specific category.</li>
+              <li><strong>Use the arrow keys and Enter</strong> to move through results, or select a result with your pointer.</li>
+              <li><strong>Open the result</strong> to go directly to the course, lesson, material, subject resources, or activity submission dialog.</li>
+            </ol>
+            <p>Recent searches are stored locally in your browser for quicker repeat searches. Search only returns content your account is authorized to access.</p>
+          </section>
+
+          <section class="guide-section" id="activities">
+            <span class="guide-number">09</span>
+            <div class="eyebrow">Academic work</div>
+            <h2>Complete activities and submit responses</h2>
+            <ol class="guide-steps">
+              <li><strong>Open Activities &amp; assignments.</strong> Upcoming shows pending future work; Submitted shows work you already sent; All activities shows the full list.</li>
+              <li><strong>Read the activity title, course, instructions, deadline, and status.</strong> Overdue items are clearly marked.</li>
+              <li><strong>Select Submit</strong> to open the activity dialog.</li>
+              <li><strong>Write your answer or submission notes</strong> in the response field, then select Submit activity.</li>
+              <li><strong>Select View</strong> after submitting to review the response, submission time, status, and any available grade or feedback.</li>
+            </ol>
+            <p>Submitted activities also appear on the Calendar as deadlines and in Progress &amp; grades as submission records. Activity creation is limited to authorized course managers.</p>
+          </section>
+
+          <section class="guide-section" id="progress">
+            <span class="guide-number">10</span>
+            <div class="eyebrow">Academic work</div>
+            <h2>Review progress, grades, and feedback</h2>
+            <ol class="guide-steps">
+              <li><strong>Open Progress &amp; grades.</strong> Each enrolled course has its own progress card.</li>
+              <li><strong>Check the lesson total</strong> to see how many lessons you have completed.</li>
+              <li><strong>Check the submitted total</strong> to compare your submissions with available activities.</li>
+              <li><strong>Review the average</strong> when graded work is available.</li>
+              <li><strong>Read recent grades</strong> and open the related activity to view instructor feedback when provided.</li>
+            </ol>
+            <div class="guide-note"><strong>A dash means no grade is available yet.</strong> A submitted activity can remain ungraded until an authorized instructor records a result. Completion and submission are tracked separately.</div>
+          </section>
+
+          <section class="guide-section" id="calendar">
+            <span class="guide-number">11</span>
+            <div class="eyebrow">Planning</div>
+            <h2>Use the calendar and personal reminders</h2>
+            <ol class="guide-steps">
+              <li><strong>Open Calendar</strong> to see the current month.</li>
+              <li><strong>Use Previous, Today, or Next</strong> to move through the schedule.</li>
+              <li><strong>Select a calendar item</strong> to read event details or open an assignment deadline.</li>
+              <li><strong>Select Add event</strong> to create a personal reminder, exam note, study session, or course event.</li>
+              <li><strong>Enter the title, start time, optional end time, description, and course.</strong> Leave the course empty for a personal event.</li>
+            </ol>
+            <p>Activity deadlines are added automatically. Personal events help you plan work that is not represented by a course activity.</p>
+          </section>
+
+          <section class="guide-section" id="announcements">
+            <span class="guide-number">12</span>
+            <div class="eyebrow">Communication</div>
+            <h2>Read announcements and manage notifications</h2>
+            <h3>Announcements</h3>
+            <ol class="guide-steps">
+              <li><strong>Open Announcements</strong> to read course updates and academic notices.</li>
+              <li><strong>Check the course label and timestamp</strong> to identify the source and recency of each post.</li>
+              <li><strong>Use Post announcement</strong> if you manage a course and need to publish an update.</li>
+            </ol>
+            <h3>Notifications</h3>
+            <ol class="guide-steps">
+              <li><strong>Open Notifications</strong> from the sidebar or notification bell.</li>
+              <li><strong>Select an update</strong> to read new material, announcement, or activity information.</li>
+              <li><strong>Use Mark read</strong> for one item or Mark all as read to clear the unread state.</li>
+            </ol>
+            <p>New official materials, announcements, and activities can generate notifications for enrolled students. Personal materials and unpublished content do not create course-wide notifications.</p>
+          </section>
+
+          <section class="guide-section" id="bookmarks">
+            <span class="guide-number">13</span>
+            <div class="eyebrow">Personal organization</div>
+            <h2>Save important content with bookmarks</h2>
+            <ol class="guide-steps">
+              <li><strong>Open a course, lesson, subject, or material</strong> and select its bookmark control.</li>
+              <li><strong>Open Bookmarks</strong> to see everything you saved.</li>
+              <li><strong>Select a saved item</strong> to return directly to that content.</li>
+              <li><strong>Select the bookmark control again</strong> when you no longer need the saved shortcut.</li>
+            </ol>
+            <p>Bookmarks are personal to your account. They do not change course content or grant access to restricted materials.</p>
+          </section>
+
+          <section class="guide-section" id="profile">
+            <span class="guide-number">14</span>
+            <div class="eyebrow">Account</div>
+            <h2>Update your profile and academic information</h2>
+            <ol class="guide-steps">
+              <li><strong>Open Profile &amp; settings.</strong> Your current name, email, and role appear in the profile card.</li>
+              <li><strong>Edit your full name and university.</strong> The email field is read-only because authentication email changes are handled by Supabase Auth.</li>
+              <li><strong>Add your program, year level, and semester.</strong> These details help personalize your academic workspace.</li>
+              <li><strong>Select Save changes.</strong> LearnSpace updates the profile record associated with your account.</li>
+              <li><strong>Use Sign out</strong> when finished, especially on a shared device.</li>
+            </ol>
+            <div class="guide-note"><strong>Your role is protected.</strong> Profile settings do not allow self-promotion. Password and email changes are managed through the authentication system rather than the academic profile form.</div>
+          </section>
+
+          <section class="guide-section" id="instructors">
+            <span class="guide-number">15</span>
+            <div class="eyebrow">Role guide</div>
+            <h2>Instructor workflow</h2>
+            <p>Instructors can manage official content for courses they own. Administrators may also have management access across courses.</p>
+            <ol class="guide-steps">
+              <li><strong>Create a course</strong> from My courses. Add its title, description, category, level, university, department, program, year level, semester, and publication status.</li>
+              <li><strong>Open the course</strong> and add subjects, lessons, and official materials.</li>
+              <li><strong>Create lessons</strong> with a title, content, position, duration, and optional preview setting.</li>
+              <li><strong>Upload official materials</strong> by unchecking Keep as a personal resource before submitting the material form.</li>
+              <li><strong>Create activities</strong> with instructions, a deadline, an optional subject, and maximum points.</li>
+              <li><strong>Post announcements</strong> to communicate course-wide updates.</li>
+              <li><strong>Add course calendar events</strong> for exams, meetings, or other scheduled course activities.</li>
+              <li><strong>Open Teaching</strong> in My courses to find the courses you manage.</li>
+            </ol>
+            <p>Students see published official content according to their enrollment and the database security policies. Editing or deleting content should be done carefully because it affects enrolled learners.</p>
+          </section>
+
+          <section class="guide-section" id="admins">
+            <span class="guide-number">16</span>
+            <div class="eyebrow">Role guide</div>
+            <h2>Administrator workflow</h2>
+            <ol class="guide-steps">
+              <li><strong>Open Administration.</strong> This navigation item appears only for administrator accounts.</li>
+              <li><strong>Review the role counts</strong> for students, instructors, administrators, and courses.</li>
+              <li><strong>Find a user profile</strong> and verify the person before changing their role.</li>
+              <li><strong>Select Student, Instructor, or Admin</strong> to assign the appropriate trusted role.</li>
+              <li><strong>Remember that your own role cannot be changed here.</strong> This reduces the risk of accidental lockout.</li>
+            </ol>
+            <div class="guide-note"><strong>Assign roles carefully.</strong> Instructor and administrator roles can manage official academic content. Only give them to people who are authorized to do so.</div>
+          </section>
+
+          <section class="guide-section" id="security">
+            <span class="guide-number">17</span>
+            <div class="eyebrow">Safe use</div>
+            <h2>Privacy, permissions, and file security</h2>
+            <div class="guide-two-col">
+              <div><h3>What protects your data</h3><ul><li>Supabase Auth manages sign-in and sessions.</li><li>Row Level Security limits which records each role can read or change.</li><li>Course files are stored in a private bucket and opened through authorized access.</li><li>Personal materials are separated from official course resources.</li><li>Profile triggers prevent users from changing their own role.</li></ul></div>
+              <div><h3>What you should do</h3><ul><li>Use a strong, unique password.</li><li>Sign out on shared or public devices.</li><li>Do not upload sensitive files unless they are needed for your course.</li><li>Only open external links from sources you trust.</li><li>Report unexpected access or content instead of trying to bypass permissions.</li></ul></div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="troubleshooting">
+            <span class="guide-number">18</span>
+            <div class="eyebrow">Support</div>
+            <h2>Get help and troubleshoot common issues</h2>
+            <div class="guide-faq">
+              <details open><summary>A course or feature is missing</summary><p>Check that you are signed in with the correct account, enrolled in the course, and using the appropriate role. Refresh the page after an instructor publishes new content.</p></details>
+              <details><summary>A file will not upload</summary><p>Confirm that the file type is supported and the file is no larger than 20 MB. Try a smaller file or use an external HTTP/HTTPS link when appropriate.</p></details>
+              <details><summary>Search cannot find a document</summary><p>Search uses indexed text from supported PDF, DOCX, Markdown, CSV, and plain-text uploads. Scanned PDFs, images, unsupported formats, or newly uploaded files may not be searchable by their contents.</p></details>
+              <details><summary>A grade is not shown</summary><p>A dash means no grade is available. Confirm that the activity was submitted and wait for an authorized instructor to record the result.</p></details>
+              <details><summary>You see a loading or permission message</summary><p>Refresh once and confirm your connection. If the issue continues, open Help &amp; support, copy the diagnostic summary, and report the error with the page name and steps to reproduce it.</p></details>
+            </div>
+            <ol class="guide-steps">
+              <li><strong>Open Help &amp; support</strong> inside LearnSpace.</li>
+              <li><strong>Select Copy diagnostic summary.</strong> It includes the current page, time, sign-in state, role, record counts, and non-secret load errors.</li>
+              <li><strong>Select Report an issue</strong> to open the project's GitHub issue page.</li>
+              <li><strong>Describe what happened</strong> and include the steps, expected result, actual result, and diagnostic summary. Never include your password or private access keys.</li>
+            </ol>
+            <a class="btn" href="https://github.com/learningmanagementqcu-art/lmsqcubait-1b/issues" target="_blank" rel="noopener">Report an issue <span aria-hidden="true">↗</span></a>
+          </section>
+        </article>
+      </div>
+
+      <section class="public-cta guide-cta">
+        <div><div class="eyebrow">Ready to begin?</div><h2>Open your workspace and put this guide into practice.</h2></div>
+        <a class="btn" href="index.html#signin" style="background:var(--lime);color:var(--forest)">Sign in to LearnSpace <span aria-hidden="true">→</span></a>
+      </section>
+    </main>
+
+    <footer class="public-footer">
+      <div><a class="brand" href="index.html"><span class="brand-mark">L</span><span><span class="brand-name">LearnSpace</span><span class="brand-caption">Learning workspace</span></span></a><p>One secure place for courses, content, communication, and academic progress.</p></div>
+      <nav aria-label="Footer navigation"><a href="index.html#what-is-lms">What is LMS</a><a href="index.html#features">Features</a><a href="#guide-start">How to use</a><a href="index.html#roles">For roles</a><a href="index.html#about">About</a><a href="index.html#signin">Sign in</a><a href="https://github.com/learningmanagementqcu-art/lmsqcubait-1b/issues" target="_blank" rel="noopener">Report an issue</a></nav>
+      <small>© 2026 LearnSpace · Quezon City University learning community</small>
+    </footer>
+  </div>
+</body>
+</html>
