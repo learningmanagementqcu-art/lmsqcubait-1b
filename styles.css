@@ -38,8 +38,10 @@ svg { display: block; flex: 0 0 auto; }
 :focus-visible { outline: 3px solid rgba(23, 107, 75, .28); outline-offset: 2px; }
 
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
-.sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); background: var(--forest); color: #fff; display: flex; flex-direction: column; padding: 26px 18px 20px; z-index: 40; }
+.sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); background: var(--forest); color: #fff; display: flex; flex-direction: column; padding: 26px 18px 20px; overflow-y: auto; overscroll-behavior: contain; z-index: 40; }
+.sidebar > * { flex-shrink: 0; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; color: #fff; text-decoration: none; }
+.brand-button { width: 100%; border: 0; background: transparent; text-align: left; }
 .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--lime); color: var(--forest); display: grid; place-items: center; font: 800 18px Manrope, sans-serif; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
 .brand-name { font: 800 20px Manrope, sans-serif; letter-spacing: -.5px; }
 .brand-caption { display: block; margin-top: 1px; color: #9fb5aa; font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; }
@@ -158,6 +160,7 @@ p { margin: 0; }
 .bookmark-button.active { background: var(--forest); color: var(--lime); }
 
 .list-card { overflow: hidden; }
+.list-card > .section-head { padding: 20px 20px 14px; }
 .list-row { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .list-row:last-child { border-bottom: 0; }
 .list-row:hover { background: #fbfcfa; }
