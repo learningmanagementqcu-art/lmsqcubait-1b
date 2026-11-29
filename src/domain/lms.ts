@@ -90,6 +90,11 @@ export function filteredCourses(state: WorkspaceState, tab: CourseTab = state.co
   });
 }
 
+export function mutationErrorMessage(error: { message: string; code?: string } | null, rows: readonly unknown[] | null | undefined, noRowsMessage: string): string | null {
+  if (error) return error.code === "PGRST116" ? noRowsMessage : error.message;
+  return rows?.length ? null : noRowsMessage;
+}
+
 export function searchItems(state: WorkspaceState, query: string): SearchItem[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];

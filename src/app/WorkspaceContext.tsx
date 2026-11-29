@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { db } from "../lib/supabase";
 import { displayName, readRecentSearches, rememberRecentSearches, uid } from "../lib/format";
-import { activityById, canCreateCourse, canManage, isAdmin, isBookmarked, submissionFor } from "../domain/lms";
+import { activityById, canCreateCourse, canManage, isAdmin, isBookmarked, mutationErrorMessage, submissionFor } from "../domain/lms";
 import { loadWorkspaceData } from "../services/workspace";
 import { extractMaterialText, materialTypeFor, signedMaterialUrl, uploadStorageFile } from "../services/materials";
 import type { Activity, BookmarkType, Course, LoadError, Profile, Role, SearchItem, User, View, WorkspaceState } from "../domain/types";
@@ -122,6 +122,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const workspaceRequest = useRef(0);
+  const authRequest = useRef(0);
+  const accountRequest = useRef(0);
 
   const update = useCallback((patch: Partial<WorkspaceState>) => {
     setState((current) => {
@@ -161,6 +163,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const adoptUser = useCallback((user: User) => {
     workspaceRequest.current += 1;
+    accountRequest.current += 1;
     const next = { ...initialState(), user, recentSearches: readRecentSearches(user.id), loading: true };
     stateRef.current = next;
     setState(next);
@@ -172,6 +175,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const resetWorkspace = useCallback(() => {
     workspaceRequest.current += 1;
+    accountRequest.current += 1;
     const next = { ...initialState(), recentSearches: readRecentSearches() };
     stateRef.current = next;
     setState(next);
@@ -182,25 +186,36 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    const requestId = ++authRequest.current;
     localStorage.removeItem("learnspace.recentSearches");
-    db.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      if (data.session?.user) {
-        if (stateRef.current.user?.id === data.session.user.id) setBooting(false);
-        else adoptUser(data.session.user);
-      } else resetWorkspace();
-    }).catch(() => { if (active) resetWorkspace(); });
+    db.auth.getSession().then(({ data, error }) => {
+      if (!active || authRequest.current !== requestId) return;
+      if (error || !data.session?.user) { resetWorkspace(); return; }
+      if (stateRef.current.user?.id === data.session.user.id) {
+        update({ user: data.session.user });
+        setBooting(false);
+      } else adoptUser(data.session.user);
+    }).catch(() => { if (active && authRequest.current === requestId) resetWorkspace(); });
     const { data: { subscription } } = db.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (session?.user && stateRef.current.user?.id !== session.user.id) adoptUser(session.user);
-      else if ((event === "SIGNED_OUT" || !session) && stateRef.current.user) resetWorkspace();
+      authRequest.current += 1;
+      if (session?.user) {
+        if (stateRef.current.user?.id !== session.user.id) adoptUser(session.user);
+        else {
+          const next = { ...stateRef.current, user: session.user };
+          stateRef.current = next;
+          setState(next);
+          setBooting(false);
+          if (event === "USER_UPDATED") void refresh();
+        }
+      } else resetWorkspace();
     });
     return () => {
       active = false;
       subscription.unsubscribe();
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
-  }, [adoptUser, resetWorkspace]);
+  }, [adoptUser, refresh, resetWorkspace, update]);
 
   const navigate = useCallback((view: View) => {
     update({ view, selectedCourse: null, sidebarOpen: false, ...(view === "courses" ? { courseSearch: "" } : {}) });
@@ -224,32 +239,51 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [update]);
 
   const signIn = useCallback(async (email: string, password: string) => {
+    const accountRequestId = accountRequest.current;
     const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (accountRequest.current !== accountRequestId) return false;
     if (error) { showError(error.message); return false; }
-    if (data.user) adoptUser(data.user);
+    if (data.user) {
+      if (stateRef.current.user?.id === data.user.id) update({ user: data.user });
+      else adoptUser(data.user);
+    }
     return true;
-  }, [adoptUser, showError]);
+  }, [adoptUser, showError, update]);
 
   const signUp = useCallback(async (email: string, password: string) => {
+    const accountRequestId = accountRequest.current;
     const { data, error } = await db.auth.signUp({ email, password });
+    if (accountRequest.current !== accountRequestId) return false;
     if (error) { showError(error.message); return false; }
     if (!data.session) {
       update({ authMode: "signin" });
       setModal({ type: "auth", notice: "Account created. Check your email to confirm, then sign in." });
       return "confirm";
     }
-    if (data.user) adoptUser(data.user);
+    if (data.user) {
+      if (stateRef.current.user?.id === data.user.id) update({ user: data.user });
+      else adoptUser(data.user);
+    }
     return "signed-in";
   }, [adoptUser, showError, update]);
 
   const signOut = useCallback(async () => {
-    const { error } = await db.auth.signOut();
-    if (error) { showError(error.message); return; }
     resetWorkspace();
+    const accountRequestId = accountRequest.current;
+    try {
+      const { error } = await db.auth.signOut({ scope: "local" });
+      if (accountRequest.current !== accountRequestId) return;
+      if (error) showError(`Signed out of this workspace, but Supabase reported: ${error.message}`);
+    } catch (error) {
+      if (accountRequest.current !== accountRequestId) return;
+      showError(`Signed out of this workspace, but Supabase reported: ${errorMessage(error)}`);
+    }
   }, [resetWorkspace, showError]);
 
   const saveCourse = useCallback(async (input: CourseInput) => {
     const current = stateRef.current;
+    if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     if (!input.id && !canCreateCourse(current)) { showError("Only instructors and administrators can create official courses."); return false; }
     if (!input.title.trim()) { showError("Enter a course title."); return false; }
     const joinCode = input.join_code?.trim().toUpperCase() || "";
@@ -262,12 +296,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     let result;
     if (input.id) {
       let query = db.from("lms_courses").update(payload).eq("id", input.id);
-      if (!isAdmin(current)) query = query.eq("instructor_id", current.user!.id);
-      result = await query;
+      if (!isAdmin(current)) query = query.eq("instructor_id", current.user.id);
+      result = await query.select("id");
     } else {
-      result = await db.from("lms_courses").insert({ ...payload, instructor_id: current.user!.id }).select().single();
+      result = await db.from("lms_courses").insert({ ...payload, instructor_id: current.user.id }).select("id");
     }
-    if (result.error) { showError(result.error.code === "23505" ? "That join code is already in use. Choose another code." : result.error.message); return false; }
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, input.id ? "Course could not be updated. It may no longer be available." : "Course could not be created.");
+    if (result.error?.code === "23505") { showError("That join code is already in use. Choose another code."); return false; }
+    if (failure) { showError(failure); return false; }
     closeModal();
     notify(input.id ? "Course updated" : "Course created");
     await refresh();
@@ -277,27 +314,34 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const saveSubject = useCallback(async (input: SubjectInput) => {
     const current = stateRef.current;
     if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     const payload = {
       course_id: input.course_id, title: input.title.trim(), code: input.code.trim() || null, description: input.description.trim(),
       year_level: input.year_level, semester: input.semester, position: current.subjects.filter((item) => item.course_id === input.course_id).length + 1,
       created_by: current.user.id, is_personal: !canManage(current, input.course_id)
     };
-    const { error } = await db.from("lms_subjects").insert(payload);
-    if (error) { showError(error.message); return false; }
+    const result = await db.from("lms_subjects").insert(payload).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Subject could not be added.");
+    if (failure) { showError(failure); return false; }
     closeModal(); notify("Subject added"); await refresh(); return true;
   }, [closeModal, notify, refresh, showError]);
 
   const saveLesson = useCallback(async (courseId: string, input: LessonInput) => {
     const current = stateRef.current;
     if (!canManage(current, courseId)) { showError("You are not allowed to add lessons to this course."); return false; }
-    const { error } = await db.from("lms_lessons").insert({ course_id: courseId, title: input.title.trim(), content: input.content.trim(), position: input.position || current.courses.find((course) => course.id === courseId)?.lms_lessons?.length! + 1, duration_minutes: input.duration_minutes, is_preview: false });
-    if (error) { showError(error.message); return false; }
+    const accountRequestId = accountRequest.current;
+    const result = await db.from("lms_lessons").insert({ course_id: courseId, title: input.title.trim(), content: input.content.trim(), position: input.position || current.courses.find((course) => course.id === courseId)?.lms_lessons?.length! + 1, duration_minutes: input.duration_minutes, is_preview: false }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Lesson could not be saved.");
+    if (failure) { showError(failure); return false; }
     closeModal(); notify("Lesson saved"); await refresh(); return true;
   }, [closeModal, notify, refresh, showError]);
 
   const saveMaterial = useCallback(async (input: MaterialInput) => {
     const current = stateRef.current;
     if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     if (!input.file && !input.external_url.trim()) { showError("Choose a file or enter an external URL."); return false; }
     if (input.file && input.external_url.trim()) { showError("Choose either a file or an external URL, not both."); return false; }
     if (input.file && input.file.size > 20 * 1024 * 1024) { showError("File exceeds the 20 MB upload limit."); return false; }
@@ -310,17 +354,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     let storagePath: string | null = null;
     try {
       const contentText = await extractMaterialText(input.file);
+      if (accountRequest.current !== accountRequestId) return false;
       storagePath = await uploadStorageFile(input.file, input.course_id, current.user.id, input.is_personal);
+      if (accountRequest.current !== accountRequestId) return false;
       const payload = {
         course_id: input.course_id, subject_id: input.subject_id || null, uploaded_by: current.user.id, title: input.title.trim(), description: input.description.trim(),
         material_type: materialTypeFor(input.file, input.material_type), storage_path: storagePath, external_url: input.external_url.trim() || null,
         is_personal: input.is_personal, content_text: contentText || null
       };
-      const { error } = await db.from("lms_materials").insert(payload);
-      if (error) throw error;
+      const result = await db.from("lms_materials").insert(payload).select("id");
+      if (accountRequest.current !== accountRequestId) return false;
+      const failure = mutationErrorMessage(result.error, result.data, "Material could not be saved after upload.");
+      if (failure) throw new Error(failure);
       closeModal(); notify("Material uploaded"); await refresh(); return true;
     } catch (error) {
+      if (accountRequest.current !== accountRequestId) return false;
       if (storagePath) await db.storage.from("lms-materials").remove([storagePath]);
+      if (accountRequest.current !== accountRequestId) return false;
       showError(errorMessage(error)); return false;
     }
   }, [closeModal, notify, refresh, showError]);
@@ -328,25 +378,31 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const saveActivity = useCallback(async (input: ActivityInput) => {
     const current = stateRef.current;
     if (!current.user || !canManage(current, input.course_id)) { showError("You are not allowed to create an activity for this course."); return false; }
+    const accountRequestId = accountRequest.current;
     const dueAt = new Date(input.due_at);
     if (Number.isNaN(dueAt.getTime())) { showError("Choose a valid activity deadline."); return false; }
     if (!Number.isFinite(input.max_points) || input.max_points <= 0) { showError("Maximum score must be greater than zero."); return false; }
-    const { error } = await db.from("lms_activities").insert({ course_id: input.course_id, subject_id: input.subject_id || null, created_by: current.user.id, title: input.title.trim(), description: input.description.trim(), due_at: dueAt.toISOString(), max_points: input.max_points });
-    if (error) { showError(error.message); return false; }
+    const result = await db.from("lms_activities").insert({ course_id: input.course_id, subject_id: input.subject_id || null, created_by: current.user.id, title: input.title.trim(), description: input.description.trim(), due_at: dueAt.toISOString(), max_points: input.max_points }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Activity could not be created.");
+    if (failure) { showError(failure); return false; }
     closeModal(); notify("Activity created"); await refresh(); return true;
   }, [closeModal, notify, refresh, showError]);
 
   const saveSubmission = useCallback(async (activityId: string, content: string) => {
     const current = stateRef.current;
     if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     const activity = activityById(current, activityId);
     if (!activity || !content.trim()) { showError("Write your response before submitting."); return false; }
     const existing = submissionFor(current, activityId);
     if (existing?.grade != null) { showError("Graded submissions cannot be changed."); return false; }
     const result = existing
-      ? await db.from("lms_submissions").update({ content: content.trim(), status: "submitted", submitted_at: new Date().toISOString() }).eq("id", existing.id).eq("student_id", current.user.id)
-      : await db.from("lms_submissions").insert({ activity_id: activityId, student_id: current.user.id, content: content.trim(), status: "submitted", submitted_at: new Date().toISOString() });
-    if (result.error) { showError(result.error.message); return false; }
+      ? await db.from("lms_submissions").update({ content: content.trim(), status: "submitted", submitted_at: new Date().toISOString() }).eq("id", existing.id).eq("student_id", current.user.id).select("id")
+      : await db.from("lms_submissions").insert({ activity_id: activityId, student_id: current.user.id, content: content.trim(), status: "submitted", submitted_at: new Date().toISOString() }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, existing ? "Submission could not be updated. It may have been graded or removed." : "Activity could not be submitted.");
+    if (failure) { showError(failure); return false; }
     closeModal(); notify(existing ? "Submission updated" : "Activity submitted"); await refresh(); return true;
   }, [closeModal, notify, refresh, showError]);
 
@@ -355,11 +411,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const submission = current.submissions.find((item) => item.id === submissionId);
     const activity = submission ? activityById(current, submission.activity_id) : null;
     if (!current.user || !submission || !activity || !canManage(current, activity.course_id)) { showError("You are not allowed to grade this submission."); return false; }
+    const accountRequestId = accountRequest.current;
     const maxPoints = Number(activity.max_points || 100);
     if (!Number.isFinite(grade) || grade < 0 || grade > maxPoints) { showError(`Enter a grade between 0 and ${maxPoints}.`); return false; }
-    const { error } = await db.from("lms_submissions").update({ grade, feedback: feedback.trim() || null, status: "graded", graded_at: new Date().toISOString() }).eq("id", submission.id);
-    if (error) { showError(error.message); return false; }
+    const result = await db.from("lms_submissions").update({ grade, feedback: feedback.trim() || null, status: "graded", graded_at: new Date().toISOString() }).eq("id", submission.id).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Grade could not be saved. The submission may no longer be available.");
+    if (failure) { showError(failure); return false; }
     const { error: notificationError } = await db.from("lms_notifications").insert({ user_id: submission.student_id, course_id: activity.course_id, created_by: current.user.id, title: "Grade posted", message: `${activity.title}: ${grade}/${maxPoints}${feedback.trim() ? ` — ${feedback.trim()}` : ""}`, type: "grade" });
+    if (accountRequest.current !== accountRequestId) return false;
     closeModal(); notify("Grade saved");
     if (notificationError) showError("Grade saved, but the student notification could not be created.");
     await refresh(); return true;
@@ -368,14 +428,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const saveAnnouncement = useCallback(async (input: AnnouncementInput) => {
     const current = stateRef.current;
     if (!current.user || !canManage(current, input.course_id)) { showError("You are not allowed to post in this course."); return false; }
-    const { error } = await db.from("lms_announcements").insert({ course_id: input.course_id, created_by: current.user.id, title: input.title.trim(), content: input.content.trim() });
-    if (error) { showError(error.message); return false; }
+    const accountRequestId = accountRequest.current;
+    const result = await db.from("lms_announcements").insert({ course_id: input.course_id, created_by: current.user.id, title: input.title.trim(), content: input.content.trim() }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Announcement could not be posted.");
+    if (failure) { showError(failure); return false; }
     closeModal(); notify("Announcement posted"); await refresh(); return true;
   }, [closeModal, notify, refresh, showError]);
 
   const saveEvent = useCallback(async (input: EventInput) => {
     const current = stateRef.current;
     if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     const courseId = input.course_id || null;
     const isCourseEvent = Boolean(courseId && canManage(current, courseId));
     if (courseId && !isCourseEvent) { showError("Only instructors can add course calendar events. Create a personal reminder instead."); return false; }
@@ -384,35 +448,46 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     if (Number.isNaN(startsAt.getTime())) { showError("Choose a valid event start date and time."); return false; }
     if (endsAt && Number.isNaN(endsAt.getTime())) { showError("Choose a valid event end date and time."); return false; }
     if (endsAt && endsAt < startsAt) { showError("Event end time must be after the start time."); return false; }
-    const { error } = await db.from("lms_calendar_events").insert({ user_id: isCourseEvent ? null : current.user.id, course_id: isCourseEvent ? courseId : null, created_by: current.user.id, title: input.title.trim(), description: input.description.trim(), starts_at: startsAt.toISOString(), ends_at: endsAt ? endsAt.toISOString() : null });
-    if (error) { showError(error.message); return false; }
+    const result = await db.from("lms_calendar_events").insert({ user_id: isCourseEvent ? null : current.user.id, course_id: isCourseEvent ? courseId : null, created_by: current.user.id, title: input.title.trim(), description: input.description.trim(), starts_at: startsAt.toISOString(), ends_at: endsAt ? endsAt.toISOString() : null }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Event could not be added.");
+    if (failure) { showError(failure); return false; }
     closeModal(); notify("Event added"); await refresh(); return true;
   }, [closeModal, notify, refresh, showError]);
 
   const saveProfile = useCallback(async (input: ProfileInput) => {
     const current = stateRef.current;
     if (!current.user) return false;
-    const { error } = await db.from("lms_profiles").upsert({ id: current.user.id, full_name: input.full_name.trim(), university: input.university.trim(), program: input.program.trim(), year_level: input.year_level, semester: input.semester }, { onConflict: "id" });
-    if (error) { showError(error.message); return false; }
+    const accountRequestId = accountRequest.current;
+    const result = await db.from("lms_profiles").upsert({ id: current.user.id, full_name: input.full_name.trim(), university: input.university.trim(), program: input.program.trim(), year_level: input.year_level, semester: input.semester }, { onConflict: "id" }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Profile could not be updated.");
+    if (failure) { showError(failure); return false; }
     notify("Profile updated"); await refresh(); return true;
   }, [notify, refresh, showError]);
 
   const setUserRole = useCallback(async (id: string, role: Role) => {
     const current = stateRef.current;
     if (!isAdmin(current) || !current.user || id === current.user.id || !["student", "instructor", "admin"].includes(role)) return false;
-    const { error } = await db.from("lms_profiles").update({ role }).eq("id", id);
-    if (error) { showError(error.message); return false; }
+    const accountRequestId = accountRequest.current;
+    const result = await db.from("lms_profiles").update({ role }).eq("id", id).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Role could not be updated. The profile may no longer be available.");
+    if (failure) { showError(failure); return false; }
     notify(`Role updated to ${role}`); await refresh(); return true;
   }, [notify, refresh, showError]);
 
   const toggleBookmark = useCallback(async (type: BookmarkType, id: string) => {
     const current = stateRef.current;
     if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     const existing = current.bookmarks.find((item) => item[`${type}_id`] === id);
     const result = existing
-      ? await db.from("lms_bookmarks").delete().eq("id", existing.id).eq("user_id", current.user.id)
-      : await db.from("lms_bookmarks").insert({ user_id: current.user.id, course_id: null, lesson_id: null, subject_id: null, material_id: null, [`${type}_id`]: id });
-    if (result.error) { showError(result.error.message); return false; }
+      ? await db.from("lms_bookmarks").delete().eq("id", existing.id).eq("user_id", current.user.id).select("id")
+      : await db.from("lms_bookmarks").insert({ user_id: current.user.id, course_id: null, lesson_id: null, subject_id: null, material_id: null, [`${type}_id`]: id }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, existing ? "Bookmark could not be removed." : "Bookmark could not be saved.");
+    if (failure) { showError(failure); return false; }
     notify(existing ? "Removed from bookmarks" : "Saved to bookmarks");
     await refresh(); return true;
   }, [notify, refresh, showError]);
@@ -420,18 +495,25 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const joinCourse = useCallback(async (code: string) => {
     const normalized = code.trim().toUpperCase();
     if (!/^[A-Z0-9]{8,16}$/.test(normalized)) { showError("Enter a valid 8–16 character course code."); return false; }
-    const { error } = await db.rpc("lms_join_course", { p_join_code: normalized });
+    const accountRequestId = accountRequest.current;
+    const { data, error } = await db.rpc("lms_join_course", { p_join_code: normalized });
+    if (accountRequest.current !== accountRequestId) return false;
     if (error) { showError(error.message); return false; }
+    if (!data) { showError("Course could not be joined. Check the code and try again."); return false; }
     update({ courseTab: "learning" }); notify("Course joined"); await refresh(); return true;
   }, [notify, refresh, showError, update]);
 
   const toggleProgress = useCallback(async (courseId: string, lessonId: string) => {
     const current = stateRef.current;
     if (!current.user) return false;
+    const accountRequestId = accountRequest.current;
     const completed = current.progress.some((item) => item.lesson_id === lessonId && item.completed);
-    const { error } = await db.from("lms_progress").upsert({ student_id: current.user.id, lesson_id: lessonId, completed: !completed, completed_at: !completed ? new Date().toISOString() : null }, { onConflict: "student_id,lesson_id" });
-    if (error) { showError(error.message); return false; }
+    const result = await db.from("lms_progress").upsert({ student_id: current.user.id, lesson_id: lessonId, completed: !completed, completed_at: !completed ? new Date().toISOString() : null }, { onConflict: "student_id,lesson_id" }).select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Lesson progress could not be updated.");
+    if (failure) { showError(failure); return false; }
     await refresh();
+    if (accountRequest.current !== accountRequestId) return false;
     setModal({ type: "lesson-view", courseId, lessonId });
     return true;
   }, [refresh, showError]);
@@ -439,23 +521,31 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const previewMaterial = useCallback(async (id: string) => {
     const material = stateRef.current.materials.find((item) => item.id === id);
     if (!material) return;
+    const accountRequestId = accountRequest.current;
     try {
       const url = await signedMaterialUrl(material);
+      if (accountRequest.current !== accountRequestId) return;
       if (!url) { showError("This material has no downloadable file."); return; }
       setModal({ type: "material-preview", materialId: id });
-    } catch (error) { showError(errorMessage(error)); }
+    } catch (error) {
+      if (accountRequest.current === accountRequestId) showError(errorMessage(error));
+    }
   }, [showError]);
 
   const downloadMaterial = useCallback(async (id: string) => {
     const material = stateRef.current.materials.find((item) => item.id === id);
     if (!material) return;
+    const accountRequestId = accountRequest.current;
     try {
       const url = await signedMaterialUrl(material);
+      if (accountRequest.current !== accountRequestId) return;
       if (!url) { showError("This material has no downloadable file."); return; }
       const anchor = document.createElement("a");
       anchor.href = url; anchor.target = "_blank"; anchor.rel = "noopener"; anchor.download = material.title || "material";
       document.body.appendChild(anchor); anchor.click(); anchor.remove();
-    } catch (error) { showError(errorMessage(error)); }
+    } catch (error) {
+      if (accountRequest.current === accountRequestId) showError(errorMessage(error));
+    }
   }, [showError]);
 
   const deleteMaterial = useCallback(async (id: string) => {
@@ -463,32 +553,55 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const material = current.materials.find((item) => item.id === id);
     if (!current.user || !material || (!isAdmin(current) && material.uploaded_by !== current.user.id)) return false;
     if (!window.confirm("Delete this material? This cannot be undone.")) return false;
+    const accountRequestId = accountRequest.current;
     let query = db.from("lms_materials").delete().eq("id", id);
     if (!isAdmin(current)) query = query.eq("uploaded_by", current.user.id);
-    const { error } = await query;
-    if (error) { showError(error.message); return false; }
+    const result = await query.select("id");
+    if (accountRequest.current !== accountRequestId) return false;
+    const failure = mutationErrorMessage(result.error, result.data, "Material could not be deleted. It may no longer be available.");
+    if (failure) { showError(failure); return false; }
+    let storageFailed = false;
     if (material.storage_path) {
-      const { error: storageError } = await db.storage.from("lms-materials").remove([material.storage_path]);
-      if (storageError) showError("Material removed, but its stored file could not be deleted.");
+      const { data, error } = await db.storage.from("lms-materials").remove([material.storage_path]);
+      storageFailed = Boolean(error) || !data?.length;
     }
-    notify("Material deleted"); await refresh(); return true;
+    if (accountRequest.current !== accountRequestId) return false;
+    await refresh();
+    if (accountRequest.current !== accountRequestId) return false;
+    if (storageFailed) {
+      showError("Material record deleted, but its stored file could not be deleted.");
+      return false;
+    }
+    notify("Material deleted"); return true;
   }, [notify, refresh, showError]);
 
   const markRead = useCallback(async (id: string) => {
     const current = stateRef.current;
     if (!current.user) return;
-    await db.from("lms_notifications").update({ is_read: true, read_at: new Date().toISOString() }).eq("id", id).eq("user_id", current.user.id);
+    const accountRequestId = accountRequest.current;
+    const result = await db.from("lms_notifications").update({ is_read: true, read_at: new Date().toISOString() }).eq("id", id).eq("user_id", current.user.id).select("id");
+    if (accountRequest.current !== accountRequestId) return;
+    const failure = mutationErrorMessage(result.error, result.data, "Notification could not be updated or is no longer available.");
+    if (failure) { showError(failure); return; }
     await refresh();
-  }, [refresh]);
+  }, [refresh, showError]);
   const markAllRead = useCallback(async () => {
     const current = stateRef.current;
     if (!current.user) return;
-    await db.from("lms_notifications").update({ is_read: true, read_at: new Date().toISOString() }).eq("user_id", current.user.id).is("read_at", null);
-    await refresh(); notify("All notifications marked as read");
-  }, [notify, refresh]);
+    if (!current.notifications.some((item) => !item.read_at)) { notify("No unread notifications"); return; }
+    const accountRequestId = accountRequest.current;
+    const result = await db.from("lms_notifications").update({ is_read: true, read_at: new Date().toISOString() }).eq("user_id", current.user.id).is("read_at", null).select("id");
+    if (accountRequest.current !== accountRequestId) return;
+    const failure = mutationErrorMessage(result.error, result.data, "Notifications could not be updated. Refresh and try again.");
+    if (failure) { showError(failure); return; }
+    await refresh();
+    if (accountRequest.current !== accountRequestId) return;
+    notify("All notifications marked as read");
+  }, [notify, refresh, showError]);
 
   const copyDiagnostics = useCallback(async () => {
     const current = stateRef.current;
+    const accountRequestId = accountRequest.current;
     const summary = [
       "LearnSpace diagnostic summary", `Page: ${current.view}`, `Time: ${new Date().toISOString()}`, `Signed in: ${current.user ? "yes" : "no"}`,
       `Role: ${current.profile?.role || "unknown"}`, `Courses loaded: ${current.courses.length}`, `Materials loaded: ${current.materials.length}`,
@@ -498,6 +611,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     catch {
       const textarea = document.createElement("textarea"); textarea.value = summary; document.body.appendChild(textarea); textarea.select(); document.execCommand("copy"); textarea.remove();
     }
+    if (accountRequest.current !== accountRequestId) return;
     notify("Diagnostic summary copied");
   }, [notify]);
 

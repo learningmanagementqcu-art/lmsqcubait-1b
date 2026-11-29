@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courseProgress, enrolledCourses, searchItems, submissionFor } from "./lms";
+import { courseProgress, enrolledCourses, mutationErrorMessage, searchItems, submissionFor } from "./lms";
 import type { WorkspaceState } from "./types";
 
 function state(): WorkspaceState {
@@ -47,5 +47,16 @@ describe("LMS domain rules", () => {
 
   it("keeps keyboard search order aligned with rendered groups", () => {
     expect(searchItems(state(), "Database").map((item) => item.type)).toEqual(["course", "lesson", "subject", "material", "activity"]);
+  });
+
+  it("accepts mutations only when a row was returned", () => {
+    expect(mutationErrorMessage(null, [{ id: "course-1" }], "Update denied")).toBeNull();
+    expect(mutationErrorMessage(null, [], "Update denied")).toBe("Update denied");
+    expect(mutationErrorMessage(null, null, "Update denied")).toBe("Update denied");
+  });
+
+  it("reports database errors instead of treating mutations as successful", () => {
+    expect(mutationErrorMessage({ message: "permission denied" }, [], "Update denied")).toBe("permission denied");
+    expect(mutationErrorMessage({ message: "No rows returned", code: "PGRST116" }, null, "Update denied")).toBe("Update denied");
   });
 });
