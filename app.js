@@ -60,6 +60,8 @@ const isAdmin = () => state.profile?.role === "admin";
 const courseById = (id) => state.courses.find((course) => course.id === id);
 const subjectById = (id) => state.subjects.find((subject) => subject.id === id);
 const activityById = (id) => state.activities.find((activity) => activity.id === id);
+const isSubmissionReviewer = () => state.profile?.role === "instructor" || isAdmin();
+const activitySubmissions = (activityId) => state.submissions.filter((submission) => submission.activity_id === activityId);
 
 const icons = {
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
@@ -164,16 +166,45 @@ async function copyDiagnostics() {
   }
 }
 
+let workspaceRequest = 0;
+
+function clearWorkspaceState() {
+  workspaceRequest += 1;
+  Object.assign(state, {
+    user: null, profile: null, profiles: [], courses: [], enrollments: [], subjects: [],
+    materials: [], bookmarks: [], announcements: [], events: [], notifications: [],
+    activities: [], submissions: [], progress: [], view: "dashboard", courseTab: "learning",
+    courseSearch: "", courseCategory: "all", subjectCourse: "all", subjectSearch: "",
+    materialCourse: "all", materialType: "all", materialSearch: "", activityFilter: "upcoming",
+    selectedCourse: null, selectedLesson: null, loading: false, loadErrors: [],
+    searchQuery: "", searchType: "all", searchIndex: 0, searchResults: [], recentSearches: []
+  });
+  $("#modalRoot").innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+function switchWorkspaceUser(user) {
+  clearWorkspaceState();
+  state.user = user;
+  readRecentSearches();
+}
+
+function recentSearchesKey() {
+  return `learnspace.recentSearches.${state.user?.id || "guest"}`;
+}
+
 function readRecentSearches() {
-  try { state.recentSearches = JSON.parse(localStorage.getItem("learnspace.recentSearches") || "[]"); }
-  catch { state.recentSearches = []; }
+  try {
+    const value = JSON.parse(localStorage.getItem(recentSearchesKey()) || "[]");
+    state.recentSearches = Array.isArray(value) ? value.filter((item) => typeof item === "string").slice(0, 6) : [];
+  } catch { state.recentSearches = []; }
 }
 
 function rememberSearch(query) {
   const value = query.trim();
   if (!value) return;
   state.recentSearches = [value, ...state.recentSearches.filter((item) => item.toLowerCase() !== value.toLowerCase())].slice(0, 6);
-  try { localStorage.setItem("learnspace.recentSearches", JSON.stringify(state.recentSearches)); } catch {}
+  try { localStorage.setItem(recentSearchesKey(), JSON.stringify(state.recentSearches)); } catch {}
 }
 
 function renderLoading() {
@@ -236,9 +267,9 @@ function renderAuth() {
         </section>
 
         <section class="public-section public-roles" id="roles">
-          <div class="public-section-head"><div><div class="eyebrow">Built for every role</div><h2>Clear permissions. Better collaboration.</h2></div><p>Students learn and submit work. Instructors manage official content. Administrators oversee the platform.</p></div>
+          <div class="public-section-head"><div><div class="eyebrow">Student-first workspace</div><h2>Learn first. Trusted users manage courses.</h2></div><p>LearnSpace is designed for students. Instructor and administrator tools appear only for authorized accounts and keep official course content organized.</p></div>
           <div class="public-role-grid">
-            <article><span class="badge">Students</span><h3>Focus on learning</h3><p>Enroll in courses, complete lessons, upload personal materials, submit activities, and track progress.</p></article>
+            <article><span class="badge">Students</span><h3>Focus on learning</h3><p>Join private courses with your instructor's code, complete lessons, upload personal materials, submit activities, and track progress.</p></article>
             <article><span class="badge blue">Instructors</span><h3>Teach with structure</h3><p>Create courses, subjects, lessons, materials, announcements, activities, and course calendar events.</p></article>
             <article><span class="badge amber">Administrators</span><h3>Manage the platform</h3><p>Assign trusted roles, oversee users, and maintain secure access across the academic workspace.</p></article>
           </div>
@@ -259,7 +290,7 @@ function openAuthModal(notice = "") {
   const signup = state.authMode === "signup";
   openModal(signup ? "Create your LearnSpace account" : "Sign in to LearnSpace", `
     <div id="authMessage">${notice ? `<div class="notice">${icon("check", 17)}<span>${esc(notice)}</span></div>` : ""}</div>
-    <p class="muted" style="margin-bottom:20px">${signup ? "Create an account to access your courses, materials, activities, and progress." : "Use your account to continue to your personal learning workspace."}</p>
+    <p class="muted" style="margin-bottom:20px">${signup ? "Create a student account to access your courses, materials, activities, and progress." : "Use your account to continue to your personal learning workspace."}</p>
     <form data-form="auth">
       <div class="field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
       <div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" autocomplete="${signup ? "new-password" : "current-password"}" required minlength="6" placeholder="At least 6 characters"></div>
@@ -276,7 +307,7 @@ function navItem(view, label, iconName, count = 0) {
 
 function renderShell() {
   const unread = state.notifications.filter((item) => !item.read_at).length;
-  const upcoming = state.activities.filter((item) => new Date(item.due_at) >= new Date() && !state.submissions.some((sub) => sub.activity_id === item.id)).length;
+  const upcoming = state.activities.filter((item) => new Date(item.due_at) >= new Date() && (isSubmissionReviewer() || !state.submissions.some((sub) => sub.activity_id === item.id && sub.student_id === state.user?.id))).length;
   $("#app").innerHTML = `
     <div class="app-shell">
       <div class="mobile-overlay" data-action="close-sidebar" ${state.sidebarOpen ? "" : "hidden"}></div>
@@ -379,8 +410,8 @@ function renderHome() {
       <div>
         <div class="eyebrow">Pick up where you left off</div>
         <h1>${enrolled.length ? esc(enrolled[0].title) : "Make this semester feel manageable."}</h1>
-        <p>${enrolled.length ? `${completedLessonCount(enrolled[0].id)} of ${lessonCount(enrolled[0].id)} lessons completed. Your next step is ready when you are.` : "Explore your course catalog, enroll, and start building a learning routine that works for you."}</p>
-        <div class="hero-actions"><button class="btn" style="background:var(--lime);color:var(--forest)" data-action="${enrolled.length ? "open-course" : "nav"}" ${enrolled.length ? `data-id="${enrolled[0].id}"` : 'data-view="courses"'}>${enrolled.length ? "Open course" : "Explore courses"} ${icon("arrow", 16)}</button><button class="btn secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.2)" data-action="open-search">${icon("search", 16)} Find a resource</button></div>
+        <p>${enrolled.length ? `${completedLessonCount(enrolled[0].id)} of ${lessonCount(enrolled[0].id)} lessons completed. Your next step is ready when you are.` : "Join with a course code from your instructor, then start building a learning routine that works for you."}</p>
+        <div class="hero-actions"><button class="btn" style="background:var(--lime);color:var(--forest)" data-action="${enrolled.length ? "open-course" : "nav"}" ${enrolled.length ? `data-id="${enrolled[0].id}"` : 'data-view="courses"'}>${enrolled.length ? "Open course" : "Join a course"} ${icon("arrow", 16)}</button><button class="btn secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.2)" data-action="open-search">${icon("search", 16)} Find a resource</button></div>
       </div>
       <div class="hero-panel"><div class="hero-panel-label">${next ? "Next deadline" : "Weekly focus"}</div><strong>${next ? esc(next.title) : "Build your rhythm"}</strong><p style="color:#b8cbc1;font-size:12px;margin-bottom:16px">${next ? relativeDate(next.due_at) : "Open your dashboard to see upcoming work."}</p>${enrolled.length ? progressBar(enrolled[0].id, true) : ""}</div>
     </section>
@@ -391,8 +422,8 @@ function renderHome() {
       ${statCard("Saved resources", state.bookmarks.length, "bookmarks", "Ready when you need them")}
     </section>
     <section class="section">
-      <div class="section-head"><div><h2>Your courses</h2><p>Continue learning or explore something new.</p></div><button class="text-button" data-action="nav" data-view="courses">View all ${icon("arrow", 15)}</button></div>
-      ${enrolled.length ? `<div class="course-grid">${enrolled.slice(0, 3).map((course) => courseCard(course)).join("")}</div>` : emptyState("courses", "No courses yet", "Explore the catalog and enroll in your first course.", `<button class="btn" data-action="nav" data-view="courses">Explore courses</button>`)}
+      <div class="section-head"><div><h2>Your courses</h2><p>Continue learning in your current courses.</p></div><button class="text-button" data-action="nav" data-view="courses">View all ${icon("arrow", 15)}</button></div>
+      ${enrolled.length ? `<div class="course-grid">${enrolled.slice(0, 3).map((course) => courseCard(course)).join("")}</div>` : emptyState("courses", "No courses yet", "Ask your instructor for a course code, then join your first course.", `<button class="btn" data-action="nav" data-view="courses">Join a course</button>`)}
     </section>`;
 }
 
@@ -408,8 +439,8 @@ function renderDashboard() {
       <div>
         <div class="eyebrow">${continueCourse ? "Continue learning" : "Your learning workspace"}</div>
         <h1>${continueCourse ? esc(continueCourse.title) : "A clear view of your academic life."}</h1>
-        <p>${continueCourse ? `You have completed ${completedLessonCount(continueCourse.id)} of ${lessonCount(continueCourse.id)} lessons. Keep your momentum with one focused session.` : "Enroll in a course to see your progress, upcoming work, and saved learning materials here."}</p>
-        <div class="hero-actions">${continueCourse ? `<button class="btn" style="background:var(--lime);color:var(--forest)" data-action="open-course" data-id="${continueCourse.id}">Resume course ${icon("arrow", 16)}</button>` : `<button class="btn" style="background:var(--lime);color:var(--forest)" data-action="nav" data-view="courses">Find a course ${icon("arrow", 16)}</button>`}<button class="btn secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.2)" data-action="nav" data-view="materials">${icon("materials", 16)} My materials</button></div>
+        <p>${continueCourse ? `You have completed ${completedLessonCount(continueCourse.id)} of ${lessonCount(continueCourse.id)} lessons. Keep your momentum with one focused session.` : "Join a private course to see your progress, upcoming work, and saved learning materials here."}</p>
+        <div class="hero-actions">${continueCourse ? `<button class="btn" style="background:var(--lime);color:var(--forest)" data-action="open-course" data-id="${continueCourse.id}">Resume course ${icon("arrow", 16)}</button>` : `<button class="btn" style="background:var(--lime);color:var(--forest)" data-action="nav" data-view="courses">Join a course ${icon("arrow", 16)}</button>`}<button class="btn secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.2)" data-action="nav" data-view="materials">${icon("materials", 16)} My materials</button></div>
       </div>
       <div class="hero-panel"><div class="hero-panel-label">Course progress</div><strong>${continueCourse ? `${courseProgress(continueCourse.id)}%` : "Ready to begin"}</strong><p style="color:#b8cbc1;font-size:12px;margin-bottom:16px">${continueCourse ? `${completedLessonCount(continueCourse.id)} lessons completed` : "Your progress will appear here"}</p>${continueCourse ? progressBar(continueCourse.id, true) : ""}</div>
     </section>
@@ -480,11 +511,11 @@ function isBookmarked(type, id) {
 
 function courseCard(course) {
   const enrolled = isEnrolled(course.id);
-  const teaching = course.instructor_id === state.user.id;
+  const manage = canManage(course.id);
   const lessons = lessonCount(course.id);
   return `<article class="card course-card">
     <div class="course-cover ${courseCoverClass(course.id)}"><button class="bookmark-button ${isBookmarked("course", course.id) ? "active" : ""}" data-action="toggle-bookmark" data-type="course" data-id="${course.id}" aria-label="Bookmark course">${icon("bookmarks", 16)}</button><span class="course-code">${esc(course.level || "Course")}</span><strong>${esc(course.title)}</strong></div>
-    <div class="course-body"><div class="course-meta">${icon("users", 13)}<span>${esc(course.category || "General")}</span><span>·</span><span>${lessons} lesson${lessons === 1 ? "" : "s"}</span></div><h3>${esc(course.title)}</h3><p>${esc(course.description || "A focused course to help you build new skills.")}</p><div class="course-progress">${progressBar(course.id)}</div><div class="course-actions"><button class="btn small" data-action="open-course" data-id="${course.id}">${teaching ? "Manage course" : enrolled ? "Continue" : "View course"} ${icon("arrow", 14)}</button>${!enrolled && !teaching ? `<button class="btn secondary small" data-action="enroll" data-id="${course.id}">Enroll</button>` : ""}${teaching ? `<button class="btn secondary small" data-action="edit-course" data-id="${course.id}">Edit</button>` : ""}</div></div>
+    <div class="course-body"><div class="course-meta">${icon("users", 13)}<span>${esc(course.category || "General")}</span><span>·</span><span>${lessons} lesson${lessons === 1 ? "" : "s"}</span></div><h3>${esc(course.title)}</h3><p>${esc(course.description || "A focused course to help you build new skills.")}</p><div class="course-progress">${progressBar(course.id)}</div><div class="course-actions"><button class="btn small" data-action="open-course" data-id="${course.id}">${manage ? "Manage course" : enrolled ? "Continue" : "View course"} ${icon("arrow", 14)}</button>${manage ? `<button class="btn secondary small" data-action="edit-course" data-id="${course.id}">Edit</button>` : ""}</div></div>
   </article>`;
 }
 
@@ -492,19 +523,23 @@ function renderCourses() {
   const query = state.courseSearch.toLowerCase();
   const teaching = state.courses.filter((course) => course.instructor_id === state.user.id || isAdmin());
   const learning = enrolledCourses();
-  const explore = state.courses.filter((course) => course.is_published || course.instructor_id === state.user.id);
-  const source = state.courseTab === "teaching" ? teaching : state.courseTab === "explore" ? explore : learning;
-  const categories = [...new Set(state.courses.map((course) => course.category || "General"))].sort();
+  const source = state.courseTab === "teaching" ? teaching : learning;
+  const categories = [...new Set(source.map((course) => course.category || "General"))].sort();
   const filtered = source.filter((course) => {
     const matchesQuery = `${course.title} ${course.description} ${course.category} ${course.university} ${course.program}`.toLowerCase().includes(query);
     const matchesCategory = state.courseCategory === "all" || (course.category || "General") === state.courseCategory;
     return matchesQuery && matchesCategory;
   });
+  const canTeach = canCreateCourse() || isAdmin();
   return `
-    ${pageHead("Your courses, organized.", "Move between what you are learning, what you can explore, and what you teach.", canCreateCourse() ? `<button class="btn" data-action="create-course">${icon("plus", 16)} Create course</button>` : "")}
-    <div class="tabs" style="width:max-content;margin-bottom:18px"><button class="tab ${state.courseTab === "learning" ? "active" : ""}" data-action="course-tab" data-tab="learning">My learning <span class="muted">${learning.length}</span></button><button class="tab ${state.courseTab === "explore" ? "active" : ""}" data-action="course-tab" data-tab="explore">Explore <span class="muted">${explore.length}</span></button><button class="tab ${state.courseTab === "teaching" ? "active" : ""}" data-action="course-tab" data-tab="teaching">Teaching <span class="muted">${teaching.length}</span></button></div>
+    ${pageHead("Your courses, organized.", canTeach ? "Join a private course with your instructor's code, or manage the courses you teach." : "Join with the private code shared by your instructor. Only courses you join will appear here.", canCreateCourse() ? `<button class="btn" data-action="create-course">${icon("plus", 16)} Create course</button>` : "")}
+    <section class="card card-pad" style="margin-bottom:18px">
+      <div class="section-head" style="padding:0;margin-bottom:12px"><div><h2>Join a private course</h2><p>Enter the course code shared by your instructor. Other users' courses stay hidden.</p></div><span class="badge">Code required</span></div>
+      <form data-form="join-course" class="toolbar" style="margin:0"><div class="search-field">${icon("courses", 17)}<input name="join_code" required minlength="8" maxlength="16" autocomplete="off" placeholder="e.g. A1B2C3D4" aria-label="Course code" style="text-transform:uppercase"></div><button class="btn" type="submit">Join course ${icon("arrow", 15)}</button></form>
+    </section>
+    <div class="tabs" style="width:max-content;margin-bottom:18px"><button class="tab ${state.courseTab === "learning" ? "active" : ""}" data-action="course-tab" data-tab="learning">My learning <span class="muted">${learning.length}</span></button>${canTeach ? `<button class="tab ${state.courseTab === "teaching" ? "active" : ""}" data-action="course-tab" data-tab="teaching">Teaching <span class="muted">${teaching.length}</span></button>` : ""}</div>
     <div class="toolbar"><div class="search-field">${icon("search", 17)}<input data-input="course-search" value="${esc(state.courseSearch)}" placeholder="Search your courses" aria-label="Search courses"></div><select data-input="course-category" aria-label="Filter by category"><option value="all">All categories</option>${categories.map((category) => `<option value="${esc(category)}" ${state.courseCategory === category ? "selected" : ""}>${esc(category)}</option>`).join("")}</select></div>
-    ${filtered.length ? `<div class="course-grid">${filtered.map(courseCard).join("")}</div>` : emptyState("courses", "No courses found", "Try a different search or explore the course catalog.", `<button class="btn secondary" data-action="course-tab" data-tab="explore">Explore courses</button>`)}`;
+    ${filtered.length ? `<div class="course-grid">${filtered.map(courseCard).join("")}</div>` : emptyState("courses", "No courses found", learning.length ? "Try a different search or category filter." : "Join with a course code from your instructor to get started.")}`;
 }
 
 function renderCourse() {
@@ -572,10 +607,15 @@ function upcomingActivities() {
 }
 
 function submissionFor(activityId) {
-  return state.submissions.find((item) => item.activity_id === activityId);
+  return state.submissions.find((item) => item.activity_id === activityId && item.student_id === state.user?.id);
 }
 
 function activityRow(activity) {
+  if (canManage(activity.course_id)) {
+    const submissions = activitySubmissions(activity.id);
+    const graded = submissions.filter((item) => item.grade != null).length;
+    return `<div class="list-row"><div class="list-icon">${icon("activities", 18)}</div><div class="list-main"><strong>${esc(activity.title)}</strong><p>${esc(courseById(activity.course_id)?.title || "Course activity")} · ${relativeDate(activity.due_at)}</p></div><div class="list-side"><span class="badge ${submissions.length ? "" : "amber"}">${submissions.length} submission${submissions.length === 1 ? "" : "s"}</span><div class="muted" style="font-size:11px;margin-top:4px">${graded} graded</div></div><button class="btn small secondary" data-action="review-activity" data-id="${activity.id}">Review ${icon("arrow", 13)}</button></div>`;
+  }
   const submission = submissionFor(activity.id);
   const overdue = new Date(activity.due_at) < new Date() && !submission;
   const status = submission ? (submission.grade != null ? "Graded" : "Submitted") : overdue ? "Overdue" : "Pending";
@@ -585,15 +625,15 @@ function activityRow(activity) {
 function renderActivities() {
   const filtered = state.activities.filter((activity) => {
     const submission = submissionFor(activity.id);
-    if (state.activityFilter === "submitted") return Boolean(submission);
-    if (state.activityFilter === "upcoming") return new Date(activity.due_at) >= new Date() && !submission;
+    if (state.activityFilter === "submitted") return canManage(activity.course_id) ? activitySubmissions(activity.id).length > 0 : Boolean(submission);
+    if (state.activityFilter === "upcoming") return new Date(activity.due_at) >= new Date() && (canManage(activity.course_id) || !submission);
     return true;
   }).sort((a, b) => new Date(a.due_at) - new Date(b.due_at));
   const canCreate = state.courses.some((course) => canManage(course.id));
   return `
     ${pageHead("Activities & assignments", "Track instructions, deadlines, submissions, and grades in one place.", canCreate ? `<button class="btn" data-action="create-activity">${icon("plus", 16)} Create activity</button>` : "")}
     <div class="tabs" style="width:max-content;margin-bottom:18px">${[["upcoming", "Upcoming"], ["submitted", "Submitted"], ["all", "All activities"]].map(([value, label]) => `<button class="tab ${state.activityFilter === value ? "active" : ""}" data-action="activity-filter" data-filter="${value}">${label}</button>`).join("")}</div>
-    ${filtered.length ? `<div class="card list-card">${filtered.map(activityRow).join("")}</div>` : emptyState("activities", "Nothing here right now", state.activityFilter === "upcoming" ? "You have no pending upcoming activities. Enjoy the breathing room." : "Activities will appear here when they are assigned.", "", true)}`;
+    ${filtered.length ? `<div class="card list-card">${filtered.map(activityRow).join("")}</div>` : emptyState("activities", "Nothing here right now", state.activityFilter === "upcoming" ? "You have no pending upcoming activities. Enjoy the breathing room." : state.activityFilter === "submitted" ? (isSubmissionReviewer() ? "No student submissions have been received yet." : "You have not submitted any activities yet.") : "Activities will appear here when they are assigned.", "", true)}`;
 }
 
 function calendarEvents() {
@@ -693,7 +733,7 @@ function renderAdmin() {
 
 function renderHelp() {
   const faqs = [
-    ["How do I enroll in a course?", "Open My courses, switch to Explore, choose a course, and select Enroll. It will then appear in My learning and on your dashboard."],
+    ["How do I join a course?", "Ask your instructor for a private join code. Open My courses, enter the code in Join a private course, and submit. Only your enrolled or owned courses are visible; there is no public course catalog."],
     ["Can I upload material that is not in the LMS?", "Yes. Open Materials and select Upload material. Choose a course or personal subject, add a title and description, then upload a supported file or add an external link."],
     ["How does global search work?", "Use the search bar in the sidebar or top bar, or press Ctrl+K. Search across course titles, lesson content, subjects, activities, material names, and indexed text from supported PDF, DOCX, Markdown, CSV, and plain-text uploads."],
     ["Who can edit official course content?", "Instructors can manage courses they own. Students can create personal subjects and upload personal materials without changing official course content. Administrators can manage user roles from the Administration page."],
@@ -727,7 +767,7 @@ function subjectOptions(courseId = "", selected = "") {
 
 function openCourseForm(id = "") {
   const course = id ? courseById(id) : {};
-  openModal(id ? "Edit course" : "Create a course", `<form data-form="course" data-id="${id}"><div class="form-grid"><div class="field full"><label>Course title</label><input name="title" required maxlength="120" value="${esc(course.title || "")}" placeholder="e.g. Introduction to Information Technology"></div><div class="field full"><label>Description</label><textarea name="description" placeholder="What will students learn?">${esc(course.description || "")}</textarea></div><div class="field"><label>Category</label><input name="category" value="${esc(course.category || "General")}" placeholder="Technology"></div><div class="field"><label>Level</label><select name="level">${["Beginner", "Intermediate", "Advanced", "All levels"].map((level) => `<option ${course.level === level ? "selected" : ""}>${level}</option>`).join("")}</select></div><div class="field full"><label>University</label><input name="university" value="${esc(course.university || "Quezon City University")}"></div><div class="field"><label>College / department</label><input name="department" value="${esc(course.department || "")}" placeholder="College of Engineering"></div><div class="field"><label>Program / course</label><input name="program" value="${esc(course.program || "")}" placeholder="BS Information Technology"></div><div class="field"><label>Year level</label><select name="year_level">${["", "First Year", "Second Year", "Third Year", "Fourth Year", "Fifth Year"].map((value) => `<option value="${value}" ${course.year_level === value ? "selected" : ""}>${value || "All year levels"}</option>`).join("")}</select></div><div class="field"><label>Semester</label><select name="semester">${["", "First Semester", "Second Semester", "Summer"].map((value) => `<option value="${value}" ${course.semester === value ? "selected" : ""}>${value || "All semesters"}</option>`).join("")}</select></div></div><label class="checkbox-row"><input type="checkbox" name="is_published" ${course.is_published !== false ? "checked" : ""}> Publish this course to the catalog</label><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">${id ? "Save changes" : "Create course"}</button></div></form>`);
+  openModal(id ? "Edit course" : "Create a course", `<form data-form="course" data-id="${id}"><div class="form-grid"><div class="field full"><label>Course title</label><input name="title" required maxlength="120" value="${esc(course.title || "")}" placeholder="e.g. Introduction to Information Technology"></div><div class="field full"><label>Description</label><textarea name="description" placeholder="What will students learn?">${esc(course.description || "")}</textarea></div><div class="field"><label>Category</label><input name="category" value="${esc(course.category || "General")}" placeholder="Technology"></div><div class="field"><label>Level</label><select name="level">${["Beginner", "Intermediate", "Advanced", "All levels"].map((level) => `<option ${course.level === level ? "selected" : ""}>${level}</option>`).join("")}</select></div><div class="field full"><label>University</label><input name="university" value="${esc(course.university || "Quezon City University")}"></div><div class="field full"><label>Join code</label><input name="join_code" value="${esc(course.join_code || "")}" minlength="8" maxlength="16" pattern="[A-Za-z0-9]{8,16}" autocomplete="off" placeholder="Automatic if left blank" style="text-transform:uppercase"><small>Share this code only with your students.</small></div><div class="field"><label>College / department</label><input name="department" value="${esc(course.department || "")}" placeholder="College of Engineering"></div><div class="field"><label>Program / course</label><input name="program" value="${esc(course.program || "")}" placeholder="BS Information Technology"></div><div class="field"><label>Year level</label><select name="year_level">${["", "First Year", "Second Year", "Third Year", "Fourth Year", "Fifth Year"].map((value) => `<option value="${value}" ${course.year_level === value ? "selected" : ""}>${value || "All year levels"}</option>`).join("")}</select></div><div class="field"><label>Semester</label><select name="semester">${["", "First Semester", "Second Semester", "Summer"].map((value) => `<option value="${value}" ${course.semester === value ? "selected" : ""}>${value || "All semesters"}</option>`).join("")}</select></div></div><label class="checkbox-row"><input type="checkbox" name="is_published" ${course.is_published !== false ? "checked" : ""}> Allow students to join with the course code</label><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">${id ? "Save changes" : "Create course"}</button></div></form>`);
 }
 
 function openSubjectForm(courseId = "") {
@@ -736,7 +776,7 @@ function openSubjectForm(courseId = "") {
 
 function openLessonForm(courseId) {
   const course = courseById(courseId);
-  openModal("Add lesson", `<form data-form="lesson" data-course="${courseId}"><div class="field"><label>Lesson title</label><input name="title" required placeholder="Lesson title"></div><div class="field"><label>Lesson content</label><textarea name="content" required placeholder="Write lesson notes, instructions, or learning material"></textarea></div><div class="form-grid"><div class="field"><label>Position</label><input name="position" type="number" min="1" value="${lessonCount(courseId) + 1}" required></div><div class="field"><label>Duration (minutes)</label><input name="duration_minutes" type="number" min="0" value="15"></div></div><label class="checkbox-row"><input type="checkbox" name="is_preview"> Allow public preview</label><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">Save lesson</button></div></form>`);
+  openModal("Add lesson", `<form data-form="lesson" data-course="${courseId}"><div class="field"><label>Lesson title</label><input name="title" required placeholder="Lesson title"></div><div class="field"><label>Lesson content</label><textarea name="content" required placeholder="Write lesson notes, instructions, or learning material"></textarea></div><div class="form-grid"><div class="field"><label>Position</label><input name="position" type="number" min="1" value="${lessonCount(courseId) + 1}" required></div><div class="field"><label>Duration (minutes)</label><input name="duration_minutes" type="number" min="0" value="15"></div></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">Save lesson</button></div></form>`);
 }
 
 function openMaterialForm() {
@@ -763,11 +803,41 @@ function openEventForm() {
   openModal("Add calendar event", `<form data-form="event"><div class="field"><label>Title</label><input name="title" required placeholder="Exam, reminder, or academic event"></div><div class="field"><label>Description</label><textarea name="description" placeholder="Event details"></textarea></div><div class="form-grid"><div class="field"><label>Starts at</label><input name="starts_at" type="datetime-local" value="${localNow}" required></div><div class="field"><label>Ends at (optional)</label><input name="ends_at" type="datetime-local"></div></div><div class="field"><label>Course (optional)</label><select name="course_id"><option value="">Personal event</option>${state.courses.filter((course) => canManage(course.id)).map((course) => `<option value="${course.id}">${esc(course.title)}</option>`).join("")}</select></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">Add event</button></div></form>`);
 }
 
+function submissionStudentName(studentId) {
+  if (studentId === state.user?.id) return displayName();
+  return state.profiles.find((profile) => profile.id === studentId)?.full_name || `Student ${studentId.slice(0, 8)}`;
+}
+
+function openReviewActivity(activityId) {
+  const activity = activityById(activityId);
+  if (!activity || !canManage(activity.course_id)) return;
+  const submissions = activitySubmissions(activityId).sort((a, b) => new Date(b.submitted_at || b.created_at) - new Date(a.submitted_at || a.created_at));
+  const body = submissions.length ? submissions.map((submission) => `<article class="card card-pad" style="margin-bottom:12px"><div class="row between"><div><strong>${esc(submissionStudentName(submission.student_id))}</strong><p class="muted" style="font-size:11px;margin-top:3px">${submission.submitted_at ? formatDateTime(submission.submitted_at) : "Not submitted"}</p></div><span class="badge ${submission.grade != null ? "" : "amber"}">${submission.grade != null ? "Graded" : esc(submission.status)}</span></div><p style="white-space:pre-wrap;line-height:1.7;margin-top:14px">${esc(submission.content || "No text submission.")}</p>${submission.grade != null || submission.feedback ? `<div class="notice" style="margin-top:14px;margin-bottom:0">${icon("award", 17)}<span>${submission.grade != null ? `Grade: <strong>${esc(submission.grade)} / ${esc(activity.max_points || 100)}</strong>` : "Feedback provided"}${submission.feedback ? `<br>${esc(submission.feedback)}` : ""}</span></div>` : ""}<div class="modal-actions"><button class="btn small" data-action="grade-submission" data-id="${submission.id}">${icon("edit", 14)} ${submission.grade != null ? "Update grade" : "Grade submission"}</button></div></article>`).join("") : emptyState("activities", "No submissions yet", "Student responses will appear here for review and grading.");
+  openModal(`Review: ${activity.title}`, `<div class="notice">${icon("clock", 17)}<span><strong>${esc(courseById(activity.course_id)?.title || "Course activity")}</strong><br>Due ${formatDateTime(activity.due_at)} · Maximum ${esc(activity.max_points || 100)} points</span></div><p class="muted" style="white-space:pre-wrap;line-height:1.7;margin:16px 0 20px">${esc(activity.description || "")}</p>${body}<div class="modal-actions"><button class="btn secondary" data-action="close-modal">Close</button></div>`, true);
+}
+
+function openGradeForm(submissionId) {
+  const submission = state.submissions.find((item) => item.id === submissionId);
+  const activity = submission ? activityById(submission.activity_id) : null;
+  if (!submission || !activity || !canManage(activity.course_id)) return;
+  openModal(`Grade: ${activity.title}`, `<p class="muted" style="margin-bottom:18px">${esc(submissionStudentName(submission.student_id))}</p><form data-form="grade" data-id="${submission.id}"><div class="field"><label for="gradeScore">Grade</label><input id="gradeScore" name="grade" type="number" min="0" max="${esc(activity.max_points || 100)}" step="0.01" value="${submission.grade ?? ""}" required placeholder="Score out of ${esc(activity.max_points || 100)}"></div><div class="field"><label for="gradeFeedback">Feedback</label><textarea id="gradeFeedback" name="feedback" placeholder="Optional feedback for the student">${esc(submission.feedback || "")}</textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="review-activity" data-id="${activity.id}">Back</button><button class="btn" type="submit">Save grade ${icon("check", 15)}</button></div></form>`);
+}
+
 function openSubmissionForm(activityId) {
   const activity = activityById(activityId);
-  const submission = submissionFor(activityId);
   if (!activity) return;
-  openModal(submission ? "Your submission" : "Submit activity", `<div class="notice"><span>${icon("clock", 17)}<span><strong>${esc(activity.title)}</strong><br>Due ${formatDateTime(activity.due_at)}</span></span></div><p class="muted" style="white-space:pre-wrap;line-height:1.7;margin-bottom:20px">${esc(activity.description || "")}</p>${submission ? `<div class="card card-pad"><div class="row between"><span class="badge ${submission.grade != null ? "" : "amber"}">${submission.grade != null ? "Graded" : "Submitted"}</span><span class="muted" style="font-size:11px">${formatDateTime(submission.submitted_at)}</span></div><p style="margin-top:16px;white-space:pre-wrap">${esc(submission.content || "No text submission.")}</p>${submission.grade != null ? `<div class="notice" style="margin-top:18px;margin-bottom:0">${icon("award", 17)}<span>Grade: <strong>${esc(submission.grade)} / ${esc(activity.max_points || 100)}</strong>${submission.feedback ? `<br>${esc(submission.feedback)}` : ""}</span></div>` : ""}</div>` : `<form data-form="submission" data-id="${activityId}"><div class="field"><label>Your answer / submission notes</label><textarea name="content" required placeholder="Write your response or describe your submission"></textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">Submit activity</button></div></form>`}`);
+  if (canManage(activity.course_id)) return openReviewActivity(activityId);
+  const submission = submissionFor(activityId);
+  const details = `<div class="notice"><span>${icon("clock", 17)}<span><strong>${esc(activity.title)}</strong><br>Due ${formatDateTime(activity.due_at)}</span></span></div><p class="muted" style="white-space:pre-wrap;line-height:1.7;margin-bottom:20px">${esc(activity.description || "")}</p>`;
+  if (submission && submission.grade != null) {
+    openModal("Your graded submission", `${details}<div class="card card-pad"><div class="row between"><span class="badge">Graded</span><span class="muted" style="font-size:11px">${formatDateTime(submission.graded_at || submission.submitted_at)}</span></div><p style="margin-top:16px;white-space:pre-wrap">${esc(submission.content || "No text submission.")}</p><div class="notice" style="margin-top:18px;margin-bottom:0">${icon("award", 17)}<span>Grade: <strong>${esc(submission.grade)} / ${esc(activity.max_points || 100)}</strong>${submission.feedback ? `<br>${esc(submission.feedback)}` : ""}</span></div></div><div class="modal-actions"><button class="btn secondary" data-action="close-modal">Close</button></div>`);
+    return;
+  }
+  if (submission) {
+    openModal("Update your submission", `${details}<form data-form="submission" data-id="${activityId}"><div class="field"><label>Your answer / submission notes</label><textarea name="content" required placeholder="Write your response or describe your submission">${esc(submission.content || "")}</textarea></div><p class="muted" style="font-size:11px">You can update this response until it is graded.</p><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">Update submission</button></div></form>`);
+    return;
+  }
+  openModal("Submit activity", `${details}<form data-form="submission" data-id="${activityId}"><div class="field"><label>Your answer / submission notes</label><textarea name="content" required placeholder="Write your response or describe your submission"></textarea></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="close-modal">Cancel</button><button class="btn" type="submit">Submit activity</button></div></form>`);
 }
 
 function highlight(text, query) {
@@ -801,7 +871,7 @@ function searchItems(query) {
   if (matches("course")) state.courses.forEach((course) => { if (`${course.title} ${course.description} ${course.category} ${course.university} ${course.program}`.toLowerCase().includes(q)) items.push({ type: "course", id: course.id, title: course.title, subtitle: [course.category, course.university].filter(Boolean).join(" · "), action: "open-course", iconName: "courses" }); });
   if (matches("subject")) state.subjects.forEach((subject) => { if (`${subject.title} ${subject.code} ${subject.description}`.toLowerCase().includes(q)) items.push({ type: "subject", id: subject.id, title: subject.title, subtitle: courseById(subject.course_id)?.title || "Subject", action: "view-subject-materials", iconName: "subjects" }); });
   if (matches("material")) state.materials.forEach((material) => { if (`${material.title} ${material.description} ${material.content_text || ""}`.toLowerCase().includes(q)) items.push({ type: "material", id: material.id, title: material.title, subtitle: material.content_text?.toLowerCase().includes(q) ? "Match found in document content" : "Learning material", action: "preview-material", iconName: materialIcon(material) }); });
-  if (matches("activity")) state.activities.forEach((activity) => { if (`${activity.title} ${activity.description}`.toLowerCase().includes(q)) items.push({ type: "activity", id: activity.id, title: activity.title, subtitle: courseById(activity.course_id)?.title || "Activity", action: "submit-activity", iconName: "activities" }); });
+  if (matches("activity")) state.activities.forEach((activity) => { if (`${activity.title} ${activity.description}`.toLowerCase().includes(q)) items.push({ type: "activity", id: activity.id, title: activity.title, subtitle: courseById(activity.course_id)?.title || "Activity", action: canManage(activity.course_id) ? "review-activity" : "submit-activity", iconName: "activities" }); });
   if (matches("lesson")) state.courses.forEach((course) => (course.lms_lessons || []).forEach((lesson) => { if (`${lesson.title} ${lesson.content}`.toLowerCase().includes(q)) items.push({ type: "lesson", id: lesson.id, title: lesson.title, subtitle: `${course.title} · Lesson ${lesson.position}`, action: "open-lesson", courseId: course.id, iconName: "book" }); }));
   return items.slice(0, 40);
 }
@@ -828,23 +898,27 @@ function renderSearchResults() {
 }
 
 async function loadWorkspace() {
+  if (!state.user) return;
+  const userId = state.user.id;
+  const requestId = ++workspaceRequest;
+  const isCurrent = () => state.user?.id === userId && workspaceRequest === requestId;
   state.loading = true;
   state.loadErrors = [];
   const results = await Promise.allSettled([
-    db.from("lms_profiles").select("*").eq("id", state.user.id).maybeSingle(),
+    db.from("lms_profiles").select("*").eq("id", userId).maybeSingle(),
     db.from("lms_courses").select("*, lms_lessons(id,title,content,position,is_preview,duration_minutes)").order("created_at", { ascending: false }),
-    db.from("lms_enrollments").select("course_id,created_at").eq("student_id", state.user.id),
+    db.from("lms_enrollments").select("course_id,created_at").eq("student_id", userId),
     db.from("lms_subjects").select("*").order("position").order("created_at"),
     db.from("lms_materials").select("*").order("created_at", { ascending: false }),
-    db.from("lms_bookmarks").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }),
+    db.from("lms_bookmarks").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
     db.from("lms_announcements").select("*").order("created_at", { ascending: false }),
     db.from("lms_calendar_events").select("*").order("starts_at"),
-    db.from("lms_notifications").select("*").eq("user_id", state.user.id).order("created_at", { ascending: false }),
+    db.from("lms_notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }),
     db.from("lms_activities").select("*").order("due_at"),
-    db.from("lms_submissions").select("*").eq("student_id", state.user.id).order("submitted_at", { ascending: false }),
-    db.from("lms_progress").select("lesson_id,completed").eq("student_id", state.user.id)
+    db.from("lms_progress").select("lesson_id,completed").eq("student_id", userId)
   ]);
-  const [profile, courses, enrollments, subjects, materials, bookmarks, announcements, events, notifications, activities, submissions, progress] = results;
+  if (!isCurrent()) return;
+  const [profile, courses, enrollments, subjects, materials, bookmarks, announcements, events, notifications, activities, progress] = results;
   const assign = (result, key, valueKey = "data") => {
     if (result.status === "fulfilled" && !result.value.error) state[key] = result.value[valueKey] || [];
     else if (result.status === "fulfilled") state.loadErrors.push(result.value.error);
@@ -861,15 +935,30 @@ async function loadWorkspace() {
   assign(events, "events");
   assign(notifications, "notifications");
   assign(activities, "activities");
-  assign(submissions, "submissions");
   assign(progress, "progress");
   if (!state.profile) {
-    const { data, error } = await db.from("lms_profiles").upsert({ id: state.user.id, full_name: state.user.email?.split("@")[0] || "Student", role: "student" }, { onConflict: "id" }).select().maybeSingle();
+    const { data, error } = await db.from("lms_profiles").upsert({ id: userId, full_name: state.user.email?.split("@")[0] || "Student", role: "student" }, { onConflict: "id" }).select().maybeSingle();
+    if (!isCurrent()) return;
     if (!error) state.profile = data;
     else state.loadErrors.push(error);
   }
+  let submissionQuery = db.from("lms_submissions").select("*").order("submitted_at", { ascending: false });
+  if (!isSubmissionReviewer()) submissionQuery = submissionQuery.eq("student_id", userId);
+  const { data: submissionData, error: submissionError } = await submissionQuery;
+  if (!isCurrent()) return;
+  if (submissionError) state.loadErrors.push(submissionError);
+  else state.submissions = submissionData || [];
   if (isAdmin()) {
     const { data, error } = await db.from("lms_profiles").select("*").order("created_at");
+    if (!isCurrent()) return;
+    if (!error) state.profiles = data || [];
+    else state.loadErrors.push(error);
+  } else if (isSubmissionReviewer()) {
+    const studentIds = [...new Set(state.submissions.map((submission) => submission.student_id))];
+    const { data, error } = studentIds.length
+      ? await db.from("lms_profiles").select("*").in("id", studentIds).order("created_at")
+      : { data: [], error: null };
+    if (!isCurrent()) return;
     if (!error) state.profiles = data || [];
     else state.loadErrors.push(error);
   } else {
@@ -905,7 +994,7 @@ async function handleAuth(form) {
     openAuthModal("Account created. Check your email to confirm, then sign in.");
     return;
   }
-  state.user = result.data.user;
+  switchWorkspaceUser(result.data.user);
   state.view = "dashboard";
   closeModal();
   await loadWorkspace();
@@ -927,6 +1016,10 @@ async function handleCourse(form) {
     semester: String(data.get("semester") || ""),
     is_published: data.get("is_published") === "on"
   };
+  if (!payload.title) return showError("Enter a course title.");
+  const joinCode = String(data.get("join_code") || "").trim().toUpperCase();
+  if (joinCode && !/^[A-Z0-9]{8,16}$/.test(joinCode)) return showError("The join code must contain 8–16 letters or numbers.");
+  if (joinCode) payload.join_code = joinCode;
   const button = $('button[type="submit"]', form);
   button.disabled = true;
   let result;
@@ -937,7 +1030,7 @@ async function handleCourse(form) {
     result = await db.from("lms_courses").insert({ ...payload, instructor_id: state.user.id }).select().single();
   }
   button.disabled = false;
-  if (result.error) return showError(result.error.message);
+  if (result.error) return showError(result.error.code === "23505" ? "That join code is already in use. Choose another code." : result.error.message);
   closeModal();
   toast(id ? "Course updated" : "Course created");
   await refreshWorkspace();
@@ -972,7 +1065,7 @@ async function handleLesson(form) {
     content: String(data.get("content") || "").trim(),
     position: Number(data.get("position")) || lessonCount(courseId) + 1,
     duration_minutes: Number(data.get("duration_minutes")) || 0,
-    is_preview: data.get("is_preview") === "on"
+    is_preview: false
   };
   const { error } = await db.from("lms_lessons").insert(payload);
   if (error) return showError(error.message);
@@ -1165,16 +1258,48 @@ async function handleActivity(form) {
 
 async function handleSubmission(form) {
   const data = new FormData(form);
-  const { error } = await db.from("lms_submissions").insert({
-    activity_id: form.dataset.id,
-    student_id: state.user.id,
-    content: String(data.get("content") || "").trim(),
-    status: "submitted",
-    submitted_at: new Date().toISOString()
-  });
-  if (error) return showError(error.message);
+  const activityId = form.dataset.id;
+  const activity = activityById(activityId);
+  const content = String(data.get("content") || "").trim();
+  if (!activity || !content) return showError("Write your response before submitting.");
+  const existing = submissionFor(activityId);
+  if (existing?.grade != null) return showError("Graded submissions cannot be changed.");
+  const button = $('button[type="submit"]', form);
+  button.disabled = true;
+  const result = existing
+    ? await db.from("lms_submissions").update({ content, status: "submitted", submitted_at: new Date().toISOString() }).eq("id", existing.id).eq("student_id", state.user.id)
+    : await db.from("lms_submissions").insert({ activity_id: activityId, student_id: state.user.id, content, status: "submitted", submitted_at: new Date().toISOString() });
+  button.disabled = false;
+  if (result.error) return showError(result.error.message);
   closeModal();
-  toast("Activity submitted");
+  toast(existing ? "Submission updated" : "Activity submitted");
+  await refreshWorkspace();
+}
+
+async function handleGrade(form) {
+  const submission = state.submissions.find((item) => item.id === form.dataset.id);
+  const activity = submission ? activityById(submission.activity_id) : null;
+  if (!submission || !activity || !canManage(activity.course_id)) return showError("You are not allowed to grade this submission.");
+  const data = new FormData(form);
+  const grade = Number(data.get("grade"));
+  const maxPoints = Number(activity.max_points || 100);
+  const feedback = String(data.get("feedback") || "").trim();
+  if (!Number.isFinite(grade) || grade < 0 || grade > maxPoints) return showError(`Enter a grade between 0 and ${maxPoints}.`);
+  const button = $('button[type="submit"]', form);
+  button.disabled = true;
+  const { error } = await db.from("lms_submissions").update({ grade, feedback: feedback || null, status: "graded" }).eq("id", submission.id);
+  button.disabled = false;
+  if (error) return showError(error.message);
+  await db.from("lms_notifications").insert({
+    user_id: submission.student_id,
+    course_id: activity.course_id,
+    created_by: state.user.id,
+    title: "Grade posted",
+    message: `${activity.title}: ${grade}/${maxPoints}${feedback ? ` — ${feedback}` : ""}`,
+    type: "grade"
+  });
+  closeModal();
+  toast("Grade saved");
   await refreshWorkspace();
 }
 
@@ -1259,10 +1384,17 @@ async function toggleBookmark(type, id) {
   await refreshWorkspace();
 }
 
-async function enroll(courseId) {
-  const { error } = await db.from("lms_enrollments").insert({ course_id: courseId, student_id: state.user.id });
-  if (error && error.code !== "23505") return showError(error.message);
-  toast("You're enrolled");
+async function joinCourse(form) {
+  const code = String(new FormData(form).get("join_code") || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{8,16}$/.test(code)) return showError("Enter a valid 8–16 character course code.");
+  const button = $('button[type="submit"]', form);
+  button.disabled = true;
+  const { error } = await db.rpc("lms_join_course", { p_join_code: code });
+  button.disabled = false;
+  if (error) return showError(error.message);
+  form.reset();
+  state.courseTab = "learning";
+  toast("Course joined");
   await refreshWorkspace();
 }
 
@@ -1302,6 +1434,14 @@ function openEvent(kind, id) {
   openModal(event.title, `<div class="notice">${icon("calendar", 17)}<span>${formatDateTime(event.starts_at)}${event.ends_at ? ` – ${formatDateTime(event.ends_at)}` : ""}</span></div><p style="white-space:pre-wrap;line-height:1.7">${esc(event.description || "No additional details.")}</p>${event.course_id ? `<p class="muted" style="margin-top:16px">${esc(courseById(event.course_id)?.title || "")}</p>` : ""}<div class="modal-actions"><button class="btn secondary" data-action="close-modal">Close</button></div>`);
 }
 
+async function signOut() {
+  const { error } = await db.auth.signOut();
+  if (error) return showError(error.message);
+  clearWorkspaceState();
+  readRecentSearches();
+  renderAuth();
+}
+
 async function handleAction(event) {
   const target = event.target.closest("[data-action]");
   if (!target) return;
@@ -1315,7 +1455,7 @@ async function handleAction(event) {
     case "nav": state.view = target.dataset.view; state.selectedCourse = null; state.sidebarOpen = false; if (state.view === "courses") state.courseSearch = ""; renderShell(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
     case "toggle-sidebar": state.sidebarOpen = !state.sidebarOpen; renderShell(); break;
     case "close-sidebar": state.sidebarOpen = false; renderShell(); break;
-    case "signout": await db.auth.signOut(); state.user = null; state.view = "dashboard"; renderAuth(); break;
+    case "signout": await signOut(); break;
     case "open-search": openSearch(); break;
     case "close-search": closeSearch(); break;
     case "search-type": state.searchType = target.dataset.type; state.searchIndex = 0; openSearch(); requestAnimationFrame(() => { renderSearchResults(); $$(".search-dialog .tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.type === state.searchType)); }); break;
@@ -1329,13 +1469,13 @@ async function handleAction(event) {
       else if (item.action === "open-lesson") { state.selectedCourse = item.courseId; openLesson(item.courseId, item.id); }
       else if (item.action === "view-subject-materials") viewSubjectMaterials(item.id);
       else if (item.action === "preview-material") await previewMaterial(item.id);
+      else if (item.action === "review-activity") { state.view = "activities"; renderShell(); openReviewActivity(item.id); }
       else if (item.action === "submit-activity") { state.view = "activities"; renderShell(); openSubmissionForm(item.id); }
       break;
     }
     case "close-modal": closeModal(); break;
     case "course-tab": state.courseTab = target.dataset.tab; renderView(); break;
     case "open-course": state.selectedCourse = target.dataset.id; state.view = "course"; renderShell(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
-    case "enroll": await enroll(target.dataset.id); break;
     case "create-course": openCourseForm(); break;
     case "edit-course": openCourseForm(target.dataset.id); break;
     case "create-subject": openSubjectForm(target.dataset.course || ""); break;
@@ -1351,6 +1491,8 @@ async function handleAction(event) {
     case "activity-filter": state.activityFilter = target.dataset.filter; renderView(); break;
     case "submit-activity": openSubmissionForm(target.dataset.id); break;
     case "view-submission": openSubmissionForm(target.dataset.id); break;
+    case "review-activity": openReviewActivity(target.dataset.id); break;
+    case "grade-submission": openGradeForm(target.dataset.id); break;
     case "create-activity": openActivityForm(); break;
     case "create-announcement": openAnnouncementForm(); break;
     case "create-event": openEventForm(); break;
@@ -1370,7 +1512,7 @@ async function handleSubmit(event) {
   const form = event.target.closest("form[data-form]");
   if (!form) return;
   event.preventDefault();
-  const handlers = { auth: handleAuth, course: handleCourse, subject: handleSubject, lesson: handleLesson, material: handleMaterial, activity: handleActivity, submission: handleSubmission, announcement: handleAnnouncement, event: handleEvent, profile: handleProfile };
+  const handlers = { auth: handleAuth, course: handleCourse, "join-course": joinCourse, subject: handleSubject, lesson: handleLesson, material: handleMaterial, activity: handleActivity, submission: handleSubmission, grade: handleGrade, announcement: handleAnnouncement, event: handleEvent, profile: handleProfile };
   await handlers[form.dataset.form]?.(form);
 }
 
@@ -1419,6 +1561,7 @@ function handleKeydown(event) {
 }
 
 async function init() {
+  localStorage.removeItem("learnspace.recentSearches");
   readRecentSearches();
   document.addEventListener("click", handleAction);
   document.addEventListener("submit", handleSubmit);
@@ -1427,23 +1570,19 @@ async function init() {
   document.addEventListener("keydown", handleKeydown);
   const { data } = await db.auth.getSession();
   if (data.session) {
-    state.user = data.session.user;
+    switchWorkspaceUser(data.session.user);
     await loadWorkspace();
   } else {
-    state.loading = false;
+    clearWorkspaceState();
     renderAuth();
     if (window.location.hash === "#signin") openAuthModal();
   }
   db.auth.onAuthStateChange((_event, session) => {
     if (session && (!state.user || state.user.id !== session.user.id)) {
-      state.user = session.user;
+      switchWorkspaceUser(session.user);
       loadWorkspace();
     } else if (!session && state.user) {
-      state.user = null;
-      state.profile = null;
-      state.profiles = [];
-      state.courses = [];
-      state.enrollments = [];
+      clearWorkspaceState();
       renderAuth();
     }
   });

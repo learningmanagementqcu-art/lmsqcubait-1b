@@ -41,7 +41,7 @@
           <h2>From sign-in to progress</h2>
           <ol>
             <li><strong>Sign in</strong><span>Use your registered email and password.</span></li>
-            <li><strong>Join or open a course</strong><span>Enroll from Explore or continue a current course.</span></li>
+            <li><strong>Join or open a course</strong><span>Use your instructor's private code or continue a current course.</span></li>
             <li><strong>Learn and submit</strong><span>Complete lessons and send activity responses.</span></li>
             <li><strong>Review and plan</strong><span>Check grades, deadlines, notifications, and saved items.</span></li>
           </ol>
@@ -83,11 +83,11 @@
             <h2>What LearnSpace does</h2>
             <p>LearnSpace is a Learning Management System, or LMS. It brings course information, lessons, files, activities, deadlines, announcements, and progress into one secure workspace.</p>
             <div class="guide-role-grid">
-              <div><span class="badge">Student</span><h3>Learn and track work</h3><p>Enroll in courses, open lessons, organize personal materials, submit activities, and review progress.</p></div>
+              <div><span class="badge">Student</span><h3>Learn and track work</h3><p>Join private courses with a code, open lessons, organize personal materials, submit activities, and review progress.</p></div>
               <div><span class="badge blue">Instructor</span><h3>Manage a course</h3><p>Create and edit courses you own, then add subjects, lessons, materials, activities, announcements, and events.</p></div>
               <div><span class="badge amber">Administrator</span><h3>Oversee the platform</h3><p>Manage trusted user roles and monitor platform-level information. Administrators do not bypass database security.</p></div>
             </div>
-            <div class="guide-note"><strong>Visibility follows your role.</strong> A button appears only when your account is allowed to use that feature. Course content, personal files, submissions, and notifications are protected by Supabase Row Level Security.</div>
+            <div class="guide-note"><strong>Visibility follows your role.</strong> A button appears only when your account is allowed to use that feature. Course content, personal files, submissions, and notifications are protected by Supabase Row Level Security. Students can ignore the instructor and administrator sections; those controls do not appear in student accounts.</div>
           </section>
 
           <section class="guide-section" id="account">
@@ -132,15 +132,17 @@
           <section class="guide-section" id="courses">
             <span class="guide-number">05</span>
             <div class="eyebrow">Learning</div>
-            <h2>Find, enroll in, and open courses</h2>
+            <h2>Join and open private courses</h2>
+            <p>Courses are private by default. New accounts do not see another user's courses unless they join with an instructor-issued code or are added by an administrator.</p>
             <ol class="guide-steps">
-              <li><strong>Open My courses.</strong> The page separates what you are learning, what you can explore, and what you teach when applicable.</li>
-              <li><strong>Select Explore</strong> to see published courses available to you.</li>
-              <li><strong>Search or filter</strong> by course title, description, category, university, or program.</li>
-              <li><strong>Open a course card</strong> to view its description, subjects, lessons, and materials.</li>
-              <li><strong>Select Enroll</strong> on an available course. It moves into My learning and begins appearing in your dashboard and progress pages.</li>
+              <li><strong>Get a join code</strong> from your instructor. Codes contain 8–16 letters or numbers.</li>
+              <li><strong>Open My courses</strong> and find the Join a private course form.</li>
+              <li><strong>Enter the code and select Join course.</strong> The course appears in My learning and on your dashboard and progress pages.</li>
+              <li><strong>Search or filter</strong> your learning list by course title, description, category, university, or program.</li>
+              <li><strong>Open a course card</strong> to view its subjects, lessons, and materials.</li>
+              <li><strong>Instructors open Teaching</strong> to manage their owned courses. Administrators can manage courses across the platform.</li>
             </ol>
-            <div class="guide-note"><strong>Course creation is restricted.</strong> Students enroll in existing official courses. Instructors and administrators can create official courses; personal subjects can still organize independent study material.</div>
+            <div class="guide-note"><strong>There is no public course catalog.</strong> A course ID cannot be used to enroll yourself. Course content is visible only to the owner, enrolled students, and administrators. An instructor can close enrollment by turning off Allow students to join with the course code.</div>
           </section>
 
           <section class="guide-section" id="subjects">
@@ -199,7 +201,7 @@
               <li><strong>Read the activity title, course, instructions, deadline, and status.</strong> Overdue items are clearly marked.</li>
               <li><strong>Select Submit</strong> to open the activity dialog.</li>
               <li><strong>Write your answer or submission notes</strong> in the response field, then select Submit activity.</li>
-              <li><strong>Select View</strong> after submitting to review the response, submission time, status, and any available grade or feedback.</li>
+              <li><strong>Select View</strong> after submitting to review the response, submission time, status, and any available grade or feedback. Before grading, you can select View again and update your response.</li>
             </ol>
             <p>Submitted activities also appear on the Calendar as deadlines and in Progress &amp; grades as submission records. Activity creation is limited to authorized course managers.</p>
           </section>
@@ -284,16 +286,19 @@
             <h2>Instructor workflow</h2>
             <p>Instructors can manage official content for courses they own. Administrators may also have management access across courses.</p>
             <ol class="guide-steps">
-              <li><strong>Create a course</strong> from My courses. Add its title, description, category, level, university, department, program, year level, semester, and publication status.</li>
+              <li><strong>Create a course</strong> from My courses. Add its title, description, category, level, university, department, program, year level, and semester. Choose a unique join code or leave it blank for an automatic code.</li>
+              <li><strong>Keep enrollment open</strong> while students should be able to join. Turn off Allow students to join with the course code to close enrollment without hiding the course from existing students.</li>
+              <li><strong>Share the join code privately</strong> with your students. They enter it in My courses; the code and course are not publicly listed.</li>
               <li><strong>Open the course</strong> and add subjects, lessons, and official materials.</li>
-              <li><strong>Create lessons</strong> with a title, content, position, duration, and optional preview setting.</li>
+              <li><strong>Create lessons</strong> with a title, content, position, and duration. Lessons are visible only to authorized course members.</li>
               <li><strong>Upload official materials</strong> by unchecking Keep as a personal resource before submitting the material form.</li>
               <li><strong>Create activities</strong> with instructions, a deadline, an optional subject, and maximum points.</li>
+              <li><strong>Review student submissions</strong> from the Review button on each activity. Open a submission, enter a grade within the maximum points, add optional feedback, and save. The student receives a grade notification and can no longer edit the graded response.</li>
               <li><strong>Post announcements</strong> to communicate course-wide updates.</li>
               <li><strong>Add course calendar events</strong> for exams, meetings, or other scheduled course activities.</li>
               <li><strong>Open Teaching</strong> in My courses to find the courses you manage.</li>
             </ol>
-            <p>Students see published official content according to their enrollment and the database security policies. Editing or deleting content should be done carefully because it affects enrolled learners.</p>
+            <p>Students see official content only while they are enrolled. Editing or deleting content should be done carefully because it affects enrolled learners.</p>
           </section>
 
           <section class="guide-section" id="admins">
@@ -315,7 +320,7 @@
             <div class="eyebrow">Safe use</div>
             <h2>Privacy, permissions, and file security</h2>
             <div class="guide-two-col">
-              <div><h3>What protects your data</h3><ul><li>Supabase Auth manages sign-in and sessions.</li><li>Row Level Security limits which records each role can read or change.</li><li>Course files are stored in a private bucket and opened through authorized access.</li><li>Personal materials are separated from official course resources.</li><li>Profile triggers prevent users from changing their own role.</li></ul></div>
+              <div><h3>What protects your data</h3><ul><li>Supabase Auth manages sign-in and sessions.</li><li>Row Level Security limits which records each role can read or change.</li><li>Private courses and lessons are visible only to the owner, enrolled students, and administrators.</li><li>Personal materials and subjects are visible only to the account that created them.</li><li>Instructors can see profile names for students enrolled in their own courses so they can review and grade submissions.</li><li>Recent searches are stored separately for each signed-in account.</li><li>Course files are stored in a private bucket and opened through authorized access.</li><li>Profile triggers prevent users from changing their own role.</li></ul></div>
               <div><h3>What you should do</h3><ul><li>Use a strong, unique password.</li><li>Sign out on shared or public devices.</li><li>Do not upload sensitive files unless they are needed for your course.</li><li>Only open external links from sources you trust.</li><li>Report unexpected access or content instead of trying to bypass permissions.</li></ul></div>
             </div>
           </section>
@@ -325,7 +330,7 @@
             <div class="eyebrow">Support</div>
             <h2>Get help and troubleshoot common issues</h2>
             <div class="guide-faq">
-              <details open><summary>A course or feature is missing</summary><p>Check that you are signed in with the correct account, enrolled in the course, and using the appropriate role. Refresh the page after an instructor publishes new content.</p></details>
+              <details open><summary>A course or feature is missing</summary><p>Check that you are signed in with the correct account and enrolled in the course. Ask your instructor for the current join code, or ask them to reopen enrollment if the course is closed.</p></details>
               <details><summary>A file will not upload</summary><p>Confirm that the file type is supported and the file is no larger than 20 MB. Try a smaller file or use an external HTTP/HTTPS link when appropriate.</p></details>
               <details><summary>Search cannot find a document</summary><p>Search uses indexed text from supported PDF, DOCX, Markdown, CSV, and plain-text uploads. Scanned PDFs, images, unsupported formats, or newly uploaded files may not be searchable by their contents.</p></details>
               <details><summary>A grade is not shown</summary><p>A dash means no grade is available. Confirm that the activity was submitted and wait for an authorized instructor to record the result.</p></details>
