@@ -1128,6 +1128,7 @@ function SubmissionForm({ activityId }: { activityId: string }) {
 function CatalogModal() {
   const { loadCatalogCourses, enrollInCourse, closeModal } = useWorkspace();
   const [items, setItems] = useState<CatalogCourse[]>([]);
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
 
@@ -1156,11 +1157,41 @@ function CatalogModal() {
     }
   };
 
+  const trimmedQuery = query.trim().toLowerCase();
+  const filteredItems = items.filter((course) => {
+    if (!trimmedQuery) return true;
+    return `${course.title} ${course.description || ""} ${course.department || ""} ${course.category || ""} ${course.program || ""}`
+      .toLowerCase()
+      .includes(trimmedQuery);
+  });
+
   return (
     <Modal title="Browse preconfigured subjects" onClose={closeModal} wide>
-      <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+      <p className="text-xs text-slate-600 mb-3 leading-relaxed">
         Enroll independently in any verified self-paced course below. Course lessons, materials, and checkpoint quizzes unlock immediately upon enrollment.
       </p>
+
+      {!loading && items.length > 0 && (
+        <div className="relative mb-4">
+          <Icon name="search" size={15} className="absolute left-3.5 top-3 text-slate-400" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search preconfigured subjects by title, code, or category..."
+            aria-label="Search preconfigured subjects"
+            className="w-full h-10 rounded-xl border border-slate-200 bg-white pl-9 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="absolute right-2.5 top-2 px-2 py-1 rounded-md text-xs font-medium text-slate-500 hover:bg-slate-100"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center py-10">
@@ -1173,9 +1204,16 @@ function CatalogModal() {
           text="You can create and organize your own semester subjects directly from My Subjects."
           compact
         />
+      ) : filteredItems.length === 0 ? (
+        <EmptyState
+          iconName="search"
+          title="No matching preconfigured courses"
+          text="Try a different keyword or clear the search filter."
+          compact
+        />
       ) : (
         <div className="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
-          {items.map((course) => (
+          {filteredItems.map((course) => (
             <div
               key={course.id}
               className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -1665,7 +1703,21 @@ function MaterialPreview({ materialId }: { materialId: string }) {
   return (
     <Modal title={material.title} onClose={closeModal} wide>
       {error ? (
-        <EmptyState iconName="close" title="Preview unavailable" text={error} />
+        material.content_text || material.description ? (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
+              <Icon name="flag" size={15} className="text-amber-700 shrink-0 mt-0.5" />
+              <span>
+                <strong>File preview unavailable:</strong> {error}
+              </span>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800 whitespace-pre-wrap leading-relaxed max-h-[50vh] overflow-y-auto">
+              {material.content_text || material.description}
+            </div>
+          </div>
+        ) : (
+          <EmptyState iconName="close" title="Preview unavailable" text={error} />
+        )
       ) : url ? (
         material.material_type === "image" ? (
           <img

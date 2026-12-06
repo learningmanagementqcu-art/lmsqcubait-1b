@@ -107,7 +107,8 @@ export async function signedMaterialUrl(material: Material): Promise<string | nu
     return valid;
   }
   if (!material.storage_path) return null;
-  const parts = material.storage_path.split("/");
+  const cleanPath = material.storage_path.replace(/^\/+/, "").trim();
+  const parts = cleanPath.split("/");
   if (
     parts.length !== 4 ||
     !isValidUuid(parts[0]) ||
@@ -118,8 +119,15 @@ export async function signedMaterialUrl(material: Material): Promise<string | nu
   }
   const { data, error } = await db.storage
     .from("lms-materials")
-    .createSignedUrl(material.storage_path, 3600);
-  if (error) throw error;
+    .createSignedUrl(cleanPath, 3600);
+  if (error) {
+    if (/not found/i.test(error.message)) {
+      throw new Error(
+        "File is missing from cloud storage (Object not found). Re-upload the attachment or view the saved text notes below.",
+      );
+    }
+    throw error;
+  }
   return data.signedUrl;
 }
 

@@ -6,6 +6,8 @@ import type {
   ContentIssueCategory,
   ContentReport,
   Progress,
+  SearchItem,
+  SearchType,
 } from "../domain/types";
 import type { AuthGateAction, StudyRecommendation, StudyRecommendationInput } from "../server/security";
 
@@ -305,6 +307,28 @@ export async function fetchRecommendationsViaBackend(
   } catch {
     return [];
   }
+}
+
+export async function searchWorkspaceViaBackend(
+  query: string,
+  type: SearchType = "all",
+): Promise<SearchItem[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+  const { data, error } = await db.rpc("lms_search_workspace", {
+    p_query: trimmed,
+    p_type: type,
+  });
+  if (error || !Array.isArray(data)) return [];
+  return data.map((row) => ({
+    type: row.item_type as SearchItem["type"],
+    id: String(row.id),
+    title: String(row.title),
+    subtitle: String(row.subtitle || ""),
+    action: row.action as SearchItem["action"],
+    courseId: row.course_id ? String(row.course_id) : undefined,
+    iconName: String(row.icon_name || "file"),
+  }));
 }
 
 export type { AssessmentAttempt, StudyRecommendation };

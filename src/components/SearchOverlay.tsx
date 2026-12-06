@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useWorkspace } from "../app/WorkspaceContext";
 import { searchItems } from "../domain/lms";
-import type { SearchType } from "../domain/types";
+import type { SearchItem, SearchType } from "../domain/types";
+import { searchWorkspaceViaBackend } from "../services/api";
 import { Icon } from "./Icon";
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -42,11 +43,56 @@ export function SearchOverlay() {
   const { state, update, searchOpen, setSearchOpen, chooseSearch } =
     useWorkspace();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [remoteResults, setRemoteResults] = useState<SearchItem[]>([]);
+  const [searchingRemote, setSearchingRemote] = useState(false);
 
-  const results = useMemo(
+  const localResults = useMemo(
     () => searchItems(state, state.searchQuery),
     [state],
   );
+
+  useEffect(() => {
+    const q = state.searchQuery.trim();
+    if (!searchOpen || q.length < 2) {
+      setRemoteResults([]);
+      setSearchingRemote(false);
+      return;
+    }
+    let active = true;
+    setSearchingRemote(true);
+    const timer = setTimeout(() => {
+      void searchWorkspaceViaBackend(q, state.searchType)
+        .then((rows) => {
+          if (active) setRemoteResults(rows);
+        })
+        .catch(() => {
+          if (active) setRemoteResults([]);
+        })
+        .finally(() => {
+          if (active) setSearchingRemote(false);
+        });
+    }, 180);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchOpen, state.searchQuery, state.searchType]);
+
+  const results = useMemo(() => {
+    const seen = new Set<string>();
+    const merged: SearchItem[] = [];
+    for (const item of [...localResults, ...remoteResults]) {
+      const key = `${item.type}:${item.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(item);
+    }
+    return merged.slice(0, 40);
+  }, [localResults, remoteResults]);
+
+  const activeIndex = results.length
+    ? Math.min(state.searchIndex, results.length - 1)
+    : 0;
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -58,17 +104,16 @@ export function SearchOverlay() {
       } else if (event.key === "ArrowDown" && results.length) {
         event.preventDefault();
         update({
-          searchIndex: (state.searchIndex + 1) % results.length,
+          searchIndex: (activeIndex + 1) % results.length,
         });
       } else if (event.key === "ArrowUp" && results.length) {
         event.preventDefault();
         update({
-          searchIndex:
-            (state.searchIndex - 1 + results.length) % results.length,
+          searchIndex: (activeIndex - 1 + results.length) % results.length,
         });
-      } else if (event.key === "Enter" && results[state.searchIndex]) {
+      } else if (event.key === "Enter" && results[activeIndex]) {
         event.preventDefault();
-        chooseSearch(results[state.searchIndex]);
+        chooseSearch(results[activeIndex]);
       }
     };
     document.addEventListener("keydown", keydown);
@@ -76,7 +121,7 @@ export function SearchOverlay() {
       clearTimeout(id);
       document.removeEventListener("keydown", keydown);
     };
-  }, [searchOpen, results, state.searchIndex, chooseSearch, setSearchOpen, update]);
+  }, [searchOpen, results, activeIndex, chooseSearch, setSearchOpen, update]);
 
   if (!searchOpen) return null;
 
@@ -113,6 +158,15 @@ export function SearchOverlay() {
             autoComplete="off"
             className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
+          {state.searchQuery && (
+            <button
+              type="button"
+              onClick={() => update({ searchQuery: "", searchIndex: 0 })}
+              className="px-2 py-1 rounded-md text-xs font-medium text-slate-500 hover:bg-slate-100"
+            >
+              Clear
+            </button>
+          )}
           <button
             type="button"
             className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"
@@ -182,7 +236,7 @@ export function SearchOverlay() {
                     <div className="space-y-1">
                       {items.map((item) => {
                         const index = results.indexOf(item);
-                        const selected = index === state.searchIndex;
+                        const selected = index === activeIndex;
                         return (
                           <button
                             key={`${item.type}-${item.id}`}
@@ -222,6 +276,10 @@ export function SearchOverlay() {
                 );
               })}
             </div>
+          ) : searchingRemote ? (
+            <p className="text-sm text-slate-500 text-center py-8">
+              Searching workspace...
+            </p>
           ) : (
             <p className="text-sm text-slate-500 text-center py-8">
               No matching records found in your workspace.

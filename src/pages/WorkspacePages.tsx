@@ -986,8 +986,17 @@ function SubjectsPage() {
               onChange={(e) => update({ subjectSearch: e.target.value })}
               placeholder="Search your subjects by name or subject code..."
               aria-label="Search subjects"
-              className="w-full h-10 rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-white pl-10 pr-14 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
             />
+            {state.subjectSearch && (
+              <button
+                type="button"
+                onClick={() => update({ subjectSearch: "" })}
+                className="absolute right-2.5 top-2 px-2 py-1 rounded-md text-xs font-medium text-slate-500 hover:bg-slate-100"
+              >
+                Clear
+              </button>
+            )}
           </div>
           <select
             value={state.subjectCategory}
@@ -1710,12 +1719,29 @@ function MaterialsPage() {
       />
 
       <div className="flex flex-wrap gap-3">
-        <input
-          value={state.materialSearch}
-          onChange={(e) => update({ materialSearch: e.target.value })}
-          placeholder="Search material titles or document text..."
-          className="h-10 flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-emerald-700 focus:outline-none"
-        />
+        <div className="relative flex-1 min-w-[200px]">
+          <Icon
+            name="search"
+            size={16}
+            className="absolute left-3.5 top-3 text-slate-400"
+          />
+          <input
+            value={state.materialSearch}
+            onChange={(e) => update({ materialSearch: e.target.value })}
+            placeholder="Search material titles or document text..."
+            aria-label="Search study materials"
+            className="w-full h-10 rounded-xl border border-slate-200 bg-white pl-10 pr-14 text-sm focus:border-emerald-700 focus:outline-none"
+          />
+          {state.materialSearch && (
+            <button
+              type="button"
+              onClick={() => update({ materialSearch: "" })}
+              className="absolute right-2.5 top-2 px-2 py-1 rounded-md text-xs font-medium text-slate-500 hover:bg-slate-100"
+            >
+              Clear
+            </button>
+          )}
+        </div>
         <select
           value={state.materialCourse}
           onChange={(e) => update({ materialCourse: e.target.value })}
@@ -1740,6 +1766,23 @@ function MaterialsPage() {
             </option>
           ))}
         </select>
+        {(state.materialSearch ||
+          state.materialCourse !== "all" ||
+          state.materialType !== "all") && (
+          <button
+            type="button"
+            onClick={() =>
+              update({
+                materialSearch: "",
+                materialCourse: "all",
+                materialType: "all",
+              })
+            }
+            className="h-10 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          >
+            Reset filters
+          </button>
+        )}
       </div>
 
       {filtered.length ? (
