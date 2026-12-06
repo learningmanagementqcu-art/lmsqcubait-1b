@@ -141,7 +141,7 @@ export function detectMaterialType(file?: File | null): string {
   if (!file) return "other";
   const extension = file.name.split(".").pop()?.toLowerCase();
   if (extension === "pdf") return "pdf";
-  if (["doc", "docx", "odt"].includes(extension || "")) return "document";
+  if (["doc", "docx", "odt", "xls", "xlsx"].includes(extension || "")) return "document";
   if (["ppt", "pptx"].includes(extension || "")) return "presentation";
   if (["png", "jpg", "jpeg", "webp", "gif"].includes(extension || "")) return "image";
   if (["txt", "md", "csv"].includes(extension || "")) return "text";

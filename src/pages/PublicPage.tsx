@@ -27,7 +27,7 @@ export function PublicPage() {
       icon: "activities",
       title: "Assignments & academics",
       description:
-        "Create academic tasks, quizzes, projects, and deadlines, log completed work, and track your scores.",
+        "Create academic tasks, labs, exams, and deadlines, log completed work, and track your progress.",
     },
     {
       icon: "calendar",
@@ -310,8 +310,8 @@ export function PublicPage() {
                   Manage assignments &amp; grades
                 </h3>
                 <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  Add upcoming assignments, quizzes, and projects, log your
-                  completed work, and track scores and study progress.
+                  Add upcoming assignments, labs, and projects, log your
+                  completed work, and track deadlines and study progress.
                 </p>
               </article>
             </div>

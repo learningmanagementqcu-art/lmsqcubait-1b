@@ -145,7 +145,6 @@ const FORBIDDEN_CLIENT_KEYS = new Set([
   "user_id",
   "reporter_id",
   "issued_at",
-  "certificate_code",
 ]);
 
 export function findTamperingFields(payload: unknown): string[] {
@@ -161,8 +160,6 @@ export interface StudyRecommendationInput {
     title: string;
     lessonsTotal: number;
     lessonsCompleted: number;
-    assessmentsPassed: number;
-    assessmentsTotal: number;
   }>;
   upcomingDeadlines: Array<{
     id: string;
@@ -176,15 +173,15 @@ export interface StudyRecommendationInput {
 export interface StudyRecommendation {
   id: string;
   priority: "high" | "medium" | "low";
-  category: "deadline" | "lesson" | "assessment";
+  category: "deadline" | "lesson";
   title: string;
   reason: string;
   courseId?: string;
 }
 
 /**
- * Generates deterministic, read-only study recommendations strictly from verified
- * student records without ever altering grades, progress, or assessment state.
+ * Generates deterministic, read-only study recommendations strictly from
+ * student subjects, lessons, and deadlines without altering records.
  */
 export function buildStudyRecommendations(
   input: StudyRecommendationInput,
@@ -225,22 +222,6 @@ export function buildStudyRecommendations(
         category: "lesson",
         title: `Continue ${course.title}`,
         reason: `${remaining} lesson${remaining === 1 ? "" : "s"} remaining to reach 100% completion.`,
-        courseId: course.id,
-      });
-    }
-    if (
-      course.assessmentsTotal > 0 &&
-      course.assessmentsPassed < course.assessmentsTotal
-    ) {
-      recs.push({
-        id: `quiz-${course.id}`,
-        priority:
-          course.lessonsTotal > 0 && course.lessonsCompleted >= course.lessonsTotal
-            ? "high"
-            : "medium",
-        category: "assessment",
-        title: `Complete checkpoint quiz for ${course.title}`,
-        reason: `${course.assessmentsPassed} of ${course.assessmentsTotal} required assessment(s) passed for certification.`,
         courseId: course.id,
       });
     }

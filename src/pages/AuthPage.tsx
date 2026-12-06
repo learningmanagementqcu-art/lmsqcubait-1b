@@ -106,7 +106,13 @@ export function AuthPage() {
     const res = await signIn(email, password);
     setBusy(false);
     if (!res.ok) {
-      setErrorMsg(res.error || "Sign in failed. Please try again.");
+      const msg = res.error || "Sign in failed. Please try again.";
+      setErrorMsg(msg);
+      if (/not verified|not confirmed|confirm/i.test(msg)) {
+        setVerificationEmail(email.trim().toLowerCase());
+      } else {
+        setVerificationEmail(null);
+      }
     }
   };
 
@@ -203,13 +209,16 @@ export function AuthPage() {
   };
 
   const handleResend = async () => {
-    if (!verificationEmail || busy) return;
+    const targetEmail = verificationEmail || (isValidEmail(email) ? email.trim().toLowerCase() : null);
+    if (!targetEmail || busy) return;
+    setErrorMsg(null);
     setBusy(true);
-    const res = await resendVerification(verificationEmail);
+    const res = await resendVerification(targetEmail);
     setBusy(false);
     if (!res.ok) {
       setErrorMsg(res.error || "Failed to resend verification email.");
     } else {
+      setVerificationEmail(targetEmail);
       setSuccessMsg("A new verification email has been sent.");
     }
   };
@@ -327,10 +336,24 @@ export function AuthPage() {
           {errorMsg && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-start gap-2.5"
+              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 space-y-2"
             >
-              <Icon name="close" size={17} className="text-red-600 mt-0.5" />
-              <span>{errorMsg}</span>
+              <div className="flex items-start gap-2.5">
+                <Icon name="close" size={17} className="text-red-600 mt-0.5 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+              {mode === "signin" && verificationEmail && (
+                <div className="pl-6">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={handleResend}
+                    className="text-xs font-semibold text-red-900 underline hover:text-red-950"
+                  >
+                    Resend verification email
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

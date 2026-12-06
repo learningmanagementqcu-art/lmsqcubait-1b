@@ -3,13 +3,9 @@ import type {
   Activity,
   ActivityLog,
   Announcement,
-  Assessment,
-  AssessmentAttempt,
-  AssessmentQuestion,
   Bookmark,
   CalendarEvent,
   CatalogCourse,
-  Certificate,
   ContentReport,
   Course,
   Enrollment,
@@ -29,10 +25,6 @@ export interface WorkspaceSnapshot {
   enrollments: Enrollment[];
   subjects: Subject[];
   materials: Material[];
-  assessments: Assessment[];
-  assessmentQuestions: AssessmentQuestion[];
-  assessmentAttempts: AssessmentAttempt[];
-  certificates: Certificate[];
   contentReports: ContentReport[];
   bookmarks: Bookmark[];
   announcements: Announcement[];
@@ -215,27 +207,8 @@ export async function loadWorkspaceData(
   const progress = value<Progress[]>(9, []);
   const submissions = value<Submission[]>(10, []);
 
-  // 3. Load optional hardened tables gracefully (assessments, attempts, certificates, reports, activityLogs)
-  // Note: Answer keys live in lms_assessment_answer_keys which is strictly isolated from client SELECT.
+  // 3. Load optional workspace tables gracefully (content reports, activity logs)
   const optionalResults = await Promise.allSettled([
-    db
-      .from("lms_assessments")
-      .select("id,course_id,lesson_id,title,description,passing_score,time_limit_minutes,version,is_published,created_at")
-      .order("created_at", { ascending: true }),
-    db
-      .from("lms_assessment_questions")
-      .select("id,assessment_id,prompt,question_type,options,points,position,version")
-      .order("position", { ascending: true }),
-    db
-      .from("lms_assessment_attempts")
-      .select("*")
-      .eq("student_id", userId)
-      .order("created_at", { ascending: false }),
-    db
-      .from("lms_certificates")
-      .select("*")
-      .eq("student_id", userId)
-      .order("issued_at", { ascending: false }),
     db
       .from("lms_content_reports")
       .select("*")
@@ -261,17 +234,8 @@ export async function loadWorkspaceData(
     return (result.value.data ?? fallback) as T;
   };
 
-  const assessments = optionalValue<Assessment[]>(0, []).filter((a) =>
-    accessibleIds.has(a.course_id),
-  );
-  const accessibleAssessmentIds = new Set(assessments.map((a) => a.id));
-  const assessmentQuestions = optionalValue<AssessmentQuestion[]>(1, []).filter((q) =>
-    accessibleAssessmentIds.has(q.assessment_id),
-  );
-  const assessmentAttempts = optionalValue<AssessmentAttempt[]>(2, []);
-  const certificates = optionalValue<Certificate[]>(3, []);
-  const contentReports = optionalValue<ContentReport[]>(4, []);
-  const activityLogs = optionalValue<ActivityLog[]>(5, []);
+  const contentReports = optionalValue<ContentReport[]>(0, []);
+  const activityLogs = optionalValue<ActivityLog[]>(1, []);
 
   return {
     profile,
@@ -279,10 +243,6 @@ export async function loadWorkspaceData(
     enrollments,
     subjects,
     materials,
-    assessments,
-    assessmentQuestions,
-    assessmentAttempts,
-    certificates,
     contentReports,
     bookmarks,
     announcements,

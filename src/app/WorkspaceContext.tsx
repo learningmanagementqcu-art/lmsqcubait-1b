@@ -36,19 +36,15 @@ import {
 } from "../services/materials";
 import {
   checkAuthRateLimit,
-  claimCertificateViaBackend,
   enrollViaBackend,
   setLessonProgressViaBackend,
-  submitAssessmentViaBackend,
   submitContentReportViaBackend,
   syncRemindersViaBackend,
-  type AssessmentSubmitResponse,
 } from "../services/api";
 import type {
   AuthMode,
   BookmarkType,
   CatalogCourse,
-  Certificate,
   ContentIssueCategory,
   Course,
   SearchItem,
@@ -61,21 +57,18 @@ export type ModalState =
   | { type: "auth"; notice?: string }
   | { type: "subject-record"; id?: string }
   | { type: "catalog" }
-  | { type: "topic"; courseId?: string }
+  | { type: "topic"; id?: string; courseId?: string }
   | { type: "lesson"; courseId: string; lessonId?: string }
-  | { type: "material"; courseId?: string }
+  | { type: "material"; id?: string; courseId?: string }
   | { type: "activity"; id?: string; courseId?: string }
-  | { type: "announcement"; courseId?: string }
-  | { type: "event" }
+  | { type: "announcement"; id?: string; courseId?: string }
+  | { type: "event"; id?: string }
   | { type: "submission"; activityId: string }
-  | { type: "quiz"; assessmentId: string }
-  | { type: "certificate"; courseId: string }
   | {
       type: "content-report";
       courseId: string;
       materialId?: string;
       lessonId?: string;
-      assessmentId?: string;
       targetTitle?: string;
     }
   | { type: "lesson-view"; courseId: string; lessonId: string }
@@ -105,6 +98,7 @@ export interface SubjectRecordInput {
 }
 
 export interface TopicInput {
+  id?: string;
   course_id: string;
   title: string;
   code: string;
@@ -122,6 +116,7 @@ export interface LessonInput {
 }
 
 export interface MaterialInput {
+  id?: string;
   course_id: string;
   subject_id: string;
   title: string;
@@ -143,12 +138,14 @@ export interface ActivityInput {
 }
 
 export interface AnnouncementInput {
+  id?: string;
   course_id: string;
   title: string;
   content: string;
 }
 
 export interface EventInput {
+  id?: string;
   title: string;
   description: string;
   starts_at: string;
@@ -216,17 +213,12 @@ interface WorkspaceContextValue {
   deleteActivity: (activityId: string) => Promise<boolean>;
   saveSubmission: (activityId: string, content: string) => Promise<boolean>;
   enrollInCourse: (courseId: string) => Promise<boolean>;
+  unenrollFromCourse: (courseId: string) => Promise<boolean>;
   loadCatalogCourses: () => Promise<CatalogCourse[]>;
-  submitAssessment: (
-    assessmentId: string,
-    answers: Record<string, string>,
-  ) => Promise<AssessmentSubmitResponse | null>;
-  claimCertificate: (courseId: string) => Promise<Certificate | null>;
   submitContentReport: (input: {
     courseId: string;
     materialId?: string;
     lessonId?: string;
-    assessmentId?: string;
     issueCategory: ContentIssueCategory;
     description: string;
   }) => Promise<boolean>;
@@ -252,6 +244,56 @@ interface WorkspaceContextValue {
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
+const VALID_VIEWS = new Set<View>([
+  "dashboard",
+  "subjects",
+  "subject",
+  "materials",
+  "activities",
+  "calendar",
+  "notes",
+  "progress",
+  "bookmarks",
+  "notifications",
+  "profile",
+  "help",
+]);
+
+function isAuthCallbackHash(hash: string): boolean {
+  return (
+    hash.includes("access_token=") ||
+    hash.includes("refresh_token=") ||
+    hash.includes("type=recovery") ||
+    hash.includes("error=")
+  );
+}
+
+function parseHashLocation(): { view: View; selectedCourse: string | null } | null {
+  if (typeof window === "undefined") return null;
+  const rawHash = window.location.hash || "";
+  if (!rawHash || rawHash === "#" || isAuthCallbackHash(rawHash)) return null;
+  const cleaned = rawHash.replace(/^#\/?/, "").trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith("subject/")) {
+    const courseId = cleaned.slice("subject/".length).trim();
+    return courseId ? { view: "subject", selectedCourse: courseId } : null;
+  }
+  if (VALID_VIEWS.has(cleaned as View)) {
+    return {
+      view: cleaned === "subject" ? "subjects" : (cleaned as View),
+      selectedCourse: null,
+    };
+  }
+  return null;
+}
+
+function formatHashForState(view: View, selectedCourse: string | null): string {
+  if (view === "subject" && selectedCourse) {
+    return `#subject/${selectedCourse}`;
+  }
+  return `#${view === "subject" ? "subjects" : view}`;
+}
+
 function initialState(): WorkspaceState {
   return {
     user: null,
@@ -260,10 +302,6 @@ function initialState(): WorkspaceState {
     enrollments: [],
     subjects: [],
     materials: [],
-    assessments: [],
-    assessmentQuestions: [],
-    assessmentAttempts: [],
-    certificates: [],
     contentReports: [],
     bookmarks: [],
     announcements: [],
@@ -379,13 +417,28 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const accountRequest = useRef(0);
   const syncedRemindersForUser = useRef<string | null>(null);
 
-  const update = useCallback((patch: Partial<WorkspaceState>) => {
-    setState((current) => {
-      const next = { ...current, ...patch };
-      stateRef.current = next;
-      return next;
-    });
-  }, []);
+  const update = useCallback(
+    (patch: Partial<WorkspaceState>, options?: { skipHashSync?: boolean }) => {
+      setState((current) => {
+        const next = { ...current, ...patch };
+        stateRef.current = next;
+        if (
+          !options?.skipHashSync &&
+          typeof window !== "undefined" &&
+          next.user &&
+          (patch.view !== undefined || patch.selectedCourse !== undefined) &&
+          !isAuthCallbackHash(window.location.hash || "")
+        ) {
+          const targetHash = formatHashForState(next.view, next.selectedCourse);
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, "", targetHash);
+          }
+        }
+        return next;
+      });
+    },
+    [],
+  );
 
   const notify = useCallback((message: string, bad = false) => {
     setToast({ message, bad });
@@ -448,12 +501,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       workspaceRequest.current += 1;
       accountRequest.current += 1;
       syncedRemindersForUser.current = null;
+      const hashLoc = isRecovery ? null : parseHashLocation();
       const next: WorkspaceState = {
         ...initialState(),
         user,
         recentSearches: readRecentSearches(user.id),
         recentLessons: readRecentLessons(user.id),
         authMode: isRecovery ? "recovery" : "signin",
+        view: hashLoc?.view || "dashboard",
+        selectedCourse: hashLoc?.selectedCourse || null,
         loading: true,
       };
       stateRef.current = next;
@@ -486,6 +542,26 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     let active = true;
     const requestId = ++authRequest.current;
     localStorage.removeItem("learnspace.recentSearches");
+
+    const onHashChange = () => {
+      if (!stateRef.current.user) return;
+      const parsed = parseHashLocation();
+      if (!parsed) return;
+      if (
+        stateRef.current.view !== parsed.view ||
+        stateRef.current.selectedCourse !== parsed.selectedCourse
+      ) {
+        update(
+          {
+            view: parsed.view,
+            selectedCourse: parsed.selectedCourse,
+            sidebarOpen: false,
+          },
+          { skipHashSync: true },
+        );
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
 
     db.auth
       .getSession()
@@ -536,6 +612,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
     return () => {
       active = false;
+      window.removeEventListener("hashchange", onHashChange);
       subscription.unsubscribe();
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
@@ -548,6 +625,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         selectedCourse: null,
         sidebarOpen: false,
         ...(view === "subjects" ? { subjectSearch: "" } : {}),
+        ...(view === "materials"
+          ? { materialCourse: "all", materialType: "all", materialSearch: "" }
+          : {}),
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
@@ -928,6 +1008,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         showError("Add the subject first before adding a topic module.");
         return false;
       }
+      const existing = input.id
+        ? current.subjects.find((item) => item.id === input.id)
+        : undefined;
+      if (input.id && (!existing || existing.created_by !== current.user.id)) {
+        showError("You can only edit topic modules you created.");
+        return false;
+      }
       const accountRequestId = accountRequest.current;
       const payload = {
         course_id: input.course_id,
@@ -936,13 +1023,25 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         description: input.description.trim(),
         year_level: input.year_level,
         semester: input.semester,
-        position:
-          current.subjects.filter((item) => item.course_id === input.course_id)
-            .length + 1,
-        created_by: current.user.id,
-        is_personal: true,
       };
-      const result = await db.from("lms_subjects").insert(payload).select("id");
+      const result = input.id
+        ? await db
+            .from("lms_subjects")
+            .update(payload)
+            .eq("id", input.id)
+            .eq("created_by", current.user.id)
+            .select("id")
+        : await db
+            .from("lms_subjects")
+            .insert({
+              ...payload,
+              position:
+                current.subjects.filter((item) => item.course_id === input.course_id)
+                  .length + 1,
+              created_by: current.user.id,
+              is_personal: true,
+            })
+            .select("id");
       if (accountRequest.current !== accountRequestId) return false;
       if (result.error?.code === "23505") {
         showError("A module with that code already exists in this subject.");
@@ -951,14 +1050,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       const failure = mutationErrorMessage(
         result.error,
         result.data,
-        "Topic module could not be saved.",
+        input.id
+          ? "Topic module could not be updated."
+          : "Topic module could not be saved.",
       );
       if (failure) {
         showError(failure);
         return false;
       }
       closeModal();
-      notify("Topic module added");
+      notify(input.id ? "Topic module updated" : "Topic module added");
       await refresh();
       return true;
     },
@@ -1080,6 +1181,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     async (input: MaterialInput) => {
       const current = stateRef.current;
       if (!current.user) return false;
+      const existing = input.id
+        ? current.materials.find((item) => item.id === input.id)
+        : undefined;
+      if (input.id && (!existing || existing.uploaded_by !== current.user.id)) {
+        showError("You can only edit study materials you uploaded.");
+        return false;
+      }
       if (!input.course_id) {
         showError("Select a subject first.");
         return false;
@@ -1099,67 +1207,97 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         showError("External URL must start with http:// or https://.");
         return false;
       }
-      const hasFile = Boolean(input.file?.name);
-      if (!hasFile && !externalUrl) {
+      const hasNewFile = Boolean(input.file?.name);
+      const retainedStoragePath = !hasNewFile ? existing?.storage_path || null : null;
+      if (!hasNewFile && !retainedStoragePath && !externalUrl) {
         showError("Attach a file or enter an external link.");
         return false;
       }
 
       const accountRequestId = accountRequest.current;
-      const isPersonal = true;
+      let uploadedPath: string | null = null;
 
       try {
-        const storagePath = await uploadStorageFile(
-          input.file,
-          input.course_id,
-          current.user.id,
-        );
-        if (accountRequest.current !== accountRequestId) return false;
-        const contentText = await extractMaterialText(input.file);
+        if (hasNewFile) {
+          uploadedPath = await uploadStorageFile(
+            input.file,
+            input.course_id,
+            current.user.id,
+          );
+          if (accountRequest.current !== accountRequestId) return false;
+        }
+        const extractedText = hasNewFile
+          ? await extractMaterialText(input.file)
+          : undefined;
         if (accountRequest.current !== accountRequestId) return false;
 
-        const result = await db
-          .from("lms_materials")
-          .insert({
-            course_id: input.course_id,
-            subject_id: input.subject_id || null,
-            uploaded_by: current.user.id,
-            title: input.title.trim(),
-            description: input.description.trim(),
-            material_type: materialTypeFor(input.file, input.material_type),
-            storage_path: storagePath,
-            external_url: externalUrl,
-            is_personal: isPersonal,
-            content_text: contentText || null,
-          })
-          .select("id");
+        const nextStoragePath = hasNewFile ? uploadedPath : retainedStoragePath;
+        const nextContentText = hasNewFile
+          ? extractedText || null
+          : existing?.content_text ?? null;
+        const nextType = hasNewFile
+          ? materialTypeFor(input.file, input.material_type)
+          : input.material_type || existing?.material_type || "other";
+
+        const payload = {
+          course_id: input.course_id,
+          subject_id: input.subject_id || null,
+          title: input.title.trim(),
+          description: input.description.trim(),
+          material_type: nextType,
+          storage_path: nextStoragePath,
+          external_url: externalUrl,
+          content_text: nextContentText,
+        };
+
+        const result = input.id
+          ? await db
+              .from("lms_materials")
+              .update(payload)
+              .eq("id", input.id)
+              .eq("uploaded_by", current.user.id)
+              .select("id")
+          : await db
+              .from("lms_materials")
+              .insert({
+                ...payload,
+                uploaded_by: current.user.id,
+                is_personal: true,
+              })
+              .select("id");
 
         if (accountRequest.current !== accountRequestId) return false;
         const failure = mutationErrorMessage(
           result.error,
           result.data,
-          "Material could not be saved.",
+          input.id ? "Material could not be updated." : "Material could not be saved.",
         );
         if (failure) {
-          if (storagePath) {
-            await db.storage.from("lms-materials").remove([storagePath]);
+          if (uploadedPath) {
+            await db.storage.from("lms-materials").remove([uploadedPath]);
           }
           showError(failure);
           return false;
         }
+        if (hasNewFile && existing?.storage_path && existing.storage_path !== uploadedPath) {
+          await db.storage.from("lms-materials").remove([existing.storage_path]);
+        }
         await logActivity(
           current.user.id,
-          "uploaded_material",
+          input.id ? "updated_material" : "uploaded_material",
           "material",
-          result.data?.[0]?.id || null,
+          result.data?.[0]?.id || input.id || null,
           input.course_id,
           { title: input.title.trim() },
         );
         closeModal();
-        notify("Study material uploaded");
+        notify(input.id ? "Study material updated" : "Study material uploaded");
         await refresh();
         return true;
       } catch (error) {
+        if (uploadedPath) {
+          await db.storage.from("lms-materials").remove([uploadedPath]);
+        }
         if (accountRequest.current === accountRequestId) {
           showError(errorMessage(error));
         }
@@ -1275,10 +1413,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       );
       closeModal();
       notify(input.id ? "Assignment updated" : "Assignment added");
+      const currentUser = current.user;
       await refresh();
+      void syncRemindersViaBackend().then(async (created) => {
+        if (created > 0 && stateRef.current.user?.id === currentUser.id) {
+          const updatedSnap = await loadWorkspaceData(currentUser);
+          if (stateRef.current.user?.id === currentUser.id) {
+            update({ notifications: updatedSnap.notifications });
+          }
+        }
+      });
       return true;
     },
-    [closeModal, notify, refresh, showError],
+    [closeModal, notify, refresh, showError, update],
   );
 
   const deleteActivity = useCallback(
@@ -1308,7 +1455,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [notify, refresh, showError],
   );
 
-  // --- STUDENT WORK LOG SUBMISSION (SCORES ARE BACKEND/QUIZ-ONLY) ---
+  // --- STUDENT WORK LOG SUBMISSION ---
   const saveSubmission = useCallback(
     async (activityId: string, content: string) => {
       const current = stateRef.current;
@@ -1376,7 +1523,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [closeModal, notify, refresh, showError],
   );
 
-  // --- SELF-PACED CATALOG ENROLLMENT, BACKEND ASSESSMENTS, CERTIFICATES & ISSUE REPORTS ---
+  // --- SELF-PACED CATALOG ENROLLMENT & ISSUE REPORTS ---
   const loadCatalogCourses = useCallback(async () => {
     try {
       return await fetchAvailableCatalogCourses();
@@ -1403,42 +1550,36 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [notify, refresh, showError],
   );
 
-  const submitAssessment = useCallback(
-    async (assessmentId: string, answers: Record<string, string>) => {
-      const current = stateRef.current;
-      if (!current.user) return null;
-      try {
-        const graded = await submitAssessmentViaBackend(assessmentId, answers);
-        notify(
-          graded.passed
-            ? `Passed assessment with ${graded.percentage}%!`
-            : `Assessment graded: ${graded.percentage}%`,
-        );
-        await refresh();
-        return graded;
-      } catch (error) {
-        showError(errorMessage(error));
-        return null;
-      }
-    },
-    [notify, refresh, showError],
-  );
-
-  const claimCertificate = useCallback(
+  const unenrollFromCourse = useCallback(
     async (courseId: string) => {
       const current = stateRef.current;
-      if (!current.user) return null;
-      try {
-        const cert = await claimCertificateViaBackend(courseId);
-        notify(`Verified certificate issued (${cert.certificate_code})`);
-        await refresh();
-        return cert;
-      } catch (error) {
-        showError(errorMessage(error));
-        return null;
+      if (!current.user) return false;
+      const accountRequestId = accountRequest.current;
+      const result = await db
+        .from("lms_enrollments")
+        .delete()
+        .eq("course_id", courseId)
+        .eq("student_id", current.user.id)
+        .select("id");
+      if (accountRequest.current !== accountRequestId) return false;
+      const failure = mutationErrorMessage(
+        result.error,
+        result.data,
+        "Could not unenroll from this course.",
+      );
+      if (failure) {
+        showError(failure);
+        return false;
       }
+      await logActivity(current.user.id, "unenrolled_course", "course", courseId, courseId);
+      if (stateRef.current.selectedCourse === courseId) {
+        update({ selectedCourse: null, view: "subjects" });
+      }
+      notify("Unenrolled from course");
+      await refresh();
+      return true;
     },
-    [notify, refresh, showError],
+    [notify, refresh, showError, update],
   );
 
   const submitContentReport = useCallback(
@@ -1446,7 +1587,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       courseId: string;
       materialId?: string;
       lessonId?: string;
-      assessmentId?: string;
       issueCategory: ContentIssueCategory;
       description: string;
     }) => {
@@ -1466,12 +1606,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           courseId: input.courseId,
           materialId: input.materialId,
           lessonId: input.lessonId,
-          assessmentId: input.assessmentId,
           issueCategory: input.issueCategory,
           description: input.description,
         });
         closeModal();
-        notify("Material issue report submitted for content review");
+        notify("Material issue report submitted for review");
         await refresh();
         return true;
       } catch (error) {
@@ -1505,21 +1644,38 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         showError("Select one of your subjects to post a study note.");
         return false;
       }
+      const existing = input.id
+        ? current.announcements.find((item) => item.id === input.id)
+        : undefined;
+      if (input.id && (!existing || existing.created_by !== current.user.id)) {
+        showError("You can only edit study notes you created.");
+        return false;
+      }
       const accountRequestId = accountRequest.current;
-      const result = await db
-        .from("lms_announcements")
-        .insert({
-          course_id: input.course_id,
-          created_by: current.user.id,
-          title: input.title.trim(),
-          content: input.content.trim(),
-        })
-        .select("id");
+      const payload = {
+        course_id: input.course_id,
+        title: input.title.trim(),
+        content: input.content.trim(),
+      };
+      const result = input.id
+        ? await db
+            .from("lms_announcements")
+            .update(payload)
+            .eq("id", input.id)
+            .eq("created_by", current.user.id)
+            .select("id")
+        : await db
+            .from("lms_announcements")
+            .insert({
+              ...payload,
+              created_by: current.user.id,
+            })
+            .select("id");
       if (accountRequest.current !== accountRequestId) return false;
       const failure = mutationErrorMessage(
         result.error,
         result.data,
-        "Study note could not be saved.",
+        input.id ? "Study note could not be updated." : "Study note could not be saved.",
       );
       if (failure) {
         showError(failure);
@@ -1527,14 +1683,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       }
       await logActivity(
         current.user.id,
-        "added_study_note",
+        input.id ? "updated_study_note" : "added_study_note",
         "announcement",
-        result.data?.[0]?.id || null,
+        result.data?.[0]?.id || input.id || null,
         input.course_id,
         { title: input.title.trim() },
       );
       closeModal();
-      notify("Study note saved");
+      notify(input.id ? "Study note updated" : "Study note saved");
       await refresh();
       return true;
     },
@@ -1574,6 +1730,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     async (input: EventInput) => {
       const current = stateRef.current;
       if (!current.user) return false;
+      const existing = input.id
+        ? current.events.find((item) => item.id === input.id)
+        : undefined;
+      if (input.id && (!existing || existing.created_by !== current.user.id)) {
+        showError("You can only edit calendar events you created.");
+        return false;
+      }
       const subjectId = input.course_id || null;
       const canAttachSubject = Boolean(subjectId && canManageSubject(current, subjectId));
       const startsAt = new Date(input.starts_at);
@@ -1591,30 +1754,40 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         return false;
       }
       const accountRequestId = accountRequest.current;
-      const result = await db
-        .from("lms_calendar_events")
-        .insert({
-          user_id: canAttachSubject ? null : current.user.id,
-          course_id: canAttachSubject ? subjectId : null,
-          created_by: current.user.id,
-          title: input.title.trim(),
-          description: input.description.trim(),
-          starts_at: startsAt.toISOString(),
-          ends_at: endsAt ? endsAt.toISOString() : null,
-        })
-        .select("id");
+      const payload = {
+        user_id: canAttachSubject ? null : current.user.id,
+        course_id: canAttachSubject ? subjectId : null,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        starts_at: startsAt.toISOString(),
+        ends_at: endsAt ? endsAt.toISOString() : null,
+      };
+      const result = input.id
+        ? await db
+            .from("lms_calendar_events")
+            .update(payload)
+            .eq("id", input.id)
+            .eq("created_by", current.user.id)
+            .select("id")
+        : await db
+            .from("lms_calendar_events")
+            .insert({
+              ...payload,
+              created_by: current.user.id,
+            })
+            .select("id");
       if (accountRequest.current !== accountRequestId) return false;
       const failure = mutationErrorMessage(
         result.error,
         result.data,
-        "Event could not be added.",
+        input.id ? "Event could not be updated." : "Event could not be added.",
       );
       if (failure) {
         showError(failure);
         return false;
       }
       closeModal();
-      notify("Calendar event added");
+      notify(input.id ? "Calendar event updated" : "Calendar event added");
       await refresh();
       return true;
     },
@@ -1993,9 +2166,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         deleteActivity,
         saveSubmission,
         enrollInCourse,
+        unenrollFromCourse,
         loadCatalogCourses,
-        submitAssessment,
-        claimCertificate,
         submitContentReport,
         syncReminders,
         saveAnnouncement,

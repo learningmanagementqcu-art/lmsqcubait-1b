@@ -263,69 +263,6 @@ export function createApiApp(deps: BackendDeps = {}) {
     },
   );
 
-  // Backend Quiz / Assessment Submission & Scoring Proxy
-  app.post(
-    "/api/assessments/:assessmentId/submit",
-    requireStudent,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const { assessmentId } = req.params;
-      if (!isValidUuid(assessmentId)) {
-        res.status(400).json({ error: "Invalid assessment identifier." });
-        return;
-      }
-      const answers = req.body?.answers;
-      if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
-        res.status(400).json({ error: "Answers object map is required." });
-        return;
-      }
-      const sanitizedAnswers: Record<string, string> = {};
-      for (const [qId, choice] of Object.entries(answers)) {
-        if (!isValidUuid(qId)) {
-          res.status(400).json({ error: `Invalid question identifier: ${qId}` });
-          return;
-        }
-        if (typeof choice !== "string" || choice.trim().length > 500) {
-          res.status(400).json({ error: "Each answer must be a non-empty string choice." });
-          return;
-        }
-        sanitizedAnswers[qId] = choice.trim();
-      }
-
-      const client = createScopedClient(req.accessToken!);
-      const { data, error } = await client.rpc("lms_submit_assessment_attempt", {
-        p_assessment_id: assessmentId,
-        p_answers: sanitizedAnswers,
-      });
-      if (error) {
-        res.status(403).json({ error: error.message });
-        return;
-      }
-      res.json({ result: data });
-    },
-  );
-
-  // Verified Certificate Issuance (checks 100% lessons + passing assessments)
-  app.post(
-    "/api/courses/:courseId/certificate",
-    requireStudent,
-    async (req: AuthenticatedRequest, res: Response) => {
-      const { courseId } = req.params;
-      if (!isValidUuid(courseId)) {
-        res.status(400).json({ error: "Invalid course identifier." });
-        return;
-      }
-      const client = createScopedClient(req.accessToken!);
-      const { data, error } = await client.rpc("lms_issue_verified_certificate", {
-        p_course_id: courseId,
-      });
-      if (error) {
-        res.status(400).json({ error: error.message });
-        return;
-      }
-      res.json({ certificate: data });
-    },
-  );
-
   // Deduplicated Server-Verified Reminder Sync
   app.post(
     "/api/reminders/sync",
@@ -341,7 +278,7 @@ export function createApiApp(deps: BackendDeps = {}) {
     },
   );
 
-  // Content Quality Control: Report incorrect or outdated material/question
+  // Content Quality Control: Report incorrect or outdated material/lesson
   app.post(
     "/api/materials/report",
     requireStudent,
@@ -349,7 +286,6 @@ export function createApiApp(deps: BackendDeps = {}) {
       const courseId = req.body?.courseId;
       const materialId = req.body?.materialId || null;
       const lessonId = req.body?.lessonId || null;
-      const assessmentId = req.body?.assessmentId || null;
       const issueCategory = String(req.body?.issueCategory || "").trim();
       const description = String(req.body?.description || "").trim();
 
@@ -365,15 +301,10 @@ export function createApiApp(deps: BackendDeps = {}) {
         res.status(400).json({ error: "Invalid lesson reference." });
         return;
       }
-      if (assessmentId && !isValidUuid(assessmentId)) {
-        res.status(400).json({ error: "Invalid assessment reference." });
-        return;
-      }
       const validCategories = new Set([
         "incorrect_material",
         "broken_link",
         "outdated_content",
-        "question_error",
         "other",
       ]);
       if (!validCategories.has(issueCategory)) {
@@ -396,7 +327,6 @@ export function createApiApp(deps: BackendDeps = {}) {
           course_id: courseId,
           material_id: materialId,
           lesson_id: lessonId,
-          assessment_id: assessmentId,
           issue_category: issueCategory,
           description,
         })

@@ -1,0 +1,2480 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R 32 0 R 34 0 R 36 0 R ] /Count 16 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2029 >>
+stream
+0.380 0.055 0.055 rg
+BT /F2 16.50 Tf 1 0 0 1 146.19 685.00 Tm (EDUVANCE: A WEB-BASED LEARNING) Tj ET
+0.380 0.055 0.055 rg
+BT /F2 16.50 Tf 1 0 0 1 185.19 662.00 Tm (MANAGEMENT SYSTEM FOR) Tj ET
+0.380 0.055 0.055 rg
+BT /F2 16.50 Tf 1 0 0 1 159.21 639.00 Tm (ACADEMIC INFORMATION ACCESS) Tj ET
+0.380 0.055 0.055 rg
+BT /F2 16.50 Tf 1 0 0 1 159.21 616.00 Tm (AND PERFORMANCE MONITORING) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 267.49 559.00 Tm (A Finals Project) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 231.10 543.00 Tm (Presented to the Faculty of the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 235.69 527.00 Tm (College of Computer Studies) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 202.69 511.00 Tm (Quezon City University \(Batasan Campus\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 242.42 471.00 Tm (In Partial Fulfillment of the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 234.78 455.00 Tm (Requirements for the Subject) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 204.21 439.00 Tm (WS101 - Web Systems and Technologies) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 298.05 395.00 Tm (By:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 270.23 371.00 Tm (Blancada, Ken) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 271.46 355.50 Tm (Blanco, Jervin) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 265.34 340.00 Tm (Elcarte, Rhianna) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 248.23 324.50 Tm (Flores, Duaine Ezeckiel) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 270.54 309.00 Tm (Lola, Kyla Ann) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 261.06 293.50 Tm (Malazarte, Nathan) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 249.45 278.00 Tm (Mendez, Mark Anthony) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 263.51 262.50 Tm (Noja, Ed Lourenz) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 274.22 247.00 Tm (Ramos, Amir) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 11.00 Tf 1 0 0 1 280.93 213.50 Tm (Dec, 2026) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3137 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 14.00 Tf 1 0 0 1 54.00 720.00 Tm (TABLE OF CONTENTS) Tj ET
+0.080 0.080 0.120 RG 1.10 w
+54.00 712.00 m 558.00 712.00 l S
+0.100 0.120 0.150 rg
+BT /F2 10.50 Tf 1 0 0 1 54.00 688.00 Tm (Chapter 1: The Problem and Its Background) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 672.00 Tm (1.1 Introduction) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 657.00 Tm (1.2 Project Context) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 642.00 Tm (1.3 Purpose and Description) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 627.00 Tm (1.4 Objectives of the Study \(General & Specific\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 612.00 Tm (1.5 Scope and Limitations) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 597.00 Tm (1.6 Significance of the Study) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.50 Tf 1 0 0 1 54.00 574.00 Tm (Chapter 2: Review of Related Literature and Systems) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 558.00 Tm (2.1 Related Literature / Concepts) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 543.00 Tm (2.2 Related Systems) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 528.00 Tm (2.3 Synthesis & Feature Comparison Matrix) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.50 Tf 1 0 0 1 54.00 505.00 Tm (Chapter 3: Methodology) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 489.00 Tm (3.1 Software Development Life Cycle \(SDLC\) Model) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 474.00 Tm (3.2 Requirements Specification \(Hardware & Software\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 459.00 Tm (3.3 System Architecture & Design \(Architecture, Use Case, Flowchart, DFD, ERD & Data Dictionary\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 444.00 Tm (3.4 Testing and Evaluation Plan) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.50 Tf 1 0 0 1 54.00 421.00 Tm (Chapter 4: Results and Discussion) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 405.00 Tm (4.1 System Implementation / Screenshots Guide) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 390.00 Tm (4.2 Testing and Evaluation Results) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.50 Tf 1 0 0 1 54.00 367.00 Tm (Chapter 5: Summary, Conclusions, and Recommendations) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 351.00 Tm (5.1 Summary of Findings) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 336.00 Tm (5.2 Conclusions) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 74.00 321.00 Tm (5.3 Recommendations) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.50 Tf 1 0 0 1 54.00 298.00 Tm (Appendix A: Taglish Step-by-Step Writing Guide & GitHub Push Instructions) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 2 of 16) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 7025 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 54.00 724.00 Tm (CHAPTER) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 716.00 m 558.00 716.00 l S
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 175.09 698.00 Tm (1: THE PROBLEM AND ITS BACKGROUND) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 689.00 m 558.00 689.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 661.00 Tm (1.1 Introduction) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 640.00 Tm (Modern higher education increasingly depends on digital technologies to support blended learning, independent) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 625.80 Tm (study, and continuous academic task management. Despite widespread access to laptops and smartphones,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 611.60 Tm (many university students still organize their coursework across disconnected tools such as group messaging) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 597.40 Tm (chats, scattered cloud folders, image screenshots, and manual notes. This fragmented workflow frequently) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 583.20 Tm (causes misplaced study reviewers, overlooked deadlines, and inconsistent tracking of completed lessons across) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 569.00 Tm (multiple subjects within a semester.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 549.80 Tm (Web-based Learning Management Systems \(LMS\) solve these operational challenges by centralizing educational) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 535.60 Tm (materials, task timelines, and academic progress inside a single structured workspace. While traditional) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 521.40 Tm (institutional platforms primarily serve instructor-led distribution, students equally benefit from a self-directed) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 507.20 Tm (environment where they can organize enrolled subjects, index uploaded documents for rapid keyword retrieval,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 493.00 Tm (and monitor upcoming or overdue requirements. Through cloud databases, client-side document parsing, and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 478.80 Tm (automated deadline reminders, modern web systems provide a practical foundation for effective academic) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 464.60 Tm (information access and performance monitoring.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 443.40 Tm (1.2 Project Context) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 422.40 Tm (At Quezon City University \(QCU\), undergraduate students from first year to fourth year simultaneously manage) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 408.20 Tm (multiple lecture and laboratory subjects every semester. Under their typical study workflow, lecture handouts,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 394.00 Tm (presentation slides, PDF reviewers, and activity instructions are distributed across informal chat threads and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 379.80 Tm (stored separately across personal devices. When quiz periods, laboratory submissions, or major examinations) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 365.60 Tm (approach, students often spend significant time manually scrolling through chat histories and unindexed folders to) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 351.40 Tm (recover required learning resources.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 332.20 Tm (In addition, monitoring personal academic progress without a unified tracker creates recurring bottlenecks.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 318.00 Tm (Students lack a consolidated view indicating which subject lessons have already been studied, which deadlines) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 303.80 Tm (are due within the next 24 to 72 hours or have become overdue, and which study notes correspond to specific) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 289.60 Tm (course modules. Depending on separate calendars, static file folders, and manual to-do lists increases the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 275.40 Tm (likelihood of missed deliverables and inefficient exam preparation. These bottlenecks establish the clear need for) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 261.20 Tm (EduVance, a student-managed web learning workspace built specifically to help QCU students centralize their) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 247.00 Tm (subjects, study files, and deadlines.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 225.80 Tm (1.3 Purpose and Description) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 204.80 Tm (According to Aljad, R. \(2023\), modern LMS technologies make learning more accessible and engaging for) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 190.60 Tm (students, allowing them to learn easily and giving anyone better opportunities for education. In connection,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 176.40 Tm (EduVance is a web-based Learning Management System \(LMS\) designed for Quezon City University \(QCU\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 162.20 Tm (students from 1st year to 4th year. It aims to help students organize and access their academic materials in a) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 148.00 Tm (more convenient and manageable way.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 128.80 Tm (The system allows students to add or join their subjects, where they can create and access structured lessons,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 114.60 Tm (learning materials, topic modules, and academic activities. It also includes a Progress & Records feature that) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 100.40 Tm (allows students to monitor their lesson completion percentage and review which assignment work logs they have) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 86.20 Tm (already submitted and which tasks remain upcoming or overdue. Other features include subject study notes) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 72.00 Tm (\(announcements\), an interactive calendar with a daily agenda for schedules and important dates, automated) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 3 of 16) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 6736 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 727.00 Tm (deadline reminders, and profile security controls. EduVance also provides a global search bar \(Ctrl+K\) that helps) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 712.80 Tm (students find their previous activities, modules, lessons, and text inside uploaded PDF or DOCX materials by) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 698.60 Tm (simply typing a keyword.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 679.40 Tm (By combining these features in one platform, EduVance aims to help students manage their academic tasks more) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 665.20 Tm (efficiently, keep their learning materials organized in private cloud storage, and make their academic works easier) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 651.00 Tm (to access.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 629.80 Tm (1.4 Objectives of the Study) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.20 Tf 1 0 0 1 54.00 608.80 Tm (General Objective:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 592.80 Tm (The study aims to design, develop, and evaluate EduVance, a web-based student-managed Learning) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 578.60 Tm (Management System \(LMS\) that enhances academic information access, organizes semester subjects and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 564.40 Tm (learning resources, and supports personal performance monitoring through an accessible and secure online) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 550.20 Tm (workspace that helps students stay on track with their studies.) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.20 Tf 1 0 0 1 54.00 531.00 Tm (Specific Objectives:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 515.00 Tm (1. To implement a secure student authentication and academic profile onboarding workflow protected by) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 500.80 Tm (Supabase Authentication and PostgreSQL Row Level Security \(RLS\), ensuring strict per-student data) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 486.60 Tm (isolation.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 467.40 Tm (2. To enable students to independently create, edit, organize, and track their semester subjects, topic) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 453.20 Tm (modules, structured lessons, completion percentages, and study notes in a single platform.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 434.00 Tm (3. To provide a centralized private cloud material library supporting file uploads and external links with) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 419.80 Tm (temporary signed URL previews and full-text document search across subjects, lessons, modules, and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 405.60 Tm (uploaded reviewers.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 386.40 Tm (4. To integrate an assignment deadline tracker with upcoming, overdue, and completed work log management) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 372.20 Tm (alongside an interactive academic calendar and automated deadline reminder notifications.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 353.00 Tm (5. To evaluate the system's functionality, usability, reliability, and security through automated unit and security) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 338.80 Tm (testing as well as user acceptance evaluation based on ISO/IEC 25010 standards.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 317.60 Tm (1.5 Scope and Limitations) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.20 Tf 1 0 0 1 54.00 296.60 Tm (Scope:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 280.60 Tm (EduVance operates as a student-only web application where every registered account is assigned the single) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 266.40 Tm (protected 'student' role. The system covers: \(1\) Student Authentication and Onboarding \(registration, login, email) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 252.20 Tm (verification resend, password reset, and course/year-level setup\); \(2\) Student Dashboard with overview metrics,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 238.00 Tm (study recommendations, and learning timeline; \(3\) My Subjects for adding, editing, deleting, joining via) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 223.80 Tm (8-character code, or leaving subjects alongside lesson completion tracking; \(4\) Topic Modules and Private) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 209.60 Tm (Materials supporting HTTPS links and uploads \(PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, TXT/MD/CSV,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 195.40 Tm (PNG/JPG/WEBP/GIF\) with client-side PDF/DOCX text extraction; \(5\) Global Search Overlay \(Ctrl+K\); \(6\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 181.20 Tm (Assignments and Work Logs \(Upcoming, Overdue, Completed, and All tabs\); \(7\) Interactive Academic Calendar) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 167.00 Tm (with daily agenda; and \(8\) Study Notes, Bookmarks, Automated Reminders, Content Issue Reporting, and Profile) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 152.80 Tm (Security settings.) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 10.20 Tf 1 0 0 1 54.00 133.60 Tm (Limitations:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 117.60 Tm (The system is strictly designed for student self-management and does not include instructor, faculty, registrar, or) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 103.40 Tm (administrator portals, nor does it connect directly to Quezon City University's official enrollment or grading) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 89.20 Tm (database. It does not support interactive online quizzes, automated exam scoring, certificate issuance, real-time) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 75.00 Tm (messaging, video conferencing, or online payment gateways. An active internet connection and modern web) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 4 of 16) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 2254 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 727.00 Tm (browser are required to authenticate and synchronize data with Supabase Cloud. Uploaded attachments are) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 712.80 Tm (capped at 20 MB per file and restricted to approved document and image formats.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 691.60 Tm (1.6 Significance of the Study) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 670.60 Tm (- Quezon City University Students \(End-Users\): Provides a centralized, distraction-free workspace where) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 656.80 Tm (students can organize subjects, quickly search inside PDF/DOCX reviewers, track lesson progress, and prevent) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 643.00 Tm (missed deadlines.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 626.20 Tm (- The College / Academic Community: Encourages disciplined self-regulated study habits and structured) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 612.40 Tm (resource management tailored to the semester workflow of QCU programs.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 595.60 Tm (- The Researchers / Developers: Strengthens practical engineering skills in React, TypeScript, Express API) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 581.80 Tm (design, PostgreSQL Row Level Security \(RLS\), and automated security testing.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 565.00 Tm (- Future Researchers: Serves as a documented architectural baseline and open codebase reference for future) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 551.20 Tm (developers extending the system with mobile apps, collaborative study groups, or institutional LMS integrations.) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 5 of 16) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 8384 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 54.00 724.00 Tm (CHAPTER 2:) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 716.00 m 558.00 716.00 l S
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 145.55 698.00 Tm (REVIEW OF RELATED LITERATURE AND SYSTEMS) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 689.00 m 558.00 689.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 661.00 Tm (2.1 Related Literature / Concepts) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 640.00 Tm (Learning Management Systems \(LMS\) play a central role in modern higher education by structuring academic) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 625.80 Tm (content delivery and helping learners organize coursework across devices. According to Aljad \(2023\), web-based) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 611.60 Tm (LMS technologies make educational materials more accessible and engaging, enabling students to review) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 597.40 Tm (learning content conveniently outside physical classrooms. Research on self-regulated learning further) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 583.20 Tm (demonstrates that students perform more consistently when digital tools allow them to actively monitor lesson) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 569.00 Tm (completion, organize personal reviewers, and visualize upcoming academic deadlines [Insert Verified 2020-2026) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 554.80 Tm (Author, Year].) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 535.60 Tm (From a software engineering perspective, contemporary web applications utilize Single-Page Application \(SPA\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 521.40 Tm (architectures built with component-based frameworks such as React and TypeScript to deliver responsive user) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 507.20 Tm (interfaces and fast client-side state updates [Insert Verified Author, Year]. To improve information retrieval inside) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 493.00 Tm (digital libraries, modern client-side parsers such as PDF.js and Mammoth extract textual content from uploaded) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 478.80 Tm (documents so full-text search indexes can return matching materials instantly [Insert Verified Author, Year]. In) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 464.60 Tm (cloud-hosted multi-user platforms, PostgreSQL Row Level Security \(RLS\) and time-limited signed storage URLs) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 450.40 Tm (ensure strict data isolation so each student can access only their own subjects, files, and work logs [Insert) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 436.20 Tm (Verified Author, Year].) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 415.00 Tm (2.2 Related Systems) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 394.00 Tm (To situate EduVance among existing academic tools, the researchers reviewed four widely used platforms:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 379.80 Tm (Google Classroom, Moodle/Canvas, Notion, and Google Calendar. Google Classroom simplifies teacher-led) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 365.60 Tm (assignment distribution and class announcements, but students cannot independently create custom subjects,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 351.40 Tm (organize personal topic modules, or track private lesson checklists outside instructor-owned classes. Enterprise) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 337.20 Tm (systems such as Moodle and Canvas offer comprehensive institutional workflows; however, their administrative) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 323.00 Tm (overhead and reliance on university-managed enrollments limit flexibility for personal semester organization.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 303.80 Tm (Productivity workspaces like Notion allow flexible note-taking and custom databases, yet they require manual) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 289.60 Tm (template configuration and lack built-in academic progress percentages, overdue assignment work-log filters,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 275.40 Tm (multi-tier automated deadline alerts \(72-hour, 24-hour, and overdue\), and automatic in-document PDF/DOCX) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 261.20 Tm (indexing out of the box. Standalone scheduling applications such as Google Calendar effectively display dates) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 247.00 Tm (and reminders without linking schedules directly to subject modules or private study file libraries.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 225.80 Tm (2.3 Synthesis) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 204.80 Tm (Comparing these related systems reveals a clear gap between instructor-controlled institutional LMS platforms) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 190.60 Tm (and generic personal productivity apps. EduVance addresses this gap by combining structured subject, module,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 176.40 Tm (and lesson progress tracking with private cloud storage, in-document full-text search, overdue assignment) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 162.20 Tm (tracking, and an integrated academic calendar inside a student-only workspace. Table 2.1 summarizes the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 148.00 Tm (feature comparison across the reviewed systems.) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 127.80 Tm (Table 2.1: Feature Comparison Matrix \(Related Systems vs. EduVance\)) Tj ET
+0.043 0.118 0.431 rg
+54.00 101.80 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 108.80 Tm (Feature / Capability) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 236.00 108.80 Tm (Google Classroom) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 318.00 108.80 Tm (Moodle / Canvas) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 400.00 108.80 Tm (Notion) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 480.00 108.80 Tm (EduVance) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 83.80 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 90.30 Tm (Student-managed subjects & modules) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 90.30 Tm (No \(Teacher-only\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 83.80 m 230.00 101.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 90.30 Tm (No \(Admin/Faculty\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 83.80 m 312.00 101.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 90.30 Tm (Manual setup) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 83.80 m 394.00 101.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 90.30 Tm (Yes \(Built-in CRUD\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 83.80 m 474.00 101.80 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 65.80 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 72.30 Tm (Automatic lesson progress % tracking) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 72.30 Tm (No) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 65.80 m 230.00 83.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 72.30 Tm (Course-dependent) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 65.80 m 312.00 83.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 72.30 Tm (Manual formula) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 65.80 m 394.00 83.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 72.30 Tm (Yes \(Automatic\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 65.80 m 474.00 83.80 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 6 of 16) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 5089 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+54.00 716.00 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 723.00 Tm (Feature / Capability) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 236.00 723.00 Tm (Google Classroom) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 318.00 723.00 Tm (Moodle / Canvas) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 400.00 723.00 Tm (Notion) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 480.00 723.00 Tm (EduVance) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 688.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 704.50 Tm (Private cloud upload w/ signed URLs) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 704.50 Tm (Class-shared) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 688.00 m 230.00 716.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 704.50 Tm (Class-shared) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 688.00 m 312.00 716.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 704.50 Tm (Workspace-scope) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 694.00 Tm (d) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 688.00 m 394.00 716.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 704.50 Tm (Yes \(Per-student) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 694.00 Tm (RLS\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 688.00 m 474.00 716.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 670.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 676.50 Tm (In-document PDF & DOCX text search) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 676.50 Tm (Limited) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 670.00 m 230.00 688.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 676.50 Tm (No) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 670.00 m 312.00 688.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 676.50 Tm (Paid / Limited) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 670.00 m 394.00 688.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 676.50 Tm (Yes \(Built-in Ctrl+K\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 670.00 m 474.00 688.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 642.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 658.50 Tm (Overdue task & work log tracking) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 658.50 Tm (Teacher-assigned) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 642.00 m 230.00 670.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 658.50 Tm (Teacher-assigned) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 642.00 m 312.00 670.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 658.50 Tm (Manual table) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 642.00 m 394.00 670.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 658.50 Tm (Yes) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 648.00 Tm (\(Upcoming/Overdue\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 642.00 m 474.00 670.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 614.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 630.50 Tm (Automated 72h / 24h / overdue alerts) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 630.50 Tm (Basic email/app) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 614.00 m 230.00 642.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 630.50 Tm (Plugin-dependent) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 614.00 m 312.00 642.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 630.50 Tm (Manual dates) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 614.00 m 394.00 642.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 630.50 Tm (Yes \(Deduplicated) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 620.00 Tm (RPC\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 614.00 m 474.00 642.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 586.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 602.50 Tm (Zero-setup student-only workspace) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 236.00 602.50 Tm (Requires class) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+230.00 586.00 m 230.00 614.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 602.50 Tm (Requires school) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 586.00 m 312.00 614.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 400.00 602.50 Tm (Blank workspace) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+394.00 586.00 m 394.00 614.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 602.50 Tm (Yes \(Guided) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 480.00 592.00 Tm (onboarding\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+474.00 586.00 m 474.00 614.00 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 7 of 16) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 8518 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 54.00 724.00 Tm (CHAPTER 3:) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 716.00 m 558.00 716.00 l S
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 254.22 698.00 Tm (METHODOLOGY) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 689.00 m 558.00 689.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 661.00 Tm (3.1 Software Development Life Cycle \(SDLC\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 640.00 Tm (The researchers utilized the Agile Software Development Life Cycle \(SDLC\) with an iterative and incremental) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 625.80 Tm (model. Agile was selected because it enabled rapid prototyping, continuous usability refinement, and focused) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 611.60 Tm (scope adjustments throughout development--such as removing unnecessary quiz and certificate modules to keep) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 597.40 Tm (the platform strictly aligned with student self-management and fixing onboarding, search indexing, and overdue) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 583.20 Tm (tracking edge cases.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 564.00 Tm (- Planning: Defined the core academic challenges faced by QCU students and established the student-only) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 550.20 Tm (workspace scope, feature priorities, and security goals.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 533.40 Tm (- Analysis: Analyzed student workflows across subjects, materials, assignments, and schedules, identifying 16) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 519.60 Tm (database entities and strict Row Level Security access boundaries.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 502.80 Tm (- Design: Designed responsive user interfaces using Tailwind CSS alongside the hybrid) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 489.00 Tm (React-Express-Supabase system architecture, Use Case model, DFD, Flowchart, and ERD.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 472.20 Tm (- Development: Implemented the frontend using React 19, TypeScript, Vite, pdfjs-dist, and mammoth; built) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 458.40 Tm (Express `/api/*` security routes; and deployed PostgreSQL tables, triggers, and RPCs on Supabase.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 441.60 Tm (- Testing: Verified domain logic, input validation, and access control using 22 automated Vitest test cases,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 427.80 Tm (TypeScript static checking, production builds, and ISO/IEC 25010 UAT planning.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 64.00 411.00 Tm (- Deployment: Deployed the production SPA build to Cloudflare Workers) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.80 Tf 1 0 0 1 72.00 397.20 Tm (\(`lmsqcubait-1b.learningmanagementqcu.workers.dev`\) connected to Supabase Cloud PostgreSQL and Storage.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 378.40 Tm (3.2 Requirements Specification) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 357.40 Tm (EduVance is built as a lightweight cloud-backed web application accessible on desktop and mobile browsers) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 343.20 Tm (without local database installation. Tables 3.1 and 3.2 specify the minimum hardware requirements and exact) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 329.00 Tm (software technology stack used in development and deployment.) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 308.80 Tm (Table 3.1: Minimum Hardware Requirements) Tj ET
+0.043 0.118 0.431 rg
+54.00 282.80 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 289.80 Tm (Environment) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 190.00 289.80 Tm (Component) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 310.00 289.80 Tm (Minimum Specification) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 254.80 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 271.30 Tm (Client \(Student Device\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 190.00 271.30 Tm (Processor & Memory) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+184.00 254.80 m 184.00 282.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 310.00 271.30 Tm (Dual-core CPU \(1.6 GHz+\), minimum 4 GB RAM, 500 MB free) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 310.00 260.80 Tm (storage) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+304.00 254.80 m 304.00 282.80 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 226.80 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 243.30 Tm (Client \(Display & Network\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 190.00 243.30 Tm (Screen & Internet) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+184.00 226.80 m 184.00 254.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 310.00 243.30 Tm (1280x720 desktop or mobile viewport; stable broadband / mobile) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 310.00 232.80 Tm (data connection) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+304.00 226.80 m 304.00 254.80 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 198.80 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 215.30 Tm (Cloud Infrastructure) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 190.00 215.30 Tm (Server & Database) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+184.00 198.80 m 184.00 226.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 310.00 215.30 Tm (Cloudflare Workers edge runtime / Node.js v22+ server and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 310.00 204.80 Tm (Supabase Cloud) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+304.00 198.80 m 304.00 226.80 l S
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 178.80 Tm (Table 3.2: Software Requirements and Technology Stack) Tj ET
+0.043 0.118 0.431 rg
+54.00 152.80 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 159.80 Tm (Layer) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 176.00 159.80 Tm (Technology / Package) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 344.00 159.80 Tm (Role in EduVance) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 124.80 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 141.30 Tm (Frontend Framework) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 141.30 Tm (React 19.0.1, TypeScript 7.0.2, Vite 8.3.0) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+170.00 124.80 m 170.00 152.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 141.30 Tm (Component UI, strict type safety, hash routing, and fast) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 130.80 Tm (production bundling) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+338.00 124.80 m 338.00 152.80 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 96.80 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 113.30 Tm (Styling & Icons) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 113.30 Tm (Tailwind CSS 4.3.3, Lucide React, Motion) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+170.00 96.80 m 170.00 124.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 113.30 Tm (Responsive layout, accessible controls, and lightweight UI) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 102.80 Tm (transitions) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+338.00 96.80 m 338.00 124.80 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 68.80 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 85.30 Tm (Document Parsing) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 85.30 Tm (pdfjs-dist 6.5.438, mammoth 1.13.1) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+170.00 68.80 m 170.00 96.80 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 85.30 Tm (Client-side text extraction from uploaded PDF and DOCX) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 74.80 Tm (study files) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+338.00 68.80 m 338.00 96.80 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 8 of 16) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 23 0 R >>
+endobj
+23 0 obj
+<< /Length 7653 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+54.00 716.00 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 723.00 Tm (Layer) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 176.00 723.00 Tm (Technology / Package) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 344.00 723.00 Tm (Role in EduVance) Tj ET
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 688.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 704.50 Tm (Backend Middleware) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 704.50 Tm (Node.js, Express 4.21.2, TSX 4.21.0) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+170.00 688.00 m 170.00 716.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 704.50 Tm (Auth rate-limiting, JWT verification, tampering guards, and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 694.00 Tm (`/api/*` endpoints) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+338.00 688.00 m 338.00 716.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 660.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 676.50 Tm (Database & Storage) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 676.50 Tm (Supabase \(`@supabase/supabase-js`) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 666.00 Tm (2.120.0\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+170.00 660.00 m 170.00 688.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 676.50 Tm (Supabase Auth, PostgreSQL w/ RLS, Security Definer) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 666.00 Tm (RPCs, Private Storage) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+338.00 660.00 m 338.00 688.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 632.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 648.50 Tm (Quality & Testing) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 176.00 648.50 Tm (Vitest 5.1.2, `tsc --noEmit`) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+170.00 632.00 m 170.00 660.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 648.50 Tm (22 automated unit/security tests and compile-time type) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 344.00 638.00 Tm (verification) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+338.00 632.00 m 338.00 660.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 611.00 Tm (3.3 System Design and Architecture) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 590.00 Tm (EduVance implements a decoupled client-cloud architecture designed for both Express-backed environments and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 575.80 Tm (static edge hosting \(Cloudflare Workers\). The React SPA communicates with Supabase Authentication,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 561.60 Tm (PostgreSQL, and private storage \(`lms-materials`\) via HTTPS, automatically falling back to authenticated Security) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 547.40 Tm (Definer RPCs whenever `/api/*` middleware routes are hosted statically. Figures 3.1 through 3.5 illustrate the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 533.20 Tm (System Architecture, Use Case Model, System Flowchart, Level 1 DFD, and Entity-Relationship overview,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 519.00 Tm (followed by the 16-table Data Dictionary \(Table 3.3\).) Tj ET
+0.985 0.992 0.996 rg
+0.780 0.830 0.890 RG 0.70 w
+54.00 310.80 504.00 198.00 re B
+0.043 0.118 0.431 rg
+BT /F2 9.00 Tf 1 0 0 1 174.44 493.80 Tm (Figure 3.1: EduVance Hybrid Client-Cloud System Architecture) Tj ET
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+68.00 344.80 146.00 128.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.20 Tf 1 0 0 1 106.98 437.36 Tm (CLIENT BROWSER) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 97.08 426.86 Tm (React 19 + TypeScript SPA) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 106.09 416.36 Tm (Vite 8 + Tailwind CSS) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 101.78 405.86 Tm (Hash Navigation & State) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 109.19 395.36 Tm (pdfjs-dist \(PDF text\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 104.40 384.86 Tm (mammoth \(DOCX text\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 108.19 374.36 Tm (Client File Validation) Tj ET
+0.940 0.960 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+242.00 414.80 134.00 58.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.10 Tf 1 0 0 1 276.06 460.14 Tm (EDGE / API LAYER) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 268.17 450.64 Tm (Cloudflare Workers \(SPA\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 270.14 441.14 Tm (Express server.ts \(/api/*\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 268.17 431.64 Tm (JWT Verify & Rate Limiter) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 281.18 422.14 Tm (Tampering Guard) Tj ET
+1.000 0.970 0.920 rg
+0.780 0.450 0.050 RG 0.85 w
+242.00 344.80 134.00 52.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.10 Tf 1 0 0 1 266.13 382.39 Tm (DIRECT RPC FALLBACK) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 274.08 372.89 Tm (Used automatically on) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 273.88 363.39 Tm (static edge hosting via) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 277.54 353.89 Tm (HTTPS + User JWT) Tj ET
+0.930 0.980 0.950 rg
+0.086 0.396 0.204 RG 0.85 w
+404.00 434.80 140.00 38.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.10 Tf 1 0 0 1 442.72 460.64 Tm (SUPABASE AUTH) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 436.71 451.14 Tm (Email/Pass, Verification) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 430.80 441.64 Tm (Password Recovery & JWT) Tj ET
+0.930 0.980 0.950 rg
+0.086 0.396 0.204 RG 0.85 w
+404.00 386.80 140.00 42.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.10 Tf 1 0 0 1 436.81 414.64 Tm (POSTGRESQL + RLS) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 431.57 405.14 Tm (16 Student-Isolated Tables) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 438.49 395.64 Tm (Security Definer RPCs) Tj ET
+0.930 0.980 0.950 rg
+0.086 0.396 0.204 RG 0.85 w
+404.00 344.80 140.00 36.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.10 Tf 1 0 0 1 438.79 369.64 Tm (PRIVATE STORAGE) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 440.07 360.14 Tm (Bucket: lms-materials) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.10 Tf 1 0 0 1 432.58 350.64 Tm (1-Hr Signed URLs \(20MB\)) Tj ET
+0.043 0.118 0.431 RG 0.90 w
+214.00 442.80 m 242.00 442.80 l S
+0.043 0.118 0.431 rg
+242.00 442.80 m 237.20 445.50 l 237.20 440.10 l f
+0.780 0.450 0.050 RG 0.90 w
+214.00 370.80 m 242.00 370.80 l S
+0.780 0.450 0.050 rg
+242.00 370.80 m 237.20 373.50 l 237.20 368.10 l f
+0.043 0.118 0.431 RG 0.90 w
+376.00 450.80 m 404.00 450.80 l S
+0.043 0.118 0.431 rg
+404.00 450.80 m 399.20 453.50 l 399.20 448.10 l f
+0.043 0.118 0.431 RG 0.90 w
+376.00 428.80 m 404.00 412.80 l S
+0.043 0.118 0.431 rg
+404.00 412.80 m 401.17 417.53 l 398.49 412.84 l f
+0.780 0.450 0.050 RG 0.90 w
+376.00 378.80 m 404.00 402.80 l S
+0.780 0.450 0.050 rg
+404.00 402.80 m 398.60 401.73 l 402.11 397.63 l f
+0.086 0.396 0.204 RG 0.90 w
+376.00 358.80 m 404.00 358.80 l S
+0.086 0.396 0.204 rg
+404.00 358.80 m 399.20 361.50 l 399.20 356.10 l f
+0.380 0.430 0.490 rg
+BT /F1 7.50 Tf 1 0 0 1 138.67 323.80 Tm (All user accounts are strictly enforced as 'student' via JWT verification and PostgreSQL RLS policies.) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 9 of 16) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 25 0 R >>
+endobj
+25 0 obj
+<< /Length 13105 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.988 0.992 0.996 rg
+0.780 0.830 0.890 RG 0.70 w
+54.00 508.00 504.00 228.00 re B
+0.043 0.118 0.431 rg
+BT /F2 9.00 Tf 1 0 0 1 190.19 721.00 Tm (Figure 3.2: EduVance Student-Only Use Case Diagram) Tj ET
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 1.00 w
+159.00 524.00 294.00 186.00 re B
+0.043 0.118 0.431 rg
+BT /F2 7.80 Tf 1 0 0 1 231.37 698.00 Tm (EDUVANCE LMS SYSTEM BOUNDARY) Tj ET
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 1.00 w
+106.00 683.50 m 110.14 683.50 113.50 680.14 113.50 676.00 c 113.50 671.86 110.14 668.50 106.00 668.50 c 101.86 668.50 98.50 671.86 98.50 676.00 c 98.50 680.14 101.86 683.50 106.00 683.50 c B
+0.043 0.118 0.431 RG 1.00 w
+106.00 668.50 m 106.00 651.00 l S
+0.043 0.118 0.431 RG 1.00 w
+95.00 661.00 m 117.00 661.00 l S
+0.043 0.118 0.431 RG 1.00 w
+106.00 651.00 m 97.00 638.00 l S
+0.043 0.118 0.431 RG 1.00 w
+106.00 651.00 m 115.00 638.00 l S
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 77.33 627.00 Tm (Unauthenticated) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 81.27 617.50 Tm (Visitor / Guest) Tj ET
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 1.00 w
+106.00 601.50 m 110.14 601.50 113.50 598.14 113.50 594.00 c 113.50 589.86 110.14 586.50 106.00 586.50 c 101.86 586.50 98.50 589.86 98.50 594.00 c 98.50 598.14 101.86 601.50 106.00 601.50 c B
+0.043 0.118 0.431 RG 1.00 w
+106.00 586.50 m 106.00 569.00 l S
+0.043 0.118 0.431 RG 1.00 w
+95.00 579.00 m 117.00 579.00 l S
+0.043 0.118 0.431 RG 1.00 w
+106.00 569.00 m 97.00 556.00 l S
+0.043 0.118 0.431 RG 1.00 w
+106.00 569.00 m 115.00 556.00 l S
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 81.92 545.00 Tm (Authenticated) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 92.43 535.50 Tm (Student) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 86.09 526.00 Tm (\(Only Role\)) Tj ET
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 1.00 w
+508.00 640.50 m 512.14 640.50 515.50 637.14 515.50 633.00 c 515.50 628.86 512.14 625.50 508.00 625.50 c 503.86 625.50 500.50 628.86 500.50 633.00 c 500.50 637.14 503.86 640.50 508.00 640.50 c B
+0.043 0.118 0.431 RG 1.00 w
+508.00 625.50 m 508.00 608.00 l S
+0.043 0.118 0.431 RG 1.00 w
+497.00 618.00 m 519.00 618.00 l S
+0.043 0.118 0.431 RG 1.00 w
+508.00 608.00 m 499.00 595.00 l S
+0.043 0.118 0.431 RG 1.00 w
+508.00 608.00 m 517.00 595.00 l S
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 490.27 584.00 Tm (Supabase) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 488.96 574.50 Tm (Auth / DB /) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 7.50 Tf 1 0 0 1 494.21 565.00 Tm (Storage) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+235.00 693.50 m 269.24 693.50 297.00 688.35 297.00 682.00 c 297.00 675.65 269.24 670.50 235.00 670.50 c 200.76 670.50 173.00 675.65 173.00 682.00 c 173.00 688.35 200.76 693.50 235.00 693.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 200.37 679.20 Tm (View Landing & Guide) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+235.00 665.50 m 269.24 665.50 297.00 660.35 297.00 654.00 c 297.00 647.65 269.24 642.50 235.00 642.50 c 200.76 642.50 173.00 647.65 173.00 654.00 c 173.00 660.35 200.76 665.50 235.00 665.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 196.68 651.20 Tm (Sign Up / Sign In / Reset) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+235.00 635.50 m 269.24 635.50 297.00 630.35 297.00 624.00 c 297.00 617.65 269.24 612.50 235.00 612.50 c 200.76 612.50 173.00 617.65 173.00 624.00 c 173.00 630.35 200.76 635.50 235.00 635.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 200.76 621.20 Tm (Complete Onboarding) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+235.00 605.50 m 269.24 605.50 297.00 600.35 297.00 594.00 c 297.00 587.65 269.24 582.50 235.00 582.50 c 200.76 582.50 173.00 587.65 173.00 594.00 c 173.00 600.35 200.76 605.50 235.00 605.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 190.64 591.20 Tm (Manage Subjects & Lessons) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+235.00 575.50 m 269.24 575.50 297.00 570.35 297.00 564.00 c 297.00 557.65 269.24 552.50 235.00 552.50 c 200.76 552.50 173.00 557.65 173.00 564.00 c 173.00 570.35 200.76 575.50 235.00 575.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 193.37 561.20 Tm (Upload & Search Materials) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+375.00 683.50 m 409.24 683.50 437.00 678.35 437.00 672.00 c 437.00 665.65 409.24 660.50 375.00 660.50 c 340.76 660.50 313.00 665.65 313.00 672.00 c 313.00 678.35 340.76 683.50 375.00 683.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 339.02 669.20 Tm (Track Lesson Progress) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+375.00 653.50 m 409.24 653.50 437.00 648.35 437.00 642.00 c 437.00 635.65 409.24 630.50 375.00 630.50 c 340.76 630.50 313.00 635.65 313.00 642.00 c 313.00 648.35 340.76 653.50 375.00 653.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 332.79 639.20 Tm (Manage Assignments/Logs) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+375.00 623.50 m 409.24 623.50 437.00 618.35 437.00 612.00 c 437.00 605.65 409.24 600.50 375.00 600.50 c 340.76 600.50 313.00 605.65 313.00 612.00 c 313.00 618.35 340.76 623.50 375.00 623.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 337.46 609.20 Tm (Calendar & Study Notes) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+375.00 593.50 m 409.24 593.50 437.00 588.35 437.00 582.00 c 437.00 575.65 409.24 570.50 375.00 570.50 c 340.76 570.50 313.00 575.65 313.00 582.00 c 313.00 588.35 340.76 593.50 375.00 593.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 336.30 579.20 Tm (Bookmarks & Reminders) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.75 w
+375.00 563.50 m 409.24 563.50 437.00 558.35 437.00 552.00 c 437.00 545.65 409.24 540.50 375.00 540.50 c 340.76 540.50 313.00 545.65 313.00 552.00 c 313.00 558.35 340.76 563.50 375.00 563.50 c B
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 333.96 549.20 Tm (Edit Profile & Report Issue) Tj ET
+0.380 0.430 0.490 RG 0.70 w
+120.00 662.00 m 173.00 682.00 l S
+0.380 0.430 0.490 RG 0.70 w
+120.00 662.00 m 173.00 654.00 l S
+0.063 0.173 0.133 RG 0.70 w
+120.00 582.00 m 173.00 624.00 l S
+0.063 0.173 0.133 RG 0.70 w
+120.00 582.00 m 173.00 594.00 l S
+0.063 0.173 0.133 RG 0.70 w
+120.00 582.00 m 173.00 564.00 l S
+0.063 0.173 0.133 RG 0.60 w
+[3 2] 0 d
+120.00 582.00 m 313.00 672.00 l S
+[] 0 d
+0.063 0.173 0.133 RG 0.60 w
+[3 2] 0 d
+120.00 582.00 m 313.00 642.00 l S
+[] 0 d
+0.063 0.173 0.133 RG 0.60 w
+[3 2] 0 d
+120.00 582.00 m 313.00 612.00 l S
+[] 0 d
+0.063 0.173 0.133 RG 0.60 w
+[3 2] 0 d
+120.00 582.00 m 313.00 582.00 l S
+[] 0 d
+0.063 0.173 0.133 RG 0.60 w
+[3 2] 0 d
+120.00 582.00 m 313.00 552.00 l S
+[] 0 d
+0.043 0.118 0.431 RG 0.60 w
+[3 2] 0 d
+437.00 672.00 m 494.00 620.00 l S
+[] 0 d
+0.043 0.118 0.431 RG 0.60 w
+[3 2] 0 d
+437.00 642.00 m 494.00 620.00 l S
+[] 0 d
+0.043 0.118 0.431 RG 0.60 w
+[3 2] 0 d
+437.00 612.00 m 494.00 620.00 l S
+[] 0 d
+0.043 0.118 0.431 RG 0.60 w
+[3 2] 0 d
+437.00 582.00 m 494.00 620.00 l S
+[] 0 d
+0.043 0.118 0.431 RG 0.60 w
+[3 2] 0 d
+437.00 552.00 m 494.00 620.00 l S
+[] 0 d
+0.988 0.992 0.996 rg
+0.780 0.830 0.890 RG 0.70 w
+54.00 180.00 504.00 316.00 re B
+0.043 0.118 0.431 rg
+BT /F2 9.00 Tf 1 0 0 1 168.40 481.00 Tm (Figure 3.3: EduVance Student System Flowchart \(Core Workflow\)) Tj ET
+0.063 0.173 0.133 rg
+0.063 0.173 0.133 RG 0.80 w
+232.00 466.00 m 257.41 466.00 278.00 460.63 278.00 454.00 c 278.00 447.37 257.41 442.00 232.00 442.00 c 206.59 442.00 186.00 447.37 186.00 454.00 c 186.00 460.63 206.59 466.00 232.00 466.00 c B
+1.000 1.000 1.000 rg
+BT /F2 7.80 Tf 1 0 0 1 218.58 451.00 Tm (START) Tj ET
+0.180 0.240 0.300 RG 0.90 w
+232.00 442.00 m 232.00 428.00 l S
+0.180 0.240 0.300 rg
+232.00 428.00 m 234.70 432.80 l 229.30 432.80 l f
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+160.00 402.00 144.00 26.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.20 Tf 1 0 0 1 192.50 417.09 Tm (Open Portal / Sign In or) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 193.78 407.59 Tm (Create Student Account) Tj ET
+0.180 0.240 0.300 RG 0.90 w
+232.00 402.00 m 232.00 388.00 l S
+0.180 0.240 0.300 rg
+232.00 388.00 m 234.70 392.80 l 229.30 392.80 l f
+1.000 0.970 0.880 rg
+0.780 0.450 0.050 RG 0.90 w
+232.00 388.00 m 292.00 369.00 l 232.00 350.00 l 172.00 369.00 l h B
+0.550 0.250 0.050 rg
+BT /F2 7.20 Tf 1 0 0 1 206.58 366.00 Tm (Email Verified?) Tj ET
+0.180 0.240 0.300 RG 0.90 w
+292.00 369.00 m 350.00 369.00 l S
+0.180 0.240 0.300 rg
+350.00 369.00 m 345.20 371.70 l 345.20 366.30 l f
+0.750 0.150 0.150 rg
+BT /F2 7.00 Tf 1 0 0 1 306.00 373.00 Tm (No) Tj ET
+0.990 0.940 0.940 rg
+0.780 0.150 0.150 RG 0.85 w
+350.00 354.00 134.00 30.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.00 Tf 1 0 0 1 381.05 370.98 Tm (Show Verify Prompt &) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 376.93 361.98 Tm (Resend Verification Email) Tj ET
+0.180 0.240 0.300 RG 0.90 w
+232.00 350.00 m 232.00 334.00 l S
+0.180 0.240 0.300 rg
+232.00 334.00 m 234.70 338.80 l 229.30 338.80 l f
+0.086 0.396 0.204 rg
+BT /F2 7.00 Tf 1 0 0 1 238.00 339.00 Tm (Yes) Tj ET
+1.000 0.970 0.880 rg
+0.780 0.450 0.050 RG 0.90 w
+232.00 334.00 m 298.00 315.00 l 232.00 296.00 l 166.00 315.00 l h B
+0.550 0.250 0.050 rg
+BT /F2 7.20 Tf 1 0 0 1 200.06 312.00 Tm (Onboarding Done?) Tj ET
+0.180 0.240 0.300 RG 0.90 w
+298.00 315.00 m 350.00 315.00 l S
+0.180 0.240 0.300 rg
+350.00 315.00 m 345.20 317.70 l 345.20 312.30 l f
+0.750 0.150 0.150 rg
+BT /F2 7.00 Tf 1 0 0 1 310.00 319.00 Tm (No) Tj ET
+0.940 0.980 0.960 rg
+0.063 0.173 0.133 RG 0.85 w
+350.00 300.00 134.00 30.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.00 Tf 1 0 0 1 384.11 316.98 Tm (Student Onboarding) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 373.63 307.98 Tm (\(Name, Course, Year, Sem\)) Tj ET
+0.180 0.240 0.300 RG 0.90 w
+232.00 296.00 m 232.00 280.00 l S
+0.180 0.240 0.300 rg
+232.00 280.00 m 234.70 284.80 l 229.30 284.80 l f
+0.086 0.396 0.204 rg
+BT /F2 7.00 Tf 1 0 0 1 238.00 285.00 Tm (Yes) Tj ET
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+150.00 254.00 164.00 26.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.20 Tf 1 0 0 1 189.97 269.09 Tm (Load Student Dashboard) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.20 Tf 1 0 0 1 178.48 259.59 Tm (\(RLS Isolated + Sync Reminders\)) Tj ET
+0.063 0.173 0.133 RG 0.80 w
+417.00 300.00 m 417.00 267.00 l S
+0.063 0.173 0.133 RG 0.80 w
+417.00 267.00 m 314.00 267.00 l S
+0.063 0.173 0.133 rg
+314.00 267.00 m 318.80 264.30 l 318.80 269.70 l f
+0.043 0.118 0.431 RG 0.85 w
+232.00 254.00 m 232.00 244.00 l S
+0.043 0.118 0.431 RG 0.85 w
+118.00 244.00 m 494.00 244.00 l S
+0.043 0.118 0.431 RG 0.90 w
+121.00 244.00 m 121.00 234.00 l S
+0.043 0.118 0.431 rg
+121.00 234.00 m 123.70 238.80 l 118.30 238.80 l f
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+68.00 204.00 106.00 30.00 re B
+0.100 0.120 0.150 rg
+BT /F2 6.80 Tf 1 0 0 1 89.65 220.98 Tm (Subjects & Lessons) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 6.80 Tf 1 0 0 1 90.49 211.98 Tm (\(CRUD + Complete\)) Tj ET
+0.380 0.430 0.490 RG 0.65 w
+121.00 204.00 m 121.00 200.00 l S
+0.043 0.118 0.431 RG 0.90 w
+243.00 244.00 m 243.00 234.00 l S
+0.043 0.118 0.431 rg
+243.00 234.00 m 245.70 238.80 l 240.30 238.80 l f
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+186.00 204.00 114.00 30.00 re B
+0.100 0.120 0.150 rg
+BT /F2 6.80 Tf 1 0 0 1 212.84 220.98 Tm (Materials & Search) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 6.80 Tf 1 0 0 1 216.55 211.98 Tm (\(Upload + Ctrl+K\)) Tj ET
+0.380 0.430 0.490 RG 0.65 w
+243.00 204.00 m 243.00 200.00 l S
+0.043 0.118 0.431 RG 0.90 w
+369.00 244.00 m 369.00 234.00 l S
+0.043 0.118 0.431 rg
+369.00 234.00 m 371.70 238.80 l 366.30 238.80 l f
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+312.00 204.00 114.00 30.00 re B
+0.100 0.120 0.150 rg
+BT /F2 6.80 Tf 1 0 0 1 336.46 220.98 Tm (Assignments & Logs) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 6.80 Tf 1 0 0 1 335.56 211.98 Tm (\(Upcoming / Overdue\)) Tj ET
+0.380 0.430 0.490 RG 0.65 w
+369.00 204.00 m 369.00 200.00 l S
+0.043 0.118 0.431 RG 0.90 w
+491.00 244.00 m 491.00 234.00 l S
+0.043 0.118 0.431 rg
+491.00 234.00 m 493.70 238.80 l 488.30 238.80 l f
+1.000 1.000 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+438.00 204.00 106.00 30.00 re B
+0.100 0.120 0.150 rg
+BT /F2 6.80 Tf 1 0 0 1 461.83 220.98 Tm (Calendar, Notes &) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 6.80 Tf 1 0 0 1 468.14 211.98 Tm (Profile Security) Tj ET
+0.380 0.430 0.490 RG 0.65 w
+491.00 204.00 m 491.00 200.00 l S
+0.380 0.430 0.490 RG 0.65 w
+121.00 200.00 m 491.00 200.00 l S
+0.043 0.118 0.431 RG 0.90 w
+232.00 200.00 m 232.00 196.00 l S
+0.043 0.118 0.431 rg
+232.00 196.00 m 234.70 200.80 l 229.30 200.80 l f
+0.380 0.055 0.055 rg
+0.380 0.055 0.055 RG 0.80 w
+232.00 198.50 m 258.51 198.50 280.00 194.69 280.00 190.00 c 280.00 185.31 258.51 181.50 232.00 181.50 c 205.49 181.50 184.00 185.31 184.00 190.00 c 184.00 194.69 205.49 198.50 232.00 198.50 c B
+1.000 1.000 1.000 rg
+BT /F2 6.80 Tf 1 0 0 1 204.23 187.50 Tm (SIGN OUT / END) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 10 of 16) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 27 0 R >>
+endobj
+27 0 obj
+<< /Length 12931 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.988 0.992 0.996 rg
+0.780 0.830 0.890 RG 0.70 w
+54.00 540.00 504.00 196.00 re B
+0.043 0.118 0.431 rg
+BT /F2 9.00 Tf 1 0 0 1 173.92 721.00 Tm (Figure 3.4: Level 1 Data Flow Diagram \(DFD\) - EduVance LMS) Tj ET
+0.940 0.960 1.000 rg
+0.043 0.118 0.431 RG 1.10 w
+68.00 612.00 76.00 52.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.60 Tf 1 0 0 1 87.16 645.56 Tm (STUDENT) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.60 Tf 1 0 0 1 90.80 635.06 Tm (\(External) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.60 Tf 1 0 0 1 95.23 624.56 Tm (Entity\)) Tj ET
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+202.00 684.00 146.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 7.30 Tf 1 0 0 1 237.87 692.34 Tm (1.0 Auth & Onboarding) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+144.00 638.00 m 202.00 695.00 l S
+0.063 0.173 0.133 rg
+202.00 695.00 m 196.68 693.56 l 200.47 689.71 l f
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+202.00 654.00 146.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 7.30 Tf 1 0 0 1 236.86 662.34 Tm (2.0 Subjects & Lessons) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+144.00 638.00 m 202.00 665.00 l S
+0.063 0.173 0.133 rg
+202.00 665.00 m 196.51 665.42 l 198.79 660.53 l f
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+202.00 624.00 146.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 7.30 Tf 1 0 0 1 232.60 632.34 Tm (3.0 Materials & Text Index) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+144.00 638.00 m 202.00 635.00 l S
+0.063 0.173 0.133 rg
+202.00 635.00 m 197.35 637.94 l 197.07 632.55 l f
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+202.00 594.00 146.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 7.30 Tf 1 0 0 1 228.75 602.34 Tm (4.0 Assignments & Calendar) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+144.00 638.00 m 202.00 605.00 l S
+0.063 0.173 0.133 rg
+202.00 605.00 m 199.16 609.72 l 196.49 605.03 l f
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+202.00 564.00 146.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 7.30 Tf 1 0 0 1 235.24 572.34 Tm (5.0 Search & Reminders) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+144.00 638.00 m 202.00 575.00 l S
+0.063 0.173 0.133 rg
+202.00 575.00 m 200.74 580.36 l 196.76 576.70 l f
+1.000 0.980 0.930 rg
+0.720 0.480 0.080 RG 0.85 w
+386.00 684.00 158.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 420.39 692.48 Tm (D1 | auth.users / lms_profiles) Tj ET
+0.043 0.118 0.431 RG 0.75 w
+348.00 695.00 m 386.00 695.00 l S
+0.043 0.118 0.431 rg
+386.00 695.00 m 381.20 697.70 l 381.20 692.30 l f
+1.000 0.980 0.930 rg
+0.720 0.480 0.080 RG 0.85 w
+386.00 654.00 158.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 407.54 662.48 Tm (D2 | lms_courses / lessons / progress) Tj ET
+0.043 0.118 0.431 RG 0.75 w
+348.00 665.00 m 386.00 665.00 l S
+0.043 0.118 0.431 rg
+386.00 665.00 m 381.20 667.70 l 381.20 662.30 l f
+1.000 0.980 0.930 rg
+0.720 0.480 0.080 RG 0.85 w
+386.00 624.00 158.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 410.23 632.48 Tm (D3 | lms_materials / storage.objects) Tj ET
+0.043 0.118 0.431 RG 0.75 w
+348.00 635.00 m 386.00 635.00 l S
+0.043 0.118 0.431 rg
+386.00 635.00 m 381.20 637.70 l 381.20 632.30 l f
+1.000 0.980 0.930 rg
+0.720 0.480 0.080 RG 0.85 w
+386.00 594.00 158.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 402.37 602.48 Tm (D4 | lms_activities / submissions / events) Tj ET
+0.043 0.118 0.431 RG 0.75 w
+348.00 605.00 m 386.00 605.00 l S
+0.043 0.118 0.431 rg
+386.00 605.00 m 381.20 607.70 l 381.20 602.30 l f
+1.000 0.980 0.930 rg
+0.720 0.480 0.080 RG 0.85 w
+386.00 564.00 158.00 22.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 410.80 572.48 Tm (D5 | lms_notifications / search RPC) Tj ET
+0.043 0.118 0.431 RG 0.75 w
+348.00 575.00 m 386.00 575.00 l S
+0.043 0.118 0.431 rg
+386.00 575.00 m 381.20 577.70 l 381.20 572.30 l f
+0.380 0.430 0.490 rg
+BT /F1 7.30 Tf 1 0 0 1 163.49 549.00 Tm (All data stores enforce Row Level Security \(RLS\) scoped to auth.uid\(\) = student / owner.) Tj ET
+0.988 0.992 0.996 rg
+0.780 0.830 0.890 RG 0.70 w
+54.00 342.00 504.00 186.00 re B
+0.043 0.118 0.431 rg
+BT /F2 9.00 Tf 1 0 0 1 176.56 513.00 Tm (Figure 3.5: Core Entity-Relationship Diagram \(ERD\) Overview) Tj ET
+0.940 0.960 1.000 rg
+0.043 0.118 0.431 RG 0.85 w
+68.00 416.00 96.00 44.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.00 Tf 1 0 0 1 98.84 445.20 Tm (auth.users) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 109.19 435.20 Tm (1 : 1) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 85.66 425.20 Tm (lms_profiles \(PK id\)) Tj ET
+0.930 0.980 0.950 rg
+0.063 0.173 0.133 RG 0.85 w
+204.00 416.00 112.00 44.00 re B
+0.100 0.120 0.150 rg
+BT /F2 7.00 Tf 1 0 0 1 239.38 445.20 Tm (lms_courses) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 244.25 435.20 Tm (\(Subjects\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 7.00 Tf 1 0 0 1 234.71 425.20 Tm (PK id, join_code) Tj ET
+0.043 0.118 0.431 RG 0.90 w
+164.00 438.00 m 204.00 438.00 l S
+0.043 0.118 0.431 rg
+204.00 438.00 m 199.20 440.70 l 199.20 435.30 l f
+0.043 0.118 0.431 rg
+BT /F2 6.80 Tf 1 0 0 1 172.00 443.00 Tm (1 : N) Tj ET
+1.000 1.000 1.000 rg
+0.063 0.173 0.133 RG 0.85 w
+360.00 476.00 184.00 24.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 407.24 485.48 Tm (lms_lessons -> lms_progress) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+316.00 438.00 m 360.00 488.00 l S
+0.063 0.173 0.133 rg
+360.00 488.00 m 354.80 486.18 l 358.86 482.61 l f
+1.000 1.000 1.000 rg
+0.063 0.173 0.133 RG 0.85 w
+360.00 444.00 184.00 24.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 388.93 453.48 Tm (lms_subjects -> lms_materials + versions) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+316.00 438.00 m 360.00 456.00 l S
+0.063 0.173 0.133 rg
+360.00 456.00 m 354.54 456.68 l 356.58 451.68 l f
+1.000 1.000 1.000 rg
+0.063 0.173 0.133 RG 0.85 w
+360.00 412.00 184.00 24.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 400.15 421.48 Tm (lms_activities -> lms_submissions) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+316.00 438.00 m 360.00 424.00 l S
+0.063 0.173 0.133 rg
+360.00 424.00 m 356.24 428.03 l 354.61 422.88 l f
+1.000 1.000 1.000 rg
+0.063 0.173 0.133 RG 0.85 w
+360.00 380.00 184.00 24.00 re B
+0.100 0.120 0.150 rg
+BT /F1 6.90 Tf 1 0 0 1 388.34 389.48 Tm (lms_announcements, events, enrollments) Tj ET
+0.063 0.173 0.133 RG 0.75 w
+316.00 438.00 m 360.00 392.00 l S
+0.063 0.173 0.133 rg
+360.00 392.00 m 358.63 397.33 l 354.73 393.60 l f
+1.000 0.980 0.930 rg
+0.750 0.480 0.080 RG 0.85 w
+68.00 362.00 248.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 6.80 Tf 1 0 0 1 128.91 377.98 Tm (User-Scoped Records: lms_bookmarks,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 6.80 Tf 1 0 0 1 106.60 368.98 Tm (lms_notifications, lms_activity_logs, lms_content_reports) Tj ET
+0.750 0.480 0.080 RG 0.90 w
+116.00 416.00 m 116.00 390.00 l S
+0.750 0.480 0.080 rg
+116.00 390.00 m 118.70 394.80 l 113.30 394.80 l f
+0.380 0.430 0.490 rg
+BT /F1 7.30 Tf 1 0 0 1 174.14 349.00 Tm (Complete column-level specification of all 16 tables is detailed in Table 3.3 below.) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 322.00 Tm (Table 3.3: Data Dictionary of EduVance PostgreSQL Database \(16 Tables\)) Tj ET
+0.043 0.118 0.431 rg
+54.00 296.00 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 303.00 Tm (Table Name) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 174.00 303.00 Tm (Primary Key & Foreign Keys) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 318.00 303.00 Tm (Description / Core Fields) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 268.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 284.50 Tm (lms_profiles) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 284.50 Tm (id \(PK/FK -> auth.users\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 268.00 m 168.00 296.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 284.50 Tm (Student profile: email, role \('student' locked\), full_name, program,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 274.00 Tm (year_level, semester.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 268.00 m 312.00 296.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 240.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 256.50 Tm (lms_courses) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 256.50 Tm (id \(PK\), instructor_id \(FK\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 240.00 m 168.00 268.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 256.50 Tm (Student-created or joined subjects: title, description, category,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 246.00 Tm (department, join_code.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 240.00 m 312.00 268.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 222.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 228.50 Tm (lms_enrollments) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 228.50 Tm (id \(PK\), course_id, student_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 222.00 m 168.00 240.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 228.50 Tm (Tracks subjects joined by a student via join code or catalog RPC.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 222.00 m 312.00 240.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 204.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 210.50 Tm (lms_lessons) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 210.50 Tm (id \(PK\), course_id \(FK\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 204.00 m 168.00 222.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 210.50 Tm (Subject lessons: title, content, position, duration_minutes, version.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 204.00 m 312.00 222.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 176.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 192.50 Tm (lms_progress) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 192.50 Tm (id \(PK\), lesson_id, student_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 176.00 m 168.00 204.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 192.50 Tm (Tracks completed boolean, completed_at, and verified_via per) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 182.00 Tm (student lesson.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 176.00 m 312.00 204.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 148.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 164.50 Tm (lms_subjects) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 164.50 Tm (id \(PK\), course_id \(FK\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 148.00 m 168.00 176.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 164.50 Tm (Topic modules inside each subject: title, code, description,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 154.00 Tm (position, is_personal.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 148.00 m 312.00 176.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 120.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 136.50 Tm (lms_materials) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 136.50 Tm (id \(PK\), course_id, subject_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 120.00 m 168.00 148.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 136.50 Tm (Study files/links: title, material_type, storage_path, external_url,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 126.00 Tm (content_text.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 120.00 m 312.00 148.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 92.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 108.50 Tm (lms_material_versions) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 108.50 Tm (id \(PK\), material_id, course_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 92.00 m 168.00 120.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 108.50 Tm (Archives prior versions of edited study materials automatically via) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 98.00 Tm (DB trigger.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 92.00 m 312.00 120.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 64.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 80.50 Tm (lms_bookmarks) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 80.50 Tm (id \(PK\), user_id + target FK) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 64.00 m 168.00 92.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 80.50 Tm (Quick-access student bookmarks targeting a course, lesson,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 70.00 Tm (module, or material.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 64.00 m 312.00 92.00 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 11 of 16) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 29 0 R >>
+endobj
+29 0 obj
+<< /Length 9433 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+54.00 716.00 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 723.00 Tm (Table Name) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 174.00 723.00 Tm (Primary Key & Foreign Keys) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 318.00 723.00 Tm (Description / Core Fields) Tj ET
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 688.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 704.50 Tm (lms_announcements) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 704.50 Tm (id \(PK\), course_id \(FK\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 688.00 m 168.00 716.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 704.50 Tm (Subject study notes: title, content, is_published, created_by,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 694.00 Tm (timestamps.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 688.00 m 312.00 716.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 660.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 676.50 Tm (lms_calendar_events) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 676.50 Tm (id \(PK\), course_id / user_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 660.00 m 168.00 688.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 676.50 Tm (Calendar items: title, event_type) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 666.00 Tm (\('class','assignment','exam','event'\), starts_at, ends_at.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 660.00 m 312.00 688.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 632.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 648.50 Tm (lms_notifications) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 648.50 Tm (id \(PK\), user_id, course_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 632.00 m 168.00 660.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 648.50 Tm (Unread/read alerts and deduplicated deadline reminders via) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 638.00 Tm (unique dedupe_key.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 632.00 m 312.00 660.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 604.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 620.50 Tm (lms_activities) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 620.50 Tm (id \(PK\), course_id, subject_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 604.00 m 168.00 632.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 620.50 Tm (Academic tasks: title, activity_type) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 610.00 Tm (\('assignment','project','exam','lab'\), due_at, max_points.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 604.00 m 312.00 632.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 576.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 592.50 Tm (lms_submissions) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 592.50 Tm (id \(PK\), activity_id, student_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 576.00 m 168.00 604.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 592.50 Tm (Student work logs: content notes/links, status) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 582.00 Tm (\('draft','submitted','returned'\), submitted_at.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 576.00 m 312.00 604.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 548.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 564.50 Tm (lms_activity_logs) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 564.50 Tm (id \(PK\), actor_id, course_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 548.00 m 168.00 576.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 564.50 Tm (Audit and study timeline history of created subjects, lessons,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 554.00 Tm (uploads, and logs.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 548.00 m 312.00 576.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 520.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 536.50 Tm (lms_content_reports) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 174.00 536.50 Tm (id \(PK\), reporter_id, course_id) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+168.00 520.00 m 168.00 548.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 536.50 Tm (Content issue reports on materials/lessons with issue_category,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 318.00 526.00 Tm (description, status.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+312.00 520.00 m 312.00 548.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 499.00 Tm (3.4 Testing and Evaluation Plan) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 478.00 Tm (System quality will be verified through automated software testing and User Acceptance Testing \(UAT\). At the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 463.80 Tm (engineering level, unit testing \(`src/domain/lms.test.ts`, `src/lib/format.test.ts`\) validates onboarding rules, student) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 449.60 Tm (subject isolation, lesson completion percentages, overdue assignment filtering, and upload file security, while) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 435.40 Tm (security integration tests \(`src/server/security.test.ts`\) verify HTTP 401/400/403/429 enforcement, JWT) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 421.20 Tm (student-role locking, and PostgreSQL RLS migration rules.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 402.00 Tm (For User Acceptance Testing, purposive sampling will evaluate the live system among Quezon City University) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 387.80 Tm (students using a structured five-point Likert scale questionnaire anchored on ISO/IEC 25010 software quality) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 373.60 Tm (characteristics: Functional Suitability, Performance Efficiency, Usability, Reliability, and Security. Responses will) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 359.40 Tm (be analyzed using the Weighted Mean formula \(WM = sum\(f * x\) / N\) interpreted according to Table 3.4.) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 339.20 Tm (Table 3.4: Five-Point Likert Scale for ISO/IEC 25010 Evaluation) Tj ET
+0.043 0.118 0.431 rg
+54.00 313.20 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 320.20 Tm (Scale) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 140.00 320.20 Tm (Weighted Mean Range) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 290.00 320.20 Tm (Verbal Interpretation) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 295.20 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 301.70 Tm (5) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 140.00 301.70 Tm (4.50 - 5.00) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+134.00 295.20 m 134.00 313.20 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 290.00 301.70 Tm (Strongly Agree / Highly Acceptable) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+284.00 295.20 m 284.00 313.20 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 277.20 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 283.70 Tm (4) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 140.00 283.70 Tm (3.50 - 4.49) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+134.00 277.20 m 134.00 295.20 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 290.00 283.70 Tm (Agree / Acceptable) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+284.00 277.20 m 284.00 295.20 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 259.20 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 265.70 Tm (3) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 140.00 265.70 Tm (2.50 - 3.49) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+134.00 259.20 m 134.00 277.20 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 290.00 265.70 Tm (Moderately Agree / Moderately Acceptable) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+284.00 259.20 m 284.00 277.20 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 241.20 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 247.70 Tm (2) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 140.00 247.70 Tm (1.50 - 2.49) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+134.00 241.20 m 134.00 259.20 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 290.00 247.70 Tm (Disagree / Slightly Acceptable) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+284.00 241.20 m 284.00 259.20 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 223.20 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 229.70 Tm (1) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 140.00 229.70 Tm (1.00 - 1.49) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+134.00 223.20 m 134.00 241.20 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 290.00 229.70 Tm (Strongly Disagree / Not Acceptable) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+284.00 223.20 m 284.00 241.20 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 12 of 16) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 31 0 R >>
+endobj
+31 0 obj
+<< /Length 10322 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 54.00 724.00 Tm (CHAPTER 4:) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 716.00 m 558.00 716.00 l S
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 217.39 698.00 Tm (RESULTS AND DISCUSSION) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 689.00 m 558.00 689.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 661.00 Tm (4.1 System Implementation) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 640.00 Tm (EduVance was successfully implemented as a responsive web application deployed on Cloudflare Workers and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 625.80 Tm (integrated with Supabase Cloud. Upon accessing the portal, unauthenticated users view the Landing Page and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 611.60 Tm (Student User Guide before signing up or logging in via Supabase Authentication. Once verified, new students) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 597.40 Tm (complete the Student Onboarding screen \(Full Name, Program, Year Level, and Semester\) before entering the) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 583.20 Tm (Student Dashboard. Inside the workspace, students manage subjects, structured lessons, topic modules, private) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 569.00 Tm (study materials \(up to 20 MB\), global document search \(Ctrl+K\), assignment deadlines and work logs, interactive) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 554.80 Tm (calendar agendas, study notes, bookmarks, notifications, and profile security settings.) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 534.60 Tm (Table 4.1: Required System Screenshots Checklist for Final Submission) Tj ET
+0.043 0.118 0.431 rg
+54.00 508.60 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 515.60 Tm (Figure) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 118.00 515.60 Tm (Screen / Module to Capture) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 292.00 515.60 Tm (Brief Caption / What It Demonstrates) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 480.60 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 497.10 Tm (Fig. 4.1) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 497.10 Tm (Landing Page & Sign-In / Sign-Up) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 480.60 m 112.00 508.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 497.10 Tm (Public overview and Supabase Auth login with verification & reset) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 486.60 Tm (options.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 480.60 m 286.00 508.60 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 452.60 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 469.10 Tm (Fig. 4.2) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 469.10 Tm (Student Onboarding Screen) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 452.60 m 112.00 480.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 469.10 Tm (Initial academic setup collecting full name, course, year level, and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 458.60 Tm (semester.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 452.60 m 286.00 480.60 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 424.60 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 441.10 Tm (Fig. 4.3) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 441.10 Tm (Student Dashboard) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 424.60 m 112.00 452.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 441.10 Tm (Personalized student banner, overview metrics, study focus, and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 430.60 Tm (deadlines.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 424.60 m 286.00 452.60 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 396.60 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 413.10 Tm (Fig. 4.4) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 413.10 Tm (My Subjects & Subject Detail) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 396.60 m 112.00 424.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 413.10 Tm (Student-managed subjects, topic modules, and lesson completion) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 402.60 Tm (tracking.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 396.60 m 286.00 424.60 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 378.60 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 385.10 Tm (Fig. 4.5) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 385.10 Tm (Study Materials & Preview Modal) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 378.60 m 112.00 396.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 385.10 Tm (Private file upload \(20 MB limit\), edit controls, and signed URL preview.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 378.60 m 286.00 396.60 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 360.60 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 367.10 Tm (Fig. 4.6) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 367.10 Tm (Global Search Overlay \(Ctrl+K\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 360.60 m 112.00 378.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 367.10 Tm (Keyword search matching subjects, lessons, tasks, and PDF/DOCX text.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 360.60 m 286.00 378.60 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 332.60 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 349.10 Tm (Fig. 4.7) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 349.10 Tm (Assignments \(Upcoming & Overdue\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 332.60 m 112.00 360.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 349.10 Tm (Task filters \(Upcoming, Overdue, Completed\) and Work Log submission) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 338.60 Tm (modal.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 332.60 m 286.00 360.60 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 314.60 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 321.10 Tm (Fig. 4.8) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 321.10 Tm (Academic Calendar & Study Notes) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 314.60 m 112.00 332.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 321.10 Tm (Monthly grid with interactive daily agenda and subject-linked study notes.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 314.60 m 286.00 332.60 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 296.60 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 303.10 Tm (Fig. 4.9) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 118.00 303.10 Tm (Notifications & Profile Security) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+112.00 296.60 m 112.00 314.60 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 292.00 303.10 Tm (Automated 72h/24h/overdue alerts and student profile/password controls.) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+286.00 296.60 m 286.00 314.60 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 275.60 Tm (4.2 Testing and Evaluation Results) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 254.60 Tm (Prior to user deployment, the EduVance codebase underwent full automated verification using Vitest, TypeScript) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 240.40 Tm (static type checking \(`tsc --noEmit`\), and Vite production compilation. All 22 automated unit and security tests) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 226.20 Tm (across three test suites passed with zero failures, confirming strict student-role enforcement, accurate lesson) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 212.00 Tm (progress and overdue calculations, safe file upload filtering, and clean database schema compatibility \(Table 4.2\).) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 197.80 Tm (Table 4.3 provides the tabulation structure for recording QCU student survey responses once field evaluation is) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 183.60 Tm (completed.) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 163.40 Tm (Table 4.2: Automated Software Testing Summary \(Actual Verified Results\)) Tj ET
+0.043 0.118 0.431 rg
+54.00 137.40 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 144.40 Tm (Test Suite) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 196.00 144.40 Tm (Test Cases Covered) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 482.00 144.40 Tm (Result) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 109.40 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 125.90 Tm (src/domain/lms.test.ts) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 125.90 Tm (10 tests: Onboarding rules, subject isolation, lesson %, overdue/pending) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 115.40 Tm (tasks, search, upload guards) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+190.00 109.40 m 190.00 137.40 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 482.00 125.90 Tm (10 / 10 Passed) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+476.00 109.40 m 476.00 137.40 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 81.40 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 97.90 Tm (src/server/security.test.ts) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 97.90 Tm (8 tests: 401 auth checks, student role lock, payload tampering \(400\), rate) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 87.40 Tm (limit \(429\), RLS migration) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+190.00 81.40 m 190.00 109.40 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 482.00 97.90 Tm (8 / 8 Passed) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+476.00 81.40 m 476.00 109.40 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 13 of 16) Tj ET
+endstream
+endobj
+32 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 33 0 R >>
+endobj
+33 0 obj
+<< /Length 5600 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+54.00 716.00 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 723.00 Tm (Test Suite) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 196.00 723.00 Tm (Test Cases Covered) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 482.00 723.00 Tm (Result) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 688.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 704.50 Tm (src/lib/format.test.ts) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 704.50 Tm (4 tests: Material type detection, URL sanitization, password strength, text) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 694.00 Tm (normalization) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+190.00 688.00 m 190.00 716.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 482.00 704.50 Tm (4 / 4 Passed) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+476.00 688.00 m 476.00 716.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 670.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 676.50 Tm (Build & Static Analysis) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 196.00 676.50 Tm (`tsc --noEmit` \(TypeScript check\) + `vite build` \(Production SPA bundle\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+190.00 670.00 m 190.00 688.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 482.00 676.50 Tm (0 Errors \(Passed\)) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+476.00 670.00 m 476.00 688.00 l S
+0.043 0.118 0.431 rg
+BT /F2 9.20 Tf 1 0 0 1 54.00 650.00 Tm (Table 4.3: ISO/IEC 25010 User Acceptance Evaluation Summary \(Survey Template\)) Tj ET
+0.043 0.118 0.431 rg
+54.00 624.00 504.00 20.00 re f
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 631.00 Tm (ISO/IEC 25010 Criterion) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 324.00 631.00 Tm (Weighted Mean) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 8.00 Tf 1 0 0 1 424.00 631.00 Tm (Verbal Interpretation) Tj ET
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 596.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 612.50 Tm (1. Functional Suitability \(Subjects, Materials, Search, Assignments,) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 602.00 Tm (Calendar\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 324.00 612.50 Tm ([Insert WM]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+318.00 596.00 m 318.00 624.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 424.00 612.50 Tm ([Insert Interpretation]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+418.00 596.00 m 418.00 624.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 568.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 584.50 Tm (2. Performance Efficiency \(Page Load, Search Speed, File Preview) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 574.00 Tm (Response\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 324.00 584.50 Tm ([Insert WM]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+318.00 568.00 m 318.00 596.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 424.00 584.50 Tm ([Insert Interpretation]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+418.00 568.00 m 418.00 596.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 550.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 556.50 Tm (3. Usability \(Navigation Clarity, Mobile Layout, Onboarding Ease\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 324.00 556.50 Tm ([Insert WM]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+318.00 550.00 m 318.00 568.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 424.00 556.50 Tm ([Insert Interpretation]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+418.00 550.00 m 418.00 568.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 532.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 538.50 Tm (4. Reliability \(Hash Navigation Persistence, Error Handling, Data Sync\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 324.00 538.50 Tm ([Insert WM]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+318.00 532.00 m 318.00 550.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 424.00 538.50 Tm ([Insert Interpretation]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+418.00 532.00 m 418.00 550.00 l S
+1.000 1.000 1.000 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 504.00 504.00 28.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 520.50 Tm (5. Security \(Auth Verification, Per-Student Isolation, Private Signed) Tj ET
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 510.00 Tm (Files\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 324.00 520.50 Tm ([Insert WM]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+318.00 504.00 m 318.00 532.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 424.00 520.50 Tm ([Insert Interpretation]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+418.00 504.00 m 418.00 532.00 l S
+0.968 0.978 0.992 rg
+0.800 0.840 0.890 RG 0.45 w
+54.00 486.00 504.00 18.00 re B
+0.100 0.120 0.150 rg
+BT /F2 8.00 Tf 1 0 0 1 60.00 492.50 Tm (Overall Grand Weighted Mean) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 324.00 492.50 Tm ([Insert Grand WM]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+318.00 486.00 m 318.00 504.00 l S
+0.100 0.120 0.150 rg
+BT /F1 8.00 Tf 1 0 0 1 424.00 492.50 Tm ([Insert Overall Rating]) Tj ET
+0.840 0.870 0.910 RG 0.40 w
+418.00 486.00 m 418.00 504.00 l S
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 14 of 16) Tj ET
+endstream
+endobj
+34 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 35 0 R >>
+endobj
+35 0 obj
+<< /Length 5625 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 54.00 724.00 Tm (CHAPTER 5:) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 716.00 m 558.00 716.00 l S
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 133.18 698.00 Tm (SUMMARY, CONCLUSIONS, AND RECOMMENDATIONS) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 689.00 m 558.00 689.00 l S
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 661.00 Tm (5.1 Summary of Findings) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 640.00 Tm (This study addressed the fragmentation of academic files, lesson tracking, and deadline monitoring among) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 625.80 Tm (Quezon City University students through the development of EduVance, a web-based student-managed Learning) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 611.60 Tm (Management System. Utilizing the Agile SDLC model, React 19, TypeScript, Tailwind CSS, Express middleware,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 597.40 Tm (Cloudflare Workers, and Supabase \(Authentication, PostgreSQL with Row Level Security, and Private Storage\),) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 583.20 Tm (the researchers built a secure single-role student workspace. Automated testing verified 22 out of 22 unit and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 569.00 Tm (security test cases alongside zero TypeScript or build errors, demonstrating reliable access isolation, accurate) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 554.80 Tm (overdue task tracking, and responsive cross-device operation.) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 533.60 Tm (5.2 Conclusions) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 512.60 Tm (Based on the implemented features and verification results corresponding directly to the Specific Objectives in) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 498.40 Tm (Chapter 1, the researchers conclude the following:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 479.20 Tm (1. EduVance successfully enforces secure student authentication and profile onboarding backed by Supabase) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 465.00 Tm (Auth and PostgreSQL Row Level Security \(RLS\), guaranteeing strict isolation of student accounts and records.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 445.80 Tm (2. Students can independently create, edit, organize, and track their semester subjects, topic modules,) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 431.60 Tm (structured lessons, completion percentages, and study notes within one unified portal.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 412.40 Tm (3. The private cloud material library safely stores and previews study files via temporary signed URLs while) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 398.20 Tm (client-side PDF and DOCX indexing powers instant global search across documents and coursework.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 379.00 Tm (4. The integrated assignment tracker \(with upcoming, overdue, and completed filters\), work log submission) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 364.80 Tm (workflow, interactive calendar agenda, and automated deadline reminders effectively consolidate task and) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 350.60 Tm (schedule monitoring.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 331.40 Tm (5. Automated software testing confirmed high functional reliability and security compliance, establishing) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 317.20 Tm (readiness for user acceptance evaluation under ISO/IEC 25010 quality standards [update with final UAT mean) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 303.00 Tm (upon survey completion].) Tj ET
+0.086 0.396 0.204 rg
+BT /F2 12.00 Tf 1 0 0 1 54.00 281.80 Tm (5.3 Recommendations) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 260.80 Tm (To further enhance the capabilities and institutional reach of EduVance in future iterations, the researchers) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 54.00 246.60 Tm (recommend the following:) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 227.40 Tm (1. Implement Progressive Web App \(PWA\) offline caching so students can review previously opened lesson) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 213.20 Tm (notes and study outlines even during intermittent campus internet connectivity.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 194.00 Tm (2. Explore optional peer study-group sharing controls allowing students to selectively share curated module) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 179.80 Tm (reviewers with classmates while preserving personal task privacy.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 160.60 Tm (3. Consider future integration with university Single Sign-On \(SSO\) or semester subject import tools to) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 10.00 Tf 1 0 0 1 68.00 146.40 Tm (streamline course enrollment setup at the start of each academic term.) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 15 of 16) Tj ET
+endstream
+endobj
+36 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 37 0 R >>
+endobj
+37 0 obj
+<< /Length 4985 >>
+stream
+0.85 0.88 0.92 RG 0.5 w 54.00 760.00 m 558.00 760.00 l S
+0.42 0.47 0.53 rg BT /F1 7.5 Tf 1 0 0 1 54.00 766.00 Tm (EduVance: Web-Based Learning Management System | QCU WS101) Tj ET
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 54.00 724.00 Tm (APPENDIX A:) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 716.00 m 558.00 716.00 l S
+0.043 0.118 0.431 rg
+BT /F2 12.50 Tf 1 0 0 1 114.55 698.00 Tm (TAGLISH GUIDE: PAANO GAMITIN AT I-FINALIZE ANG PAPER) Tj ET
+0.100 0.120 0.150 RG 0.90 w
+54.00 689.00 m 558.00 689.00 l S
+0.996 0.976 0.929 rg
+0.920 0.820 0.620 RG 0.60 w
+54.00 436.00 504.00 236.00 re B
+0.850 0.470 0.020 rg
+54.00 436.00 4.00 236.00 re f
+0.550 0.250 0.050 rg
+BT /F2 8.20 Tf 1 0 0 1 66.00 658.00 Tm (PAANO GAWIN AT I-EDIT PARA SA FINAL WORD FILE \(TAGLISH GUIDE\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 644.00 Tm (1. PRESERVED ANG EXISTING INFO NINYO: Nandoon pa rin ang exact Title Page, lahat ng 9 group members, Dec) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 631.40 Tm (2026, ang 1.3 Aljad \(2023\) text ninyo, at ang structured objectives \(inayos lang ang typo na 'LearnSpace' -> 'EduVance') Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 618.80 Tm (at tinanggal ang quiz/certificate/instructor claims para 100% tugma sa actual website\).) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 601.70 Tm (2. CHAPTER 2.1 CITATIONS: Palitan lang ang mga '[Insert Verified Author, Year]' ng 4-5 totoong journal articles) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 589.10 Tm (\(2020-2026\) mula sa Google Scholar para walang missing citation.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 572.00 Tm (3. CHAPTER 3.3 FLOWCHARTS AT DIAGRAMS: Nandito na sa PDF mismo ang Figure 3.1 \(System Architecture\),) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 559.40 Tm (Figure 3.2 \(Use Case\), Figure 3.3 \(System Flowchart\), Figure 3.4 \(Level 1 DFD\), Figure 3.5 \(ERD Overview\), at ang) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 546.80 Tm (kumpletong 16-Table Data Dictionary \(Table 3.3\). Pwede ninyo itong i-crop/reference o iguhit ulit sa Draw.io kung) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 534.20 Tm (kailangan ng higher-res image sa Word.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 517.10 Tm (4. CHAPTER 3.4 TESTING MOVED TO CHAPTER 3: Sa dating template ninyo, napunta ang 3.4 sa ilalim ng Chapter 4) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 504.50 Tm (heading. Naayos na iyan dito--nasa Chapter 3 na ang 3.4 at nasa Chapter 4 ang actual 22/22 Vitest results + Survey) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 491.90 Tm (Table.) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 474.80 Tm (5. CHAPTER 4 SCREENSHOTS & SURVEY: Kapag tapos na kayong mag-screenshot ng live site \(sundin ang Table) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 462.20 Tm (4.1 checklist\) at nakapagpasagot ng Google Forms survey gamit ang Table 4.3, palitan lang ang '[Insert WM]' ng) Tj ET
+0.100 0.120 0.150 rg
+BT /F1 9.00 Tf 1 0 0 1 66.00 449.60 Tm (totoong Weighted Mean scores.) Tj ET
+0.945 0.957 0.973 rg
+0.780 0.830 0.890 RG 0.60 w
+54.00 239.90 504.00 188.10 re B
+0.040 0.120 0.430 rg
+54.00 239.90 4.00 188.10 re f
+0.040 0.120 0.430 rg
+BT /F2 8.20 Tf 1 0 0 1 66.00 414.00 Tm (STEP-BY-STEP GITHUB PUSH COMMANDS \(lmsqcubait-1b\)) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 400.00 Tm (1. I-download/Export ang updated project folder mula sa AI Studio UI papunta sa local computer) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 388.40 Tm (ninyo \(walang .git folder o GitHub credentials sa loob ng sandbox\).) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 372.30 Tm (2. I-extract / i-copy ang updated files sa local `lmsqcubait-1b` folder \(huwag isama ang `.env`) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 360.70 Tm (secrets; naka-.gitignore na ang `node_modules/` at `dist/`\).) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 344.60 Tm (3. I-run sa terminal sa loob ng `lmsqcubait-1b`:) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 328.50 Tm (git status) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 312.40 Tm (git add .) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 296.30 Tm (git commit -m "Finalize student-only EduVance system and WS101 capstone PDF") Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 280.20 Tm (git push origin main) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 264.10 Tm (4. I-run ang `supabase/FINAL_EDUVANCE_SQL.sql` sa Supabase Dashboard -> SQL Editor para updated) Tj ET
+0.100 0.120 0.150 rg
+BT /F3 8.30 Tf 1 0 0 1 66.00 252.50 Tm (din ang database schema.) Tj ET
+0.85 0.88 0.92 RG 0.5 w 54.00 34.00 m 558.00 34.00 l S
+0.42 0.47 0.53 rg BT /F1 8.0 Tf 1 0 0 1 54.00 22.00 Tm (Quezon City University - College of Computer Studies) Tj ET
+BT /F2 8.0 Tf 1 0 0 1 506.00 22.00 Tm (Page 16 of 16) Tj ET
+endstream
+endobj
+xref
+0 38
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000228 00000 n 
+0000000325 00000 n 
+0000000427 00000 n 
+0000000522 00000 n 
+0000000668 00000 n 
+0000002749 00000 n 
+0000002895 00000 n 
+0000006084 00000 n 
+0000006232 00000 n 
+0000013310 00000 n 
+0000013458 00000 n 
+0000020247 00000 n 
+0000020395 00000 n 
+0000022702 00000 n 
+0000022850 00000 n 
+0000031287 00000 n 
+0000031435 00000 n 
+0000036577 00000 n 
+0000036725 00000 n 
+0000045296 00000 n 
+0000045444 00000 n 
+0000053150 00000 n 
+0000053298 00000 n 
+0000066457 00000 n 
+0000066605 00000 n 
+0000079590 00000 n 
+0000079738 00000 n 
+0000089224 00000 n 
+0000089372 00000 n 
+0000099748 00000 n 
+0000099896 00000 n 
+0000105549 00000 n 
+0000105697 00000 n 
+0000111375 00000 n 
+0000111523 00000 n 
+trailer
+<< /Size 38 /Root 1 0 R >>
+startxref
+116561
+%%EOF

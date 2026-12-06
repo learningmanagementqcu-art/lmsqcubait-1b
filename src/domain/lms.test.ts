@@ -4,13 +4,13 @@ import {
   buildRecommendationInput,
   canAccessSubject,
   canManageSubject,
-  certificateEligibility,
-  certificateForCourse,
   completedLessonCount,
   filteredMySubjects,
   isSubjectOwner,
   mySubjects,
   needsStudentOnboarding,
+  overdueActivities,
+  pendingActivities,
   searchItems,
   subjectProgress,
   submissionFor,
@@ -106,10 +106,6 @@ function makeBaseState(overrides: Partial<WorkspaceState> = {}): WorkspaceState 
     enrollments: [],
     subjects: [],
     materials: [],
-    assessments: [],
-    assessmentQuestions: [],
-    assessmentAttempts: [],
-    certificates: [],
     contentReports: [],
     bookmarks: [],
     announcements: [],
@@ -144,13 +140,13 @@ function makeBaseState(overrides: Partial<WorkspaceState> = {}): WorkspaceState 
 }
 
 describe("EduVance Student Onboarding Detection", () => {
-  it("requires onboarding when profile is missing, name matches email local part, or course/year are empty", () => {
+  it("requires onboarding when profile is missing, name is too short, or course/year are empty", () => {
     expect(needsStudentOnboarding(null, "student@qcu.edu.ph")).toBe(true);
     expect(
       needsStudentOnboarding(
         {
           id: "u1",
-          full_name: "student",
+          full_name: "A",
           role: "student",
           university: "Quezon City University",
           program: "BS Information Technology",
@@ -190,9 +186,23 @@ describe("EduVance Student Onboarding Detection", () => {
     ).toBe(true);
   });
 
-  it("skips onboarding once full name, degree course, and year level are complete", () => {
+  it("skips onboarding once full name, degree course, and year level are complete even if name matches email local part", () => {
     const state = makeBaseState();
     expect(needsStudentOnboarding(state.profile, state.user?.email)).toBe(false);
+    expect(
+      needsStudentOnboarding(
+        {
+          id: "u1",
+          full_name: "student",
+          role: "student",
+          university: "Quezon City University",
+          program: "BS Information Technology",
+          year_level: "3rd Year",
+          semester: "First Semester",
+        },
+        "student@qcu.edu.ph",
+      ),
+    ).toBe(false);
   });
 });
 
@@ -298,111 +308,92 @@ describe("Subject Lesson Progress, Assignments & Timeline", () => {
   });
 });
 
-describe("Certificate Eligibility, Multi-Student Isolation & Upload Guards", () => {
-  it("blocks certificate eligibility until 100% lessons and verified backend assessments pass", () => {
-    const baseAssessment = {
-      id: "assess-1",
-      course_id: "subject-1",
-      lesson_id: null,
-      title: "Security Checkpoint",
-      description: "Core check",
-      passing_score: 70,
-      time_limit_minutes: 15,
-      version: 1,
-      is_published: true,
-    };
-
-    const incompleteLessons = makeBaseState({
-      assessments: [baseAssessment],
-      progress: [{ lesson_id: "lesson-1", completed: true, verified: true, student_id: "user-student" }],
-    });
-    expect(certificateEligibility(incompleteLessons, "subject-1").eligible).toBe(false);
-
-    const unverifiedAssessment = makeBaseState({
-      assessments: [baseAssessment],
-      progress: [
-        { lesson_id: "lesson-1", completed: true, verified: true, student_id: "user-student" },
-        { lesson_id: "lesson-2", completed: true, verified: true, student_id: "user-student" },
-      ],
-      assessmentAttempts: [
+describe("Overdue Tasks, Recommendations, Multi-Student Isolation & Upload Guards", () => {
+  it("surfaces unsubmitted overdue and pending tasks and hides completed ones", () => {
+    const past = new Date(Date.now() - 86400000 * 2).toISOString();
+    const future = new Date(Date.now() + 86400000 * 2).toISOString();
+    const state = makeBaseState({
+      activities: [
         {
-          id: "att-forged",
-          assessment_id: "assess-1",
+          id: "act-overdue",
           course_id: "subject-1",
+          subject_id: null,
+          created_by: "user-student",
+          title: "Missed Worksheet",
+          description: "Past due unsubmitted",
+          due_at: past,
+          max_points: 50,
+        },
+        {
+          id: "act-done",
+          course_id: "subject-1",
+          subject_id: null,
+          created_by: "user-student",
+          title: "Submitted Past Task",
+          description: "Already submitted",
+          due_at: past,
+          max_points: 50,
+        },
+        {
+          id: "act-future",
+          course_id: "subject-1",
+          subject_id: null,
+          created_by: "user-student",
+          title: "Upcoming Project",
+          description: "Due in 2 days",
+          due_at: future,
+          max_points: 100,
+        },
+      ],
+      submissions: [
+        {
+          id: "sub-done",
+          activity_id: "act-done",
           student_id: "user-student",
-          answers: {},
-          question_results: [],
-          score: 3,
-          max_score: 3,
-          percentage: 100,
-          passed: true,
-          server_verified: false,
-          graded_at: "2026-12-05T00:00:00Z",
-          created_at: "2026-12-05T00:00:00Z",
+          content: "Done",
+          status: "submitted",
+          submitted_at: past,
+          grade: null,
+          feedback: null,
+          graded_at: null,
         },
       ],
     });
-    expect(certificateEligibility(unverifiedAssessment, "subject-1").eligible).toBe(false);
 
-    const verifiedState = makeBaseState({
-      assessments: [baseAssessment],
-      progress: [
-        { lesson_id: "lesson-1", completed: true, verified: true, student_id: "user-student" },
-        { lesson_id: "lesson-2", completed: true, verified: true, student_id: "user-student" },
-      ],
-      assessmentAttempts: [
-        {
-          id: "att-real",
-          assessment_id: "assess-1",
-          course_id: "subject-1",
-          student_id: "user-student",
-          answers: {},
-          question_results: [],
-          score: 3,
-          max_score: 3,
-          percentage: 100,
-          passed: true,
-          server_verified: true,
-          graded_at: "2026-12-05T00:00:00Z",
-          created_at: "2026-12-05T00:00:00Z",
-        },
-      ],
-      certificates: [
-        {
-          id: "cert-1",
-          course_id: "subject-1",
-          student_id: "user-student",
-          certificate_code: "EDV-1234567890",
-          student_name: "Ana Santos",
-          course_title: "Information Assurance and Security 1",
-          verified_progress_pct: 100,
-          verified_assessment_pct: 100,
-          issued_at: "2026-12-05T00:00:00Z",
-        },
-      ],
-    });
-    expect(certificateEligibility(verifiedState, "subject-1").eligible).toBe(true);
-    expect(certificateForCourse(verifiedState, "subject-1")?.certificate_code).toBe("EDV-1234567890");
-    expect(buildRecommendationInput(verifiedState).courses[0]?.assessmentsPassed).toBe(1);
+    expect(overdueActivities(state).map((a) => a.id)).toEqual(["act-overdue"]);
+    expect(pendingActivities(state).map((a) => a.id)).toEqual(["act-overdue", "act-future"]);
+
+    const recInput = buildRecommendationInput(state);
+    expect(recInput.courses[0]?.lessonsTotal).toBe(2);
+    expect(recInput.upcomingDeadlines).toHaveLength(3);
   });
 
-  it("isolates Student B attempts and certificates from Student A", () => {
+  it("isolates Student B submissions and progress from Student A", () => {
     const state = makeBaseState({
-      certificates: [
+      progress: [
         {
-          id: "cert-b",
-          course_id: "subject-1",
+          lesson_id: "lesson-1",
+          completed: true,
           student_id: "student-b",
-          certificate_code: "EDV-OTHER",
-          student_name: "Other Student",
-          course_title: "Information Assurance and Security 1",
-          verified_progress_pct: 100,
-          verified_assessment_pct: 100,
-          issued_at: "2026-12-05T00:00:00Z",
+          completed_at: "2026-12-05T00:00:00Z",
+        },
+      ],
+      submissions: [
+        {
+          id: "sub-b",
+          activity_id: "act-1",
+          student_id: "student-b",
+          content: "Other student work",
+          status: "submitted",
+          submitted_at: "2026-12-05T00:00:00Z",
+          grade: null,
+          feedback: null,
+          graded_at: null,
         },
       ],
     });
-    expect(certificateForCourse(state, "subject-1")).toBeUndefined();
+    expect(completedLessonCount(state, "subject-1")).toBe(0);
+    expect(submissionFor(state, "act-1")).toBeUndefined();
   });
 
   it("rejects empty files, path traversal filenames, and disallowed executable file types", () => {

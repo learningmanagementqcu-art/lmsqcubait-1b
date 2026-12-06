@@ -2,26 +2,21 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { currentUserName, useWorkspace } from "../app/WorkspaceContext";
 import {
   activityById,
-  assessmentsForCourse,
-  attemptsForAssessment,
-  bestAttemptFor,
   buildLearningTimeline,
   buildRecommendationInput,
   canAccessSubject,
   canManageSubject,
-  certificateEligibility,
-  certificateForCourse,
   completedLessonCount,
   courseById,
   filteredMySubjects,
   isBookmarked,
   lessonCount,
   mySubjects,
-  questionsForAssessment,
+  overdueActivities,
+  pendingActivities,
   subjectById,
   subjectProgress,
   submissionFor,
-  upcomingActivities,
 } from "../domain/lms";
 import type { Activity, BookmarkType, Course, Material } from "../domain/types";
 import {
@@ -257,24 +252,35 @@ function MaterialRow({ material }: { material: Material }) {
           <Icon name="flag" size={14} />
         </button>
         {canDelete && (
-          <button
-            type="button"
-            onClick={() =>
-              openModal({
-                type: "confirm",
-                title: "Delete material",
-                message: `Delete "${material.title}"?`,
-                confirmLabel: "Delete",
-                onConfirm: async () => {
-                  await deleteMaterial(material.id);
-                },
-              })
-            }
-            aria-label="Delete material"
-            className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 flex items-center justify-center"
-          >
-            <Icon name="trash" size={14} />
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => openModal({ type: "material", id: material.id })}
+              aria-label="Edit material"
+              title="Edit study material"
+              className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 flex items-center justify-center"
+            >
+              <Icon name="edit" size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openModal({
+                  type: "confirm",
+                  title: "Delete material",
+                  message: `Delete "${material.title}"?`,
+                  confirmLabel: "Delete",
+                  onConfirm: async () => {
+                    await deleteMaterial(material.id);
+                  },
+                })
+              }
+              aria-label="Delete material"
+              className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 flex items-center justify-center"
+            >
+              <Icon name="trash" size={14} />
+            </button>
+          </>
         )}
       </div>
     </div>
@@ -392,9 +398,8 @@ function DashboardPage() {
     ? Math.round((completedLessons / totalLessons) * 100)
     : 0;
 
-  const pendingAssignments = upcomingActivities(state).filter(
-    (a) => !submissionFor(state, a.id),
-  );
+  const pendingAssignments = pendingActivities(state);
+  const overdueCount = overdueActivities(state).length;
   const unreadNotifications = state.notifications.filter((n) => !n.read_at);
   const recentNotes = state.announcements
     .filter((a) => canAccessSubject(state, a.course_id))
@@ -449,7 +454,7 @@ function DashboardPage() {
             </h1>
             <p className="text-sm text-emerald-100/85 max-w-xl leading-relaxed">
               {subjects.length > 0
-                ? `You are tracking ${subjects.length} subject${subjects.length === 1 ? "" : "s"} with ${pendingAssignments.length} upcoming assignment${pendingAssignments.length === 1 ? "" : "s"}.`
+                ? `You are tracking ${subjects.length} subject${subjects.length === 1 ? "" : "s"} with ${pendingAssignments.length} pending assignment${pendingAssignments.length === 1 ? "" : "s"}${overdueCount ? ` (${overdueCount} overdue)` : ""}.`
                 : "Your student workspace is ready. Create your subjects or enroll in preconfigured self-paced courses whenever you are ready."}
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-2.5">
@@ -579,9 +584,11 @@ function DashboardPage() {
           value={pendingAssignments.length}
           iconName="activities"
           note={
-            pendingAssignments[0]
-              ? relativeDate(pendingAssignments[0].due_at)
-              : "All caught up"
+            overdueCount > 0
+              ? `${overdueCount} overdue · ${relativeDate(pendingAssignments[0].due_at)}`
+              : pendingAssignments[0]
+                ? relativeDate(pendingAssignments[0].due_at)
+                : "All caught up"
           }
         />
         <StatCard
@@ -674,7 +681,7 @@ function DashboardPage() {
           <section className="rounded-2xl border border-slate-200 bg-white">
             <div className="p-6 pb-3">
               <SectionHead
-                title="Upcoming assignments & academics"
+                title="Pending & upcoming assignments"
                 subtitle="Deadlines across your subjects."
                 action={
                   <div className="flex items-center gap-3">
@@ -707,7 +714,7 @@ function DashboardPage() {
                 <EmptyState
                   iconName="activities"
                   title="No pending deadlines"
-                  text="Add assignments, quizzes, or projects inside your subjects to track deadlines here."
+                  text="Add assignments, labs, or projects inside your subjects to track deadlines here."
                   compact
                 />
               </div>
@@ -1066,14 +1073,14 @@ function SubjectDetailPage() {
     openModal,
     openLessonView,
     toggleProgress,
-    claimCertificate,
+    toggleBookmark,
+    unenrollFromCourse,
     deleteSubjectRecord,
     deleteLesson,
     deleteTopic,
     deleteAnnouncement,
     viewTopicMaterials,
   } = useWorkspace();
-  const [certBusy, setCertBusy] = useState(false);
   const subject = courseById(state, state.selectedCourse);
 
   if (!subject || !canAccessSubject(state, subject.id)) {
@@ -1103,9 +1110,6 @@ function SubjectDetailPage() {
   const materials = state.materials.filter((m) => m.course_id === subject.id);
   const activities = state.activities.filter((a) => a.course_id === subject.id);
   const notes = state.announcements.filter((a) => a.course_id === subject.id);
-  const subjectAssessments = assessmentsForCourse(state, subject.id);
-  const eligibility = certificateEligibility(state, subject.id);
-  const issuedCertificate = certificateForCourse(state, subject.id);
   const done = new Set(
     state.progress.filter((p) => p.completed).map((p) => p.lesson_id),
   );
@@ -1131,7 +1135,7 @@ function SubjectDetailPage() {
           >
             <Icon name="upload" size={14} /> Upload material
           </button>
-          {isOwner && (
+          {isOwner ? (
             <>
               <button
                 type="button"
@@ -1173,6 +1177,24 @@ function SubjectDetailPage() {
                 <Icon name="trash" size={14} />
               </button>
             </>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                openModal({
+                  type: "confirm",
+                  title: "Leave preconfigured course",
+                  message: `Unenroll from "${subject.title}"? Your personal study notes and uploaded materials stay safe if you re-enroll later.`,
+                  confirmLabel: "Leave course",
+                  onConfirm: async () => {
+                    await unenrollFromCourse(subject.id);
+                  },
+                })
+              }
+              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:text-red-700 hover:border-red-200"
+            >
+              Leave course
+            </button>
           )}
         </div>
       </div>
@@ -1332,139 +1354,6 @@ function SubjectDetailPage() {
         </section>
 
         <div className="lg:col-span-5 space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
-            <SectionHead
-              title="Self-paced quizzes & assessments"
-              subtitle="Automatically graded on the backend with answer keys protected."
-            />
-            {subjectAssessments.length ? (
-              <div className="space-y-3">
-                {subjectAssessments.map((assessment) => {
-                  const qCount = questionsForAssessment(state, assessment.id).length;
-                  const best = bestAttemptFor(state, assessment.id);
-                  const attempts = attemptsForAssessment(state, assessment.id);
-                  return (
-                    <div
-                      key={assessment.id}
-                      className="rounded-xl border border-slate-200 p-4 space-y-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <strong className="text-sm font-bold text-slate-900 block">
-                            {assessment.title}
-                          </strong>
-                          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-                            {qCount} question{qCount === 1 ? "" : "s"} · Passing score{" "}
-                            {assessment.passing_score}%
-                          </p>
-                        </div>
-                        {best && (
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${
-                              best.passed
-                                ? "bg-emerald-100 text-emerald-900"
-                                : "bg-amber-100 text-amber-900"
-                            }`}
-                          >
-                            Best: {best.percentage}%
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span className="text-[11px] text-slate-400 tabular-nums">
-                          {attempts.length} attempt{attempts.length === 1 ? "" : "s"} recorded
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openModal({
-                                type: "content-report",
-                                courseId: subject.id,
-                                assessmentId: assessment.id,
-                                targetTitle: assessment.title,
-                              })
-                            }
-                            className="text-[11px] font-semibold text-slate-500 hover:text-amber-700"
-                          >
-                            Report question
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              openModal({ type: "quiz", assessmentId: assessment.id })
-                            }
-                            className="px-3.5 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800"
-                          >
-                            {attempts.length ? "Retake quiz" : "Take quiz"}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-500">
-                No backend checkpoint assessments configured for this subject yet.
-              </p>
-            )}
-          </section>
-
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
-            <SectionHead
-              title="Completion & certificate"
-              subtitle="Issued only after all lessons and required assessments are verified."
-            />
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs text-slate-700 tabular-nums">
-              <p className="flex items-center justify-between">
-                <span>Verified lessons completed</span>
-                <strong>
-                  {eligibility.lessonsCompleted}/{eligibility.lessonsTotal}
-                </strong>
-              </p>
-              <p className="flex items-center justify-between">
-                <span>Required assessments passed</span>
-                <strong>
-                  {eligibility.assessmentsPassed}/{eligibility.assessmentsTotal}
-                </strong>
-              </p>
-            </div>
-            {issuedCertificate ? (
-              <button
-                type="button"
-                onClick={() =>
-                  openModal({ type: "certificate", courseId: subject.id })
-                }
-                className="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 inline-flex items-center justify-center gap-1.5"
-              >
-                <Icon name="award" size={14} /> View Verified Certificate ({issuedCertificate.certificate_code})
-              </button>
-            ) : (
-              <>
-                {eligibility.reason && (
-                  <p className="text-xs text-slate-500">{eligibility.reason}</p>
-                )}
-                <button
-                  type="button"
-                  disabled={!eligibility.eligible || certBusy}
-                  onClick={async () => {
-                    setCertBusy(true);
-                    const cert = await claimCertificate(subject.id);
-                    setCertBusy(false);
-                    if (cert) {
-                      openModal({ type: "certificate", courseId: subject.id });
-                    }
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-45 inline-flex items-center justify-center gap-1.5"
-                >
-                  <Icon name="award" size={14} />
-                  {certBusy ? "Verifying completion..." : "Claim verified certificate"}
-                </button>
-              </>
-            )}
-          </section>
-
           <section className="rounded-2xl border border-slate-200 bg-white">
             <div className="p-6 pb-2">
               <SectionHead
@@ -1496,7 +1385,7 @@ function SubjectDetailPage() {
                 <EmptyState
                   iconName="activities"
                   title="No assignments yet"
-                  text="Track homework, quizzes, labs, and deadlines for this subject."
+                  text="Track homework, labs, exams, and deadlines for this subject."
                   compact
                 />
               </div>
@@ -1534,30 +1423,58 @@ function SubjectDetailPage() {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
+                        onClick={() => void toggleBookmark("subject", topic.id)}
+                        aria-label="Bookmark topic module"
+                        className={
+                          isBookmarked(state, "subject", topic.id)
+                            ? "text-emerald-800"
+                            : "text-slate-400 hover:text-slate-700"
+                        }
+                      >
+                        <Icon name="bookmarks" size={13} />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => viewTopicMaterials(topic.id)}
                         className="text-[11px] font-semibold text-emerald-800 hover:underline"
                       >
                         Files
                       </button>
                       {topic.created_by === state.user?.id && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openModal({
-                              type: "confirm",
-                              title: "Delete topic module",
-                              message: `Remove "${topic.title}"?`,
-                              confirmLabel: "Delete",
-                              onConfirm: async () => {
-                                await deleteTopic(topic.id);
-                              },
-                            })
-                          }
-                          aria-label="Delete module"
-                          className="text-slate-400 hover:text-red-600"
-                        >
-                          <Icon name="trash" size={13} />
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openModal({
+                                type: "topic",
+                                id: topic.id,
+                                courseId: subject.id,
+                              })
+                            }
+                            aria-label="Edit module"
+                            className="text-slate-400 hover:text-slate-800"
+                          >
+                            <Icon name="edit" size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openModal({
+                                type: "confirm",
+                                title: "Delete topic module",
+                                message: `Remove "${topic.title}"?`,
+                                confirmLabel: "Delete",
+                                onConfirm: async () => {
+                                  await deleteTopic(topic.id);
+                                },
+                              })
+                            }
+                            aria-label="Delete module"
+                            className="text-slate-400 hover:text-red-600"
+                          >
+                            <Icon name="trash" size={13} />
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -1599,24 +1516,40 @@ function SubjectDetailPage() {
                         {note.title}
                       </p>
                       {note.created_by === state.user?.id && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openModal({
-                              type: "confirm",
-                              title: "Delete note",
-                              message: `Delete "${note.title}"?`,
-                              confirmLabel: "Delete",
-                              onConfirm: async () => {
-                                await deleteAnnouncement(note.id);
-                              },
-                            })
-                          }
-                          aria-label="Delete note"
-                          className="text-slate-400 hover:text-red-600"
-                        >
-                          <Icon name="trash" size={13} />
-                        </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openModal({
+                                type: "announcement",
+                                id: note.id,
+                                courseId: subject.id,
+                              })
+                            }
+                            aria-label="Edit note"
+                            className="text-slate-400 hover:text-slate-800"
+                          >
+                            <Icon name="edit" size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openModal({
+                                type: "confirm",
+                                title: "Delete note",
+                                message: `Delete "${note.title}"?`,
+                                confirmLabel: "Delete",
+                                onConfirm: async () => {
+                                  await deleteAnnouncement(note.id);
+                                },
+                              })
+                            }
+                            aria-label="Delete note"
+                            className="text-slate-400 hover:text-red-600"
+                          >
+                            <Icon name="trash" size={13} />
+                          </button>
+                        </div>
                       )}
                     </div>
                     <p className="text-xs text-slate-600 mt-1 whitespace-pre-wrap">
@@ -1696,6 +1629,7 @@ function MaterialsPage() {
     "image",
     "text",
     "module",
+    "activity",
     "reference",
     "link",
     "other",
@@ -1804,6 +1738,8 @@ function MaterialsPage() {
 
 function ActivitiesPage() {
   const { state, update, openModal } = useWorkspace();
+  const overdueCount = overdueActivities(state).length;
+  const hasScored = state.submissions.some((s) => s.grade != null);
 
   const filtered = state.activities
     .filter((activity) => {
@@ -1815,6 +1751,9 @@ function ActivitiesPage() {
       if (state.activityFilter === "graded") {
         return Boolean(submission && submission.grade != null);
       }
+      if (state.activityFilter === "overdue") {
+        return new Date(activity.due_at) < new Date() && !submission;
+      }
       if (state.activityFilter === "upcoming") {
         return new Date(activity.due_at) >= new Date() && !submission;
       }
@@ -1824,12 +1763,20 @@ function ActivitiesPage() {
       (a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime(),
     );
 
+  const tabs: Array<readonly [typeof state.activityFilter, string]> = [
+    ["upcoming", "Upcoming"],
+    ["overdue", overdueCount ? `Overdue (${overdueCount})` : "Overdue"],
+    ["submitted", "Completed"],
+    ...(hasScored ? ([["graded", "Scored"]] as const) : []),
+    ["all", "All"],
+  ];
+
   return (
     <div className="space-y-6">
       <PageHead
         eyebrow="Academics"
         title="Assignments & tasks"
-        subtitle="Create and manage assignments, quizzes, labs, and projects across your subjects."
+        subtitle="Create and manage assignments, labs, exams, and projects across your subjects."
         actions={
           <button
             type="button"
@@ -1841,23 +1788,20 @@ function ActivitiesPage() {
         }
       />
 
-      <div className="inline-flex p-1 rounded-xl border border-slate-200 bg-white gap-1">
-        {(
-          [
-            ["upcoming", "Upcoming"],
-            ["submitted", "Completed"],
-            ["graded", "Scored"],
-            ["all", "All"],
-          ] as const
-        ).map(([value, label]) => (
+      <div className="inline-flex flex-wrap p-1 rounded-xl border border-slate-200 bg-white gap-1">
+        {tabs.map(([value, label]) => (
           <button
             key={value}
             type="button"
             onClick={() => update({ activityFilter: value })}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               state.activityFilter === value
-                ? "bg-emerald-900 text-white"
-                : "text-slate-600 hover:bg-slate-100"
+                ? value === "overdue"
+                  ? "bg-red-700 text-white"
+                  : "bg-emerald-900 text-white"
+                : value === "overdue" && overdueCount > 0
+                  ? "text-red-700 hover:bg-red-50"
+                  : "text-slate-600 hover:bg-slate-100"
             }`}
           >
             {label}
@@ -1875,7 +1819,7 @@ function ActivitiesPage() {
         <EmptyState
           iconName="activities"
           title="No assignments in this view"
-          text="Click Add assignment to record a deadline, quiz, or project for any of your subjects."
+          text="Click Add assignment to record a deadline, lab, or project for any of your subjects."
           action={
             <button
               type="button"
@@ -1902,6 +1846,7 @@ type CalendarItem = {
 
 function CalendarPage() {
   const { state, update, openModal } = useWorkspace();
+  const [selectedDay, setSelectedDay] = useState<Date>(() => new Date());
   const date = new Date(
     state.calendarDate.getFullYear(),
     state.calendarDate.getMonth(),
@@ -1913,6 +1858,7 @@ function CalendarPage() {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const daysInPrev = new Date(year, month, 0).getDate();
   const today = new Date();
+  const selectedKey = `${selectedDay.getFullYear()}-${selectedDay.getMonth()}-${selectedDay.getDate()}`;
 
   const events: CalendarItem[] = [
     ...state.events
@@ -1936,6 +1882,12 @@ function CalendarPage() {
       })),
   ];
 
+  const dayKeyFor = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+  const selectedDayEvents = events
+    .filter((ev) => dayKeyFor(new Date(ev.date)) === selectedKey)
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
   const cells = Array.from({ length: 42 }, (_, i) => {
     const dayNumber = i - firstDay + 1;
     const outside = dayNumber < 1 || dayNumber > daysInMonth;
@@ -1949,39 +1901,62 @@ function CalendarPage() {
       month + (outside ? (dayNumber < 1 ? -1 : 1) : 0),
       currentDay,
     );
-    const key = `${cellDate.getFullYear()}-${cellDate.getMonth()}-${cellDate.getDate()}`;
-    const dayEvents = events.filter((event) => {
-      const d = new Date(event.date);
-      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === key;
-    });
+    const key = dayKeyFor(cellDate);
+    const dayEvents = events.filter((event) => dayKeyFor(new Date(event.date)) === key);
     const isToday = cellDate.toDateString() === today.toDateString();
+    const isSelected = key === selectedKey;
 
     return (
       <div
         key={key}
-        className={`min-h-[92px] border-r border-b border-slate-100 p-2 ${
-          outside ? "bg-slate-50/70 text-slate-400" : "bg-white"
+        role="button"
+        tabIndex={0}
+        onClick={() => setSelectedDay(cellDate)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setSelectedDay(cellDate);
+          }
+        }}
+        className={`min-h-[82px] sm:min-h-[92px] border-r border-b border-slate-100 p-1.5 sm:p-2 text-left cursor-pointer transition-colors ${
+          isSelected
+            ? "bg-emerald-50/50 ring-2 ring-inset ring-emerald-700"
+            : outside
+              ? "bg-slate-50/70 text-slate-400 hover:bg-slate-100/70"
+              : "bg-white hover:bg-slate-50/80"
         }`}
       >
-        <span
-          className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs tabular-nums ${
-            isToday
-              ? "bg-emerald-900 text-white font-bold"
-              : "font-medium text-slate-700"
-          }`}
-        >
-          {currentDay}
-        </span>
-        <div className="mt-1 space-y-1">
+        <div className="flex items-center justify-between gap-1">
+          <span
+            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs tabular-nums ${
+              isToday
+                ? "bg-emerald-900 text-white font-bold"
+                : isSelected
+                  ? "bg-emerald-100 text-emerald-950 font-bold"
+                  : "font-medium text-slate-700"
+            }`}
+          >
+            {currentDay}
+          </span>
+          {dayEvents.length > 0 && (
+            <span className="sm:hidden inline-flex items-center justify-center px-1.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold tabular-nums">
+              {dayEvents.length}
+            </span>
+          )}
+        </div>
+        <div className="hidden sm:block mt-1 space-y-1">
           {dayEvents.slice(0, 2).map((ev) => (
             <button
               key={`${ev.kind}-${ev.id}`}
               type="button"
-              onClick={() =>
-                ev.kind === "deadline"
-                  ? openModal({ type: "submission", activityId: ev.id })
-                  : openModal({ type: "event-view", eventId: ev.id })
-              }
+              onClick={(e) => {
+                e.stopPropagation();
+                if (ev.kind === "deadline") {
+                  openModal({ type: "submission", activityId: ev.id });
+                } else {
+                  openModal({ type: "event-view", eventId: ev.id });
+                }
+              }}
               className={`w-full text-left px-1.5 py-0.5 rounded text-[11px] font-medium truncate ${
                 ev.kind === "deadline"
                   ? "bg-amber-50 text-amber-900 hover:bg-amber-100"
@@ -1992,7 +1967,7 @@ function CalendarPage() {
             </button>
           ))}
           {dayEvents.length > 2 && (
-            <p className="text-[10px] text-slate-400 px-1">
+            <p className="text-[10px] font-semibold text-emerald-800 px-1">
               +{dayEvents.length - 2} more
             </p>
           )}
@@ -2041,7 +2016,11 @@ function CalendarPage() {
             </button>
             <button
               type="button"
-              onClick={() => update({ calendarDate: new Date() })}
+              onClick={() => {
+                const now = new Date();
+                update({ calendarDate: now });
+                setSelectedDay(now);
+              }}
               className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50"
             >
               Today
@@ -2065,6 +2044,70 @@ function CalendarPage() {
           ))}
         </div>
         <div className="grid grid-cols-7">{cells}</div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+        <SectionHead
+          title={`Agenda for ${formatDate(selectedDay, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })}`}
+          subtitle="Click any day on the calendar to inspect all events and due dates."
+          action={
+            <button
+              type="button"
+              onClick={() => openModal({ type: "event" })}
+              className="text-xs font-semibold text-emerald-800 hover:underline"
+            >
+              + Add event
+            </button>
+          }
+        />
+        {selectedDayEvents.length ? (
+          <div className="divide-y divide-slate-100">
+            {selectedDayEvents.map((ev) => (
+              <div
+                key={`${ev.kind}-${ev.id}`}
+                className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-emerald-800">
+                    {ev.kind === "deadline" ? "Assignment deadline" : "Calendar event"}
+                    {ev.course_id
+                      ? ` · ${courseById(state, ev.course_id)?.title || ""}`
+                      : ""}
+                  </p>
+                  <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
+                    {ev.title}
+                  </p>
+                  <p className="text-xs text-slate-500 tabular-nums">
+                    {formatDateTime(ev.date)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    ev.kind === "deadline"
+                      ? openModal({ type: "submission", activityId: ev.id })
+                      : openModal({ type: "event-view", eventId: ev.id })
+                  }
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
+                >
+                  {ev.kind === "deadline" ? "Log work" : "View / Edit"}
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            iconName="calendar"
+            title="Nothing scheduled on this day"
+            text="Select another highlighted day or add a personal study event."
+            compact
+          />
+        )}
       </section>
     </div>
   );
@@ -2111,24 +2154,40 @@ function NotesPage() {
                     {formatDateTime(item.created_at)}
                   </span>
                   {item.created_by === state.user?.id && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openModal({
-                          type: "confirm",
-                          title: "Delete study note",
-                          message: `Delete "${item.title}"?`,
-                          confirmLabel: "Delete",
-                          onConfirm: async () => {
-                            await deleteAnnouncement(item.id);
-                          },
-                        })
-                      }
-                      aria-label="Delete study note"
-                      className="text-slate-400 hover:text-red-600"
-                    >
-                      <Icon name="trash" size={14} />
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openModal({
+                            type: "announcement",
+                            id: item.id,
+                            courseId: item.course_id,
+                          })
+                        }
+                        aria-label="Edit study note"
+                        className="text-slate-400 hover:text-slate-800"
+                      >
+                        <Icon name="edit" size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openModal({
+                            type: "confirm",
+                            title: "Delete study note",
+                            message: `Delete "${item.title}"?`,
+                            confirmLabel: "Delete",
+                            onConfirm: async () => {
+                              await deleteAnnouncement(item.id);
+                            },
+                          })
+                        }
+                        aria-label="Delete study note"
+                        className="text-slate-400 hover:text-red-600"
+                      >
+                        <Icon name="trash" size={14} />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>
@@ -2167,14 +2226,13 @@ function ProgressPage() {
   const mySubmissions = state.submissions.filter(
     (s) => s.student_id === state.user?.id,
   );
-  const scored = mySubmissions.filter((s) => s.grade != null);
 
   return (
     <div className="space-y-7">
       <PageHead
         eyebrow="Academic Record"
         title="Progress & grades"
-        subtitle="Lesson completion across your subjects and recorded assignment scores."
+        subtitle="Lesson completion across your subjects and logged assignment work."
       />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -2228,105 +2286,8 @@ function ProgressPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6">
         <SectionHead
-          title="Verified assessment history"
-          subtitle="All quiz and exam attempts graded and persisted by the backend."
-        />
-        {state.assessmentAttempts.length ? (
-          <div className="divide-y divide-slate-100">
-            {state.assessmentAttempts.map((attempt) => {
-              const assessment = state.assessments.find(
-                (a) => a.id === attempt.assessment_id,
-              );
-              const subject = courseById(state, attempt.course_id);
-              return (
-                <div
-                  key={attempt.id}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {assessment?.title || "Assessment"}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {subject?.title || "Subject"} · Graded{" "}
-                      {formatDateTime(attempt.graded_at || attempt.created_at)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-bold text-slate-900 tabular-nums">
-                      {attempt.score}/{attempt.max_score} ({attempt.percentage}%)
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                        attempt.passed
-                          ? "bg-emerald-100 text-emerald-900"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {attempt.passed ? "Passed" : "Needs review"}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <EmptyState
-            iconName="checkCircle"
-            title="No assessment attempts yet"
-            text="Take a self-paced checkpoint quiz inside an enrolled course to build your verified assessment record."
-            compact
-          />
-        )}
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <SectionHead
-          title="Verified certificates"
-          subtitle="Issued automatically when all required lessons and assessments are verified."
-        />
-        {state.certificates.length ? (
-          <div className="grid sm:grid-cols-2 gap-4">
-            {state.certificates.map((cert) => (
-              <div
-                key={cert.id}
-                className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900 truncate">
-                    {cert.course_title}
-                  </p>
-                  <p className="text-xs text-slate-600 tabular-nums mt-0.5">
-                    Code: {cert.certificate_code} · Issued{" "}
-                    {formatDate(cert.issued_at, { month: "short", day: "numeric", year: "numeric" })}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openModal({ type: "certificate", courseId: cert.course_id })
-                  }
-                  className="px-3 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold shrink-0"
-                >
-                  View
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            iconName="award"
-            title="No certificates issued yet"
-            text="Complete 100% of lessons and pass required course assessments to claim your verified certificate."
-            compact
-          />
-        )}
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <SectionHead
           title="Assignments & work logs"
-          subtitle={`${scored.length} verified score${scored.length === 1 ? "" : "s"}`}
+          subtitle={`${mySubmissions.length} submitted work log${mySubmissions.length === 1 ? "" : "s"}`}
         />
         {mySubmissions.length ? (
           <div className="divide-y divide-slate-100">
@@ -2912,12 +2873,12 @@ function HelpPage() {
       "Open My Subjects from the sidebar and click Add subject to create your own, or Browse preconfigured courses to opt in to structured self-paced courses.",
     ],
     [
-      "How are quizzes and certificates graded?",
-      "All checkpoint quizzes are scored automatically on the backend with answer keys kept private. Certificates unlock once 100% of lessons and required assessments are verified.",
+      "How do I track assignments, overdue tasks, and work logs?",
+      "Add assignments with due dates inside Assignments & Tasks or any subject page. Use the Upcoming and Overdue tabs to track pending tasks, and click Submit work to record your notes or links.",
     ],
     [
-      "How do I report an incorrect material, broken link, or quiz error?",
-      "Click the flag button next to any material, inside a lesson view, or beside a quiz to submit a content quality report.",
+      "How do I report an incorrect material or broken link?",
+      "Click the flag button next to any material or inside a lesson view to submit a content quality report.",
     ],
     [
       "How do I update my name, course, or year level displayed on the dashboard?",
@@ -2930,7 +2891,7 @@ function HelpPage() {
       <PageHead
         eyebrow="Support"
         title="Help & documentation"
-        subtitle="Quick answers on managing your subjects, lessons, materials, assessments, and issue reports in EduVance."
+        subtitle="Quick answers on managing your subjects, lessons, materials, assignments, and issue reports in EduVance."
         actions={
           <a
             href="how-to.html"

@@ -56,7 +56,7 @@ begin
     raise exception 'Profile identity cannot be changed';
   end if;
 
-  if new.role is distinct from old.role or coalesce(new.role, 'student') <> 'student' then
+  if new.role is distinct from old.role and coalesce(new.role, '') <> 'student' then
     raise exception 'Role modification is prohibited in student-only mode';
   end if;
 
@@ -113,10 +113,21 @@ begin
 end;
 $function$;
 
+alter table public.lms_profiles
+  add column if not exists email text,
+  add column if not exists department text,
+  add column if not exists last_active_at timestamptz;
+
+-- Normalize any legacy non-student profiles safely so onboarding updates never fail
+update public.lms_profiles
+set role = 'student'
+where role is distinct from 'student';
+
 alter table public.lms_profiles enable row level security;
 revoke all on table public.lms_profiles from anon, authenticated;
-grant select, insert, update (full_name, university, department, program, year_level, semester, last_active_at) on public.lms_profiles to authenticated;
+grant select on public.lms_profiles to authenticated;
 grant insert (id, email, role, full_name, university, department, program, year_level, semester) on public.lms_profiles to authenticated;
+grant update (full_name, university, department, program, year_level, semester, last_active_at) on public.lms_profiles to authenticated;
 
 create policy lms_profiles_select_own on public.lms_profiles
   for select to authenticated
@@ -1126,56 +1137,63 @@ create policy lms_content_reports_insert_own on public.lms_content_reports
 -- 7. STORAGE BUCKET & PATH HARDENING (E. Secure File Uploads & Downloads)
 -- ============================================================================
 
--- Ensure bucket stays private and file limits enforced
-update storage.buckets
-set public = false,
-    file_size_limit = 20971520
-where id = 'lms-materials';
+-- Ensure bucket stays private and file limits enforced (guarded for SQL Editor non-owner roles)
+do $storage_hardening$
+begin
+  update storage.buckets
+  set public = false,
+      file_size_limit = 20971520
+  where id = 'lms-materials';
 
-drop policy if exists lms_materials_storage_insert_authenticated on storage.objects;
-create policy lms_materials_storage_insert_authenticated on storage.objects
-  for insert to authenticated
-  with check (
-    bucket_id = 'lms-materials'
-    and auth.uid() is not null
-    and name !~ '(\.\.|//|\\)'
-    and array_length(storage.foldername(name), 1) = 3
-    and (storage.foldername(name))[1] ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and (storage.foldername(name))[3] = 'personal'
-    and public.lms_can_access_course(public.lms_storage_course_id(name))
-  );
+  drop policy if exists lms_materials_storage_insert_authenticated on storage.objects;
+  create policy lms_materials_storage_insert_authenticated on storage.objects
+    for insert to authenticated
+    with check (
+      bucket_id = 'lms-materials'
+      and auth.uid() is not null
+      and name !~ '(\.\.|//|\\)'
+      and array_length(storage.foldername(name), 1) = 3
+      and (storage.foldername(name))[1] ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+      and (storage.foldername(name))[2] = auth.uid()::text
+      and (storage.foldername(name))[3] = 'personal'
+      and public.lms_can_access_course(public.lms_storage_course_id(name))
+    );
 
-drop policy if exists lms_materials_storage_select_authenticated on storage.objects;
-create policy lms_materials_storage_select_authenticated on storage.objects
-  for select to authenticated
-  using (
-    bucket_id = 'lms-materials'
-    and auth.uid() is not null
-    and array_length(storage.foldername(name), 1) = 3
-    and (
-      (
-        (storage.foldername(name))[3] = 'personal'
-        and (storage.foldername(name))[2] = auth.uid()::text
-        and public.lms_can_access_course(public.lms_storage_course_id(name))
+  drop policy if exists lms_materials_storage_select_authenticated on storage.objects;
+  create policy lms_materials_storage_select_authenticated on storage.objects
+    for select to authenticated
+    using (
+      bucket_id = 'lms-materials'
+      and auth.uid() is not null
+      and array_length(storage.foldername(name), 1) = 3
+      and (
+        (
+          (storage.foldername(name))[3] = 'personal'
+          and (storage.foldername(name))[2] = auth.uid()::text
+          and public.lms_can_access_course(public.lms_storage_course_id(name))
+        )
+        or (
+          (storage.foldername(name))[3] = 'official'
+          and public.lms_can_access_course(public.lms_storage_course_id(name))
+        )
       )
-      or (
-        (storage.foldername(name))[3] = 'official'
-        and public.lms_can_access_course(public.lms_storage_course_id(name))
-      )
-    )
-  );
+    );
 
-drop policy if exists lms_materials_storage_delete_authenticated on storage.objects;
-create policy lms_materials_storage_delete_authenticated on storage.objects
-  for delete to authenticated
-  using (
-    bucket_id = 'lms-materials'
-    and auth.uid() is not null
-    and array_length(storage.foldername(name), 1) = 3
-    and (storage.foldername(name))[3] = 'personal'
-    and (storage.foldername(name))[2] = auth.uid()::text
-  );
+  drop policy if exists lms_materials_storage_delete_authenticated on storage.objects;
+  create policy lms_materials_storage_delete_authenticated on storage.objects
+    for delete to authenticated
+    using (
+      bucket_id = 'lms-materials'
+      and auth.uid() is not null
+      and array_length(storage.foldername(name), 1) = 3
+      and (storage.foldername(name))[3] = 'personal'
+      and (storage.foldername(name))[2] = auth.uid()::text
+    );
+exception
+  when insufficient_privilege then
+    raise notice 'Skipped storage.objects policy updates (non-owner role). Configure Storage -> Policies in Supabase Dashboard if needed.';
+end;
+$storage_hardening$;
 
 -- ============================================================================
 -- 8. SEED NON-DESTRUCTIVE PRECONFIGURED ASSESSMENTS FOR EXISTING COURSES

@@ -15,12 +15,11 @@ import type {
  */
 export function needsStudentOnboarding(
   profile: Profile | null,
-  email?: string,
+  _email?: string,
 ): boolean {
   if (!profile) return true;
   const name = (profile.full_name || "").trim();
-  const emailLocal = (email || profile.email || "").split("@")[0]?.trim() || "";
-  const hasRealName = Boolean(name && name.toLowerCase() !== emailLocal.toLowerCase());
+  const hasRealName = name.length >= 2;
   const hasCourse = Boolean(profile.program?.trim());
   const hasYear = Boolean(profile.year_level?.trim());
   return !(hasRealName && hasCourse && hasYear);
@@ -135,6 +134,28 @@ export function upcomingActivities(state: WorkspaceState): Activity[] {
       (activity) =>
         canAccessSubject(state, activity.course_id) &&
         new Date(activity.due_at) >= new Date(),
+    )
+    .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime());
+}
+
+export function overdueActivities(state: WorkspaceState): Activity[] {
+  const now = Date.now();
+  return state.activities
+    .filter(
+      (activity) =>
+        canAccessSubject(state, activity.course_id) &&
+        new Date(activity.due_at).getTime() < now &&
+        !submissionFor(state, activity.id),
+    )
+    .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime());
+}
+
+export function pendingActivities(state: WorkspaceState): Activity[] {
+  return state.activities
+    .filter(
+      (activity) =>
+        canAccessSubject(state, activity.course_id) &&
+        !submissionFor(state, activity.id),
     )
     .sort((a, b) => new Date(a.due_at).getTime() - new Date(b.due_at).getTime());
 }
@@ -279,130 +300,20 @@ export function searchItems(state: WorkspaceState, query: string): SearchItem[] 
 
 export interface LearningTimelineItem {
   id: string;
-  kind: "lesson" | "submission" | "grade" | "subject" | "material" | "assessment" | "certificate";
+  kind: "lesson" | "submission" | "grade" | "subject" | "material";
   title: string;
   subtitle: string;
   timestamp: string;
 }
 
-export function assessmentsForCourse(state: WorkspaceState, courseId: string) {
-  return state.assessments.filter((item) => item.course_id === courseId && item.is_published);
-}
-
-export function questionsForAssessment(state: WorkspaceState, assessmentId: string) {
-  return state.assessmentQuestions
-    .filter((q) => q.assessment_id === assessmentId)
-    .sort((a, b) => a.position - b.position);
-}
-
-export function attemptsForAssessment(state: WorkspaceState, assessmentId: string) {
-  return state.assessmentAttempts
-    .filter(
-      (a) =>
-        a.assessment_id === assessmentId &&
-        (!state.user?.id || a.student_id === state.user.id),
-    )
-    .sort(
-      (a, b) =>
-        new Date(b.graded_at || b.created_at).getTime() -
-        new Date(a.graded_at || a.created_at).getTime(),
-    );
-}
-
-export function bestAttemptFor(state: WorkspaceState, assessmentId: string) {
-  const attempts = attemptsForAssessment(state, assessmentId);
-  if (!attempts.length) return null;
-  return attempts.reduce((best, item) =>
-    item.percentage > best.percentage ? item : best,
-  );
-}
-
-export function certificateForCourse(state: WorkspaceState, courseId: string) {
-  return state.certificates.find(
-    (cert) =>
-      cert.course_id === courseId &&
-      (!state.user?.id || cert.student_id === state.user.id),
-  );
-}
-
-export interface CertificateEligibility {
-  eligible: boolean;
-  lessonsTotal: number;
-  lessonsCompleted: number;
-  assessmentsTotal: number;
-  assessmentsPassed: number;
-  reason: string | null;
-}
-
-export function certificateEligibility(
-  state: WorkspaceState,
-  courseId: string,
-): CertificateEligibility {
-  const lessonsTotal = lessonCount(state, courseId);
-  const lessonsCompleted = completedLessonCount(state, courseId);
-  const assessments = assessmentsForCourse(state, courseId);
-  const assessmentsTotal = assessments.length;
-  const assessmentsPassed = assessments.filter((a) =>
-    attemptsForAssessment(state, a.id).some((att) => att.passed && att.server_verified),
-  ).length;
-
-  if (lessonsTotal === 0) {
-    return {
-      eligible: false,
-      lessonsTotal,
-      lessonsCompleted,
-      assessmentsTotal,
-      assessmentsPassed,
-      reason: "At least one lesson must exist and be completed.",
-    };
-  }
-  if (lessonsCompleted < lessonsTotal) {
-    return {
-      eligible: false,
-      lessonsTotal,
-      lessonsCompleted,
-      assessmentsTotal,
-      assessmentsPassed,
-      reason: `Complete ${lessonsTotal - lessonsCompleted} remaining lesson(s) first.`,
-    };
-  }
-  if (assessmentsTotal > 0 && assessmentsPassed < assessmentsTotal) {
-    return {
-      eligible: false,
-      lessonsTotal,
-      lessonsCompleted,
-      assessmentsTotal,
-      assessmentsPassed,
-      reason: `Pass ${assessmentsTotal - assessmentsPassed} required assessment(s) to unlock certificate.`,
-    };
-  }
-
-  return {
-    eligible: true,
-    lessonsTotal,
-    lessonsCompleted,
-    assessmentsTotal,
-    assessmentsPassed,
-    reason: null,
-  };
-}
-
 export function buildRecommendationInput(state: WorkspaceState) {
   return {
-    courses: mySubjects(state).map((course) => {
-      const assessments = assessmentsForCourse(state, course.id);
-      const passedCount = assessments.filter((a) =>
-        attemptsForAssessment(state, a.id).some((att) => att.passed),
-      ).length;
-      return {
-        id: course.id,
-        title: course.title,
-        lessonsTotal: lessonCount(state, course.id),
-        lessonsCompleted: completedLessonCount(state, course.id),
-        assessmentsPassed: passedCount,
-        assessmentsTotal: assessments.length,
-      };
-    }),
+    courses: mySubjects(state).map((course) => ({
+      id: course.id,
+      title: course.title,
+      lessonsTotal: lessonCount(state, course.id),
+      lessonsCompleted: completedLessonCount(state, course.id),
+    })),
     upcomingDeadlines: state.activities
       .filter((a) => canAccessSubject(state, a.course_id))
       .map((a) => ({
@@ -452,29 +363,6 @@ export function buildLearningTimeline(state: WorkspaceState): LearningTimelineIt
     }
   }
 
-  for (const att of state.assessmentAttempts) {
-    if (att.student_id !== state.user?.id) continue;
-    const assessment = state.assessments.find((a) => a.id === att.assessment_id);
-    items.push({
-      id: `att-${att.id}`,
-      kind: "assessment",
-      title: `${att.passed ? "Passed" : "Completed"} ${assessment?.title || "Assessment"} (${att.percentage}%)`,
-      subtitle: courseById(state, att.course_id)?.title || "Assessment",
-      timestamp: att.graded_at || att.created_at,
-    });
-  }
-
-  for (const cert of state.certificates) {
-    if (cert.student_id !== state.user?.id) continue;
-    items.push({
-      id: `cert-${cert.id}`,
-      kind: "certificate",
-      title: `Earned verified certificate (${cert.certificate_code})`,
-      subtitle: cert.course_title,
-      timestamp: cert.issued_at,
-    });
-  }
-
   for (const sub of state.submissions) {
     if (sub.student_id !== state.user?.id) continue;
     const activity = activityById(state, sub.activity_id);
@@ -484,7 +372,7 @@ export function buildLearningTimeline(state: WorkspaceState): LearningTimelineIt
       items.push({
         id: `grade-${sub.id}`,
         kind: "grade",
-        title: `Verified score ${sub.grade}/${activity.max_points || 100} · ${activity.title}`,
+        title: `Recorded score ${sub.grade}/${activity.max_points || 100} · ${activity.title}`,
         subtitle: subject?.title || "Assignment",
         timestamp: sub.graded_at,
       });

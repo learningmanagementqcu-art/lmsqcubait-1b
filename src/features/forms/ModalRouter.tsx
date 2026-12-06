@@ -2,20 +2,16 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useWorkspace } from "../../app/WorkspaceContext";
 import {
   activityById,
-  attemptsForAssessment,
   canAccessSubject,
   canManageSubject,
-  certificateForCourse,
   courseById,
   isBookmarked,
   mySubjects,
-  questionsForAssessment,
   submissionFor,
 } from "../../domain/lms";
 import type { CatalogCourse, ContentIssueCategory } from "../../domain/types";
 import { formatDateTime, localDateTimeValue } from "../../lib/format";
 import { signedMaterialUrl } from "../../services/materials";
-import type { AssessmentSubmitResponse } from "../../services/api";
 import { Icon } from "../../components/Icon";
 import { EmptyState } from "../../components/UI";
 import { Modal, ModalActions } from "../../components/Modal";
@@ -40,9 +36,8 @@ const SUBJECT_CATEGORIES = [
 ];
 const ACTIVITY_TYPES = [
   { value: "assignment", label: "Assignment" },
-  { value: "quiz", label: "Quiz" },
   { value: "project", label: "Project" },
-  { value: "exam", label: "Exam / Midterm / Final" },
+  { value: "exam", label: "Exam / Reviewer" },
   { value: "lab", label: "Laboratory Activity" },
 ];
 const MATERIAL_TYPES = [
@@ -283,10 +278,11 @@ function SubjectRecordForm({ id }: { id?: string }) {
   );
 }
 
-function TopicForm({ courseId }: { courseId?: string }) {
+function TopicForm({ id, courseId }: { id?: string; courseId?: string }) {
   const { state, saveTopic, closeModal } = useWorkspace();
   const [busy, setBusy] = useState(false);
   const subjects = mySubjects(state);
+  const existing = id ? state.subjects.find((item) => item.id === id) : undefined;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -294,6 +290,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
     const data = new FormData(event.currentTarget);
     setBusy(true);
     await saveTopic({
+      id,
       course_id: text(data, "course_id"),
       title: text(data, "title"),
       code: text(data, "code"),
@@ -305,7 +302,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
   };
 
   return (
-    <Modal title="Add topic module" onClose={closeModal}>
+    <Modal title={id ? "Edit topic module" : "Add topic module"} onClose={closeModal}>
       {subjects.length === 0 ? (
         <EmptyState
           iconName="courses"
@@ -327,7 +324,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
               id="topicSubject"
               name="course_id"
               required
-              defaultValue={courseId || subjects[0]?.id || ""}
+              defaultValue={existing?.course_id || courseId || subjects[0]?.id || ""}
               className={inputCls}
             >
               <MySubjectOptions />
@@ -343,6 +340,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
                 id="topicTitle"
                 name="title"
                 required
+                defaultValue={existing?.title || ""}
                 placeholder="e.g. Week 1–3: Database Normalization"
                 className={inputCls}
               />
@@ -354,6 +352,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
               <input
                 id="topicCode"
                 name="code"
+                defaultValue={existing?.code || ""}
                 placeholder="e.g. MOD-01"
                 className={inputCls}
               />
@@ -368,6 +367,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
               id="topicDesc"
               name="description"
               rows={3}
+              defaultValue={existing?.description || ""}
               placeholder="Topics covered in this module"
               className={inputCls}
             />
@@ -381,7 +381,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
               <select
                 id="topicYear"
                 name="year_level"
-                defaultValue={state.profile?.year_level || ""}
+                defaultValue={existing?.year_level || state.profile?.year_level || ""}
                 className={inputCls}
               >
                 {YEARS.map((v) => (
@@ -398,7 +398,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
               <select
                 id="topicSem"
                 name="semester"
-                defaultValue={state.profile?.semester || ""}
+                defaultValue={existing?.semester || state.profile?.semester || ""}
                 className={inputCls}
               >
                 {SEMESTERS.map((v) => (
@@ -415,7 +415,7 @@ function TopicForm({ courseId }: { courseId?: string }) {
               Cancel
             </button>
             <button type="submit" className={btnPrimary} disabled={busy}>
-              {busy ? "Saving..." : "Add module"}
+              {busy ? "Saving..." : id ? "Save changes" : "Add module"}
             </button>
           </ModalActions>
         </form>
@@ -529,11 +529,18 @@ function LessonForm({
   );
 }
 
-function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
+function MaterialForm({
+  id,
+  defaultCourseId,
+}: {
+  id?: string;
+  defaultCourseId?: string;
+}) {
   const { state, saveMaterial, closeModal } = useWorkspace();
   const availableSubjects = mySubjects(state);
+  const existing = id ? state.materials.find((item) => item.id === id) : undefined;
   const [subjectId, setSubjectId] = useState(
-    defaultCourseId || availableSubjects[0]?.id || "",
+    existing?.course_id || defaultCourseId || availableSubjects[0]?.id || "",
   );
   const [busy, setBusy] = useState(false);
 
@@ -542,21 +549,27 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
     if (busy) return;
     const data = new FormData(event.currentTarget);
     setBusy(true);
+    const pickedFile =
+      data.get("file") instanceof File ? (data.get("file") as File) : null;
     await saveMaterial({
+      id,
       course_id: text(data, "course_id"),
       subject_id: text(data, "subject_id"),
       title: text(data, "title"),
       description: text(data, "description"),
       material_type: text(data, "material_type"),
       external_url: text(data, "external_url"),
-      file:
-        data.get("file") instanceof File ? (data.get("file") as File) : null,
+      file: pickedFile && pickedFile.name ? pickedFile : null,
     });
     setBusy(false);
   };
 
   return (
-    <Modal title="Upload study material" onClose={closeModal} wide>
+    <Modal
+      title={id ? "Edit study material" : "Upload study material"}
+      onClose={closeModal}
+      wide
+    >
       {availableSubjects.length === 0 ? (
         <EmptyState
           iconName="courses"
@@ -593,6 +606,7 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
               <select
                 id="materialTopic"
                 name="subject_id"
+                defaultValue={existing?.subject_id || ""}
                 className={inputCls}
               >
                 <TopicOptions subjectId={subjectId} />
@@ -608,6 +622,7 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
               id="materialTitle"
               name="title"
               required
+              defaultValue={existing?.title || ""}
               placeholder="e.g. Week 4 Lecture Slides or Midterm Reviewer"
               className={inputCls}
             />
@@ -621,6 +636,7 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
               id="materialDescription"
               name="description"
               rows={2}
+              defaultValue={existing?.description || ""}
               placeholder="Summary or key topics inside this file"
               className={inputCls}
             />
@@ -634,6 +650,7 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
               <select
                 id="materialType"
                 name="material_type"
+                defaultValue={existing?.material_type || "pdf"}
                 className={inputCls}
               >
                 {MATERIAL_TYPES.map((type) => (
@@ -651,6 +668,7 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
                 id="materialUrl"
                 name="external_url"
                 type="url"
+                defaultValue={existing?.external_url || ""}
                 placeholder="https://..."
                 className={inputCls}
               />
@@ -659,7 +677,9 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
 
           <div>
             <label htmlFor="materialFile" className={labelCls}>
-              File attachment (optional, max 20 MB)
+              {existing?.storage_path
+                ? "Replace attached file (optional, max 20 MB)"
+                : "File attachment (optional, max 20 MB)"}
             </label>
             <input
               id="materialFile"
@@ -669,7 +689,9 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
               className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold hover:file:bg-slate-200"
             />
             <p className="mt-1 text-[11px] text-slate-500">
-              Files are stored privately in your Supabase cloud storage.
+              {existing?.storage_path
+                ? "Leave empty to keep your currently attached cloud file."
+                : "Files are stored privately in your Supabase cloud storage."}
             </p>
           </div>
 
@@ -679,7 +701,13 @@ function MaterialForm({ defaultCourseId }: { defaultCourseId?: string }) {
             </button>
             <button type="submit" className={btnPrimary} disabled={busy}>
               <Icon name="upload" size={14} />
-              {busy ? "Uploading..." : "Upload material"}
+              {busy
+                ? id
+                  ? "Saving..."
+                  : "Uploading..."
+                : id
+                  ? "Save changes"
+                  : "Upload material"}
             </button>
           </ModalActions>
         </form>
@@ -865,10 +893,19 @@ function ActivityForm({
   );
 }
 
-function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
+function AnnouncementForm({
+  id,
+  defaultCourseId,
+}: {
+  id?: string;
+  defaultCourseId?: string;
+}) {
   const { state, saveAnnouncement, closeModal } = useWorkspace();
   const [busy, setBusy] = useState(false);
   const subjects = mySubjects(state);
+  const existing = id
+    ? state.announcements.find((item) => item.id === id)
+    : undefined;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -876,6 +913,7 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
     const data = new FormData(event.currentTarget);
     setBusy(true);
     await saveAnnouncement({
+      id,
       course_id: text(data, "course_id"),
       title: text(data, "title"),
       content: text(data, "content"),
@@ -884,7 +922,7 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
   };
 
   return (
-    <Modal title="Add study note" onClose={closeModal}>
+    <Modal title={id ? "Edit study note" : "Add study note"} onClose={closeModal}>
       {subjects.length === 0 ? (
         <EmptyState
           iconName="courses"
@@ -906,7 +944,7 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
               id="noteSubject"
               name="course_id"
               required
-              defaultValue={defaultCourseId || subjects[0]?.id || ""}
+              defaultValue={existing?.course_id || defaultCourseId || subjects[0]?.id || ""}
               className={inputCls}
             >
               <MySubjectOptions />
@@ -921,6 +959,7 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
               id="noteTitle"
               name="title"
               required
+              defaultValue={existing?.title || ""}
               placeholder="e.g. Midterm Exam Coverage & Key Formulas"
               className={inputCls}
             />
@@ -935,6 +974,7 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
               name="content"
               required
               rows={4}
+              defaultValue={existing?.content || ""}
               placeholder="Write your study note, reminder, or class takeaway"
               className={inputCls}
             />
@@ -945,7 +985,7 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
               Cancel
             </button>
             <button type="submit" className={btnPrimary} disabled={busy}>
-              {busy ? "Saving..." : "Save note"}
+              {busy ? "Saving..." : id ? "Save changes" : "Save note"}
             </button>
           </ModalActions>
         </form>
@@ -954,9 +994,10 @@ function AnnouncementForm({ defaultCourseId }: { defaultCourseId?: string }) {
   );
 }
 
-function EventForm() {
-  const { saveEvent, closeModal } = useWorkspace();
+function EventForm({ id }: { id?: string }) {
+  const { state, saveEvent, closeModal } = useWorkspace();
   const [busy, setBusy] = useState(false);
+  const existing = id ? state.events.find((item) => item.id === id) : undefined;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -964,6 +1005,7 @@ function EventForm() {
     const data = new FormData(event.currentTarget);
     setBusy(true);
     await saveEvent({
+      id,
       title: text(data, "title"),
       description: text(data, "description"),
       starts_at: text(data, "starts_at"),
@@ -974,7 +1016,7 @@ function EventForm() {
   };
 
   return (
-    <Modal title="Add calendar event" onClose={closeModal}>
+    <Modal title={id ? "Edit calendar event" : "Add calendar event"} onClose={closeModal}>
       <form onSubmit={submit} className="space-y-4">
         <div>
           <label htmlFor="eventTitle" className={labelCls}>
@@ -984,7 +1026,8 @@ function EventForm() {
             id="eventTitle"
             name="title"
             required
-            placeholder="e.g. Study session, Quiz, Group defense"
+            defaultValue={existing?.title || ""}
+            placeholder="e.g. Study session, Exam review, Group defense"
             className={inputCls}
           />
         </div>
@@ -996,6 +1039,7 @@ function EventForm() {
             id="eventDesc"
             name="description"
             rows={3}
+            defaultValue={existing?.description || ""}
             placeholder="Room, study focus, or checklist"
             className={inputCls}
           />
@@ -1009,7 +1053,11 @@ function EventForm() {
               id="eventStart"
               name="starts_at"
               type="datetime-local"
-              defaultValue={localDateTimeValue()}
+              defaultValue={
+                existing?.starts_at
+                  ? localDateTimeValue(new Date(existing.starts_at))
+                  : localDateTimeValue()
+              }
               required
               className={inputCls}
             />
@@ -1022,6 +1070,9 @@ function EventForm() {
               id="eventEnd"
               name="ends_at"
               type="datetime-local"
+              defaultValue={
+                existing?.ends_at ? localDateTimeValue(new Date(existing.ends_at)) : ""
+              }
               className={inputCls}
             />
           </div>
@@ -1030,7 +1081,12 @@ function EventForm() {
           <label htmlFor="eventSubject" className={labelCls}>
             Subject (optional)
           </label>
-          <select id="eventSubject" name="course_id" className={inputCls}>
+          <select
+            id="eventSubject"
+            name="course_id"
+            defaultValue={existing?.course_id || ""}
+            className={inputCls}
+          >
             <option value="">Personal study schedule</option>
             <MySubjectOptions />
           </select>
@@ -1040,7 +1096,7 @@ function EventForm() {
             Cancel
           </button>
           <button type="submit" className={btnPrimary} disabled={busy}>
-            {busy ? "Saving..." : "Add event"}
+            {busy ? "Saving..." : id ? "Save changes" : "Add event"}
           </button>
         </ModalActions>
       </form>
@@ -1105,7 +1161,7 @@ function SubmissionForm({ activityId }: { activityId: string }) {
 
         <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
           <Icon name="lock" size={13} className="text-emerald-700" />
-          Verified scores are computed automatically by backend assessments and cannot be manually altered.
+          Completion notes and submission links are stored privately in your EduVance work log.
         </p>
 
         <ModalActions>
@@ -1126,11 +1182,12 @@ function SubmissionForm({ activityId }: { activityId: string }) {
 }
 
 function CatalogModal() {
-  const { loadCatalogCourses, enrollInCourse, closeModal } = useWorkspace();
+  const { loadCatalogCourses, enrollInCourse, unenrollFromCourse, closeModal } =
+    useWorkspace();
   const [items, setItems] = useState<CatalogCourse[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  const [enrollingId, setEnrollingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -1146,13 +1203,25 @@ function CatalogModal() {
   }, [loadCatalogCourses]);
 
   const handleEnroll = async (courseId: string) => {
-    if (enrollingId) return;
-    setEnrollingId(courseId);
+    if (busyId) return;
+    setBusyId(courseId);
     const ok = await enrollInCourse(courseId);
-    setEnrollingId(null);
+    setBusyId(null);
     if (ok) {
       setItems((prev) =>
         prev.map((c) => (c.id === courseId ? { ...c, already_enrolled: true } : c)),
+      );
+    }
+  };
+
+  const handleUnenroll = async (courseId: string) => {
+    if (busyId) return;
+    setBusyId(courseId);
+    const ok = await unenrollFromCourse(courseId);
+    setBusyId(null);
+    if (ok) {
+      setItems((prev) =>
+        prev.map((c) => (c.id === courseId ? { ...c, already_enrolled: false } : c)),
       );
     }
   };
@@ -1168,7 +1237,7 @@ function CatalogModal() {
   return (
     <Modal title="Browse preconfigured subjects" onClose={closeModal} wide>
       <p className="text-xs text-slate-600 mb-3 leading-relaxed">
-        Enroll independently in any verified self-paced course below. Course lessons, materials, and checkpoint quizzes unlock immediately upon enrollment.
+        Enroll independently in any verified self-paced course below. Course lessons and study materials unlock immediately upon enrollment.
       </p>
 
       {!loading && items.length > 0 && (
@@ -1233,19 +1302,29 @@ function CatalogModal() {
                   </p>
                 )}
               </div>
-              <div className="shrink-0">
+              <div className="shrink-0 flex items-center gap-2">
                 {course.already_enrolled ? (
-                  <span className="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1">
-                    <Icon name="check" size={13} /> Enrolled
-                  </span>
+                  <>
+                    <span className="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1">
+                      <Icon name="check" size={13} /> Enrolled
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busyId === course.id}
+                      onClick={() => void handleUnenroll(course.id)}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-red-700 hover:border-red-200 text-xs font-semibold disabled:opacity-60"
+                    >
+                      {busyId === course.id ? "Leaving..." : "Leave"}
+                    </button>
+                  </>
                 ) : (
                   <button
                     type="button"
-                    disabled={enrollingId === course.id}
+                    disabled={busyId === course.id}
                     onClick={() => void handleEnroll(course.id)}
                     className={btnPrimary}
                   >
-                    {enrollingId === course.id ? "Enrolling..." : "Enroll self-paced"}
+                    {busyId === course.id ? "Enrolling..." : "Enroll self-paced"}
                   </button>
                 )}
               </div>
@@ -1263,250 +1342,15 @@ function CatalogModal() {
   );
 }
 
-function QuizModal({ assessmentId }: { assessmentId: string }) {
-  const { state, submitAssessment, closeModal, openModal } = useWorkspace();
-  const assessment = state.assessments.find((a) => a.id === assessmentId);
-  const questions = questionsForAssessment(state, assessmentId);
-  const history = attemptsForAssessment(state, assessmentId);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<AssessmentSubmitResponse | null>(null);
-
-  if (!assessment || !canAccessSubject(state, assessment.course_id)) return null;
-
-  const allAnswered =
-    questions.length > 0 &&
-    questions.every((q) => Boolean(answers[q.id]?.trim()));
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (busy || !allAnswered) return;
-    setBusy(true);
-    const res = await submitAssessment(assessmentId, answers);
-    setBusy(false);
-    if (res) {
-      setResult(res);
-    }
-  };
-
-  return (
-    <Modal title={assessment.title} onClose={closeModal} wide>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-3 mb-4 border-b border-slate-100">
-        <span className="font-semibold text-emerald-800">
-          Passing score: {assessment.passing_score}% · {assessment.time_limit_minutes} min · Backend graded
-        </span>
-        <button
-          type="button"
-          onClick={() =>
-            openModal({
-              type: "content-report",
-              courseId: assessment.course_id,
-              assessmentId: assessment.id,
-              targetTitle: assessment.title,
-            })
-          }
-          className="text-xs font-semibold text-slate-600 hover:text-amber-700 inline-flex items-center gap-1"
-        >
-          <Icon name="flag" size={13} /> Report question issue
-        </button>
-      </div>
-
-      {result ? (
-        <div className="space-y-4">
-          <div
-            className={`rounded-xl border p-4 ${
-              result.passed
-                ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-                : "border-amber-200 bg-amber-50 text-amber-950"
-            }`}
-          >
-            <p className="text-xs font-semibold uppercase tracking-wider">
-              {result.passed ? "Assessment Passed" : "Keep Studying — Try Again"}
-            </p>
-            <p className="text-2xl font-bold mt-1 tabular-nums">
-              {result.score} / {result.max_score} ({result.percentage}%)
-            </p>
-            <p className="text-xs mt-1">
-              Server-verified attempt recorded to your assessment history.
-            </p>
-          </div>
-
-          <div className="space-y-2.5 max-h-[42vh] overflow-y-auto pr-1">
-            {result.question_results.map((qr, idx) => {
-              const q = questions.find((item) => item.id === qr.question_id);
-              return (
-                <div
-                  key={qr.question_id}
-                  className="rounded-xl border border-slate-200 p-3.5 text-xs space-y-1"
-                >
-                  <p className="font-semibold text-slate-900">
-                    {idx + 1}. {q?.prompt || "Question"}
-                  </p>
-                  <p
-                    className={
-                      qr.is_correct
-                        ? "text-emerald-700 font-semibold"
-                        : "text-red-700 font-semibold"
-                    }
-                  >
-                    {qr.is_correct ? "✓ Correct" : "✗ Incorrect"} · Your answer:{" "}
-                    {qr.submitted || "None"} ({qr.points_earned}/{qr.points_possible} pts)
-                  </p>
-                  <p className="text-slate-600">{qr.explanation}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <ModalActions>
-            <button
-              type="button"
-              className={btnSecondary}
-              onClick={() => {
-                setResult(null);
-                setAnswers({});
-              }}
-            >
-              Retake assessment
-            </button>
-            <button type="button" className={btnPrimary} onClick={closeModal}>
-              Done
-            </button>
-          </ModalActions>
-        </div>
-      ) : questions.length === 0 ? (
-        <EmptyState
-          iconName="activities"
-          title="No questions configured yet"
-          text="This assessment does not have active questions yet."
-          compact
-        />
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {assessment.description && (
-            <p className="text-xs text-slate-600">{assessment.description}</p>
-          )}
-          <div className="space-y-4 max-h-[48vh] overflow-y-auto pr-1">
-            {questions.map((question, idx) => (
-              <fieldset
-                key={question.id}
-                className="rounded-xl border border-slate-200 p-4 space-y-2.5"
-              >
-                <legend className="text-sm font-semibold text-slate-900 px-1">
-                  {idx + 1}. {question.prompt}{" "}
-                  <span className="text-xs font-normal text-slate-500">
-                    ({question.points} pt{question.points === 1 ? "" : "s"})
-                  </span>
-                </legend>
-                <div className="space-y-2">
-                  {(Array.isArray(question.options) ? question.options : []).map(
-                    (option) => {
-                      const selected = answers[question.id] === option;
-                      return (
-                        <label
-                          key={option}
-                          className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs cursor-pointer transition-colors ${
-                            selected
-                              ? "border-emerald-700 bg-emerald-50 text-emerald-950 font-semibold"
-                              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name={`q-${question.id}`}
-                            value={option}
-                            checked={selected}
-                            onChange={() =>
-                              setAnswers((prev) => ({
-                                ...prev,
-                                [question.id]: option,
-                              }))
-                            }
-                            className="accent-emerald-800"
-                          />
-                          <span>{option}</span>
-                        </label>
-                      );
-                    },
-                  )}
-                </div>
-              </fieldset>
-            ))}
-          </div>
-
-          {history.length > 0 && (
-            <p className="text-[11px] text-slate-500 tabular-nums">
-              Previous attempts: {history.length} · Best verified score:{" "}
-              {Math.max(...history.map((h) => h.percentage))}%
-            </p>
-          )}
-
-          <ModalActions>
-            <button type="button" className={btnSecondary} onClick={closeModal}>
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className={btnPrimary}
-              disabled={busy || !allAnswered}
-            >
-              {busy ? "Scoring on server..." : "Submit answers"}
-            </button>
-          </ModalActions>
-        </form>
-      )}
-    </Modal>
-  );
-}
-
-function CertificateModal({ courseId }: { courseId: string }) {
-  const { state, closeModal } = useWorkspace();
-  const cert = certificateForCourse(state, courseId);
-  if (!cert) return null;
-
-  return (
-    <Modal title="Verified completion certificate" onClose={closeModal} wide>
-      <div className="rounded-2xl border-2 border-emerald-800/30 bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white p-8 text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-lime-300 text-emerald-950 mx-auto flex items-center justify-center">
-          <Icon name="award" size={24} />
-        </div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-lime-300">
-          EduVance Verified Completion
-        </p>
-        <h3 className="text-2xl font-bold">{cert.student_name}</h3>
-        <p className="text-xs text-emerald-100/85">
-          has satisfied all verified lesson milestones and backend assessment criteria for
-        </p>
-        <p className="text-lg font-bold text-lime-200">{cert.course_title}</p>
-        <div className="pt-4 border-t border-white/15 flex flex-wrap justify-center gap-6 text-xs text-emerald-100/90 tabular-nums">
-          <span>Verified Progress: {cert.verified_progress_pct}%</span>
-          <span>Assessment Score: {cert.verified_assessment_pct}%</span>
-          <span>Issued: {formatDateTime(cert.issued_at)}</span>
-        </div>
-        <p className="text-[11px] font-mono text-lime-300/90 pt-1">
-          Verification Serial: {cert.certificate_code}
-        </p>
-      </div>
-      <ModalActions>
-        <button type="button" className={btnPrimary} onClick={closeModal}>
-          Close
-        </button>
-      </ModalActions>
-    </Modal>
-  );
-}
-
 function ContentReportModal({
   courseId,
   materialId,
   lessonId,
-  assessmentId,
   targetTitle,
 }: {
   courseId: string;
   materialId?: string;
   lessonId?: string;
-  assessmentId?: string;
   targetTitle?: string;
 }) {
   const { submitContentReport, closeModal } = useWorkspace();
@@ -1521,7 +1365,6 @@ function ContentReportModal({
       courseId,
       materialId,
       lessonId,
-      assessmentId,
       issueCategory: text(data, "issueCategory") as ContentIssueCategory,
       description: text(data, "description"),
     });
@@ -1529,7 +1372,7 @@ function ContentReportModal({
   };
 
   return (
-    <Modal title="Report incorrect material or question" onClose={closeModal}>
+    <Modal title="Report material or lesson issue" onClose={closeModal}>
       <form onSubmit={submit} className="space-y-4">
         {targetTitle && (
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
@@ -1543,11 +1386,10 @@ function ContentReportModal({
           <select
             id="reportCategory"
             name="issueCategory"
-            defaultValue={assessmentId ? "question_error" : "incorrect_material"}
+            defaultValue="incorrect_material"
             className={inputCls}
           >
             <option value="incorrect_material">Incorrect information in material</option>
-            <option value="question_error">Quiz question or option issue</option>
             <option value="broken_link">Broken file or external link</option>
             <option value="outdated_content">Outdated syllabus or content</option>
             <option value="other">Other content quality concern</option>
@@ -1777,13 +1619,13 @@ function MaterialPreview({ materialId }: { materialId: string }) {
 }
 
 function EventView({ eventId }: { eventId: string }) {
-  const { state, closeModal, deleteEvent } = useWorkspace();
+  const { state, closeModal, openModal, deleteEvent } = useWorkspace();
   const event = state.events.find((item) => item.id === eventId);
   if (!event || (event.course_id && !canAccessSubject(state, event.course_id))) {
     return null;
   }
-  const canDelete =
-    event.created_by === state.user?.id || event.user_id === state.user?.id;
+  const canEdit = event.created_by === state.user?.id;
+  const canDelete = canEdit || event.user_id === state.user?.id;
 
   return (
     <Modal title={event.title} onClose={closeModal}>
@@ -1803,6 +1645,15 @@ function EventView({ eventId }: { eventId: string }) {
         </p>
       )}
       <ModalActions>
+        {canEdit && (
+          <button
+            type="button"
+            className={btnSecondary}
+            onClick={() => openModal({ type: "event", id: event.id })}
+          >
+            <Icon name="edit" size={14} /> Edit event
+          </button>
+        )}
         {canDelete && (
           <button
             type="button"
@@ -1878,32 +1729,27 @@ export function ModalRouter() {
     case "catalog":
       return <CatalogModal />;
     case "topic":
-      return <TopicForm courseId={modal.courseId} />;
+      return <TopicForm id={modal.id} courseId={modal.courseId} />;
     case "lesson":
       return <LessonForm courseId={modal.courseId} lessonId={modal.lessonId} />;
     case "material":
-      return <MaterialForm defaultCourseId={modal.courseId} />;
+      return <MaterialForm id={modal.id} defaultCourseId={modal.courseId} />;
     case "activity":
       return (
         <ActivityForm id={modal.id} defaultCourseId={modal.courseId} />
       );
     case "announcement":
-      return <AnnouncementForm defaultCourseId={modal.courseId} />;
+      return <AnnouncementForm id={modal.id} defaultCourseId={modal.courseId} />;
     case "event":
-      return <EventForm />;
+      return <EventForm id={modal.id} />;
     case "submission":
       return <SubmissionForm activityId={modal.activityId} />;
-    case "quiz":
-      return <QuizModal assessmentId={modal.assessmentId} />;
-    case "certificate":
-      return <CertificateModal courseId={modal.courseId} />;
     case "content-report":
       return (
         <ContentReportModal
           courseId={modal.courseId}
           materialId={modal.materialId}
           lessonId={modal.lessonId}
-          assessmentId={modal.assessmentId}
           targetTitle={modal.targetTitle}
         />
       );

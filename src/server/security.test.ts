@@ -12,8 +12,6 @@ const STUDENT_B_ID = "22222222-2222-4222-8222-222222222222";
 const COURSE_1_ID = "33333333-3333-4333-8333-333333333333";
 const COURSE_UNENROLLED_ID = "44444444-4444-4444-8444-444444444444";
 const LESSON_1_ID = "55555555-5555-4555-8555-555555555555";
-const ASSESSMENT_1_ID = "66666666-6666-4666-8666-666666666666";
-const QUESTION_1_ID = "77777777-7777-4777-8777-777777777777";
 
 function makeFakeScopedClient(studentId: string) {
   const enrolledByStudent = new Map<string, Set<string>>([
@@ -47,49 +45,6 @@ function makeFakeScopedClient(studentId: string) {
             verified: Boolean(params.p_completed),
           },
           error: null,
-        };
-      }
-      if (fn === "lms_submit_assessment_attempt") {
-        const enrolled = enrolledByStudent.get(studentId);
-        if (!enrolled?.has(COURSE_1_ID)) {
-          return {
-            data: null,
-            error: { message: "You must enroll in this subject before taking its assessment" },
-          };
-        }
-        const answers = (params.p_answers || {}) as Record<string, string>;
-        const correct = answers[QUESTION_1_ID] === "Correct Option";
-        return {
-          data: {
-            attempt_id: "88888888-8888-4888-8888-888888888888",
-            assessment_id: params.p_assessment_id,
-            course_id: COURSE_1_ID,
-            score: correct ? 1 : 0,
-            max_score: 1,
-            percentage: correct ? 100 : 0,
-            passed: correct,
-            passing_score: 70,
-            server_verified: true,
-            question_results: [
-              {
-                question_id: QUESTION_1_ID,
-                submitted: answers[QUESTION_1_ID] || null,
-                is_correct: correct,
-                points_earned: correct ? 1 : 0,
-                points_possible: 1,
-                explanation: correct
-                  ? "Verified explanation."
-                  : "Review the corresponding lesson notes and try again.",
-              },
-            ],
-          },
-          error: null,
-        };
-      }
-      if (fn === "lms_issue_verified_certificate") {
-        return {
-          data: null,
-          error: { message: "Complete all verified lessons (0 of 2 done) before claiming a certificate" },
         };
       }
       if (fn === "lms_sync_due_reminders") {
@@ -174,8 +129,6 @@ describe("Backend Security Audit Verification (HTTP Routes & SQL Migration)", ()
       ["GET", "/api/me/session"],
       ["POST", `/api/courses/${COURSE_1_ID}/enroll`],
       ["POST", `/api/lessons/${LESSON_1_ID}/progress`, { completed: true }],
-      ["POST", `/api/assessments/${ASSESSMENT_1_ID}/submit`, { answers: {} }],
-      ["POST", `/api/courses/${COURSE_1_ID}/certificate`],
       ["POST", "/api/reminders/sync"],
       ["POST", "/api/materials/report", {}],
       ["POST", "/api/recommendations", { courses: [], upcomingDeadlines: [] }],
@@ -206,16 +159,14 @@ describe("Backend Security Audit Verification (HTTP Routes & SQL Migration)", ()
 
   it("rejects client tampering and role escalation payloads with HTTP 400", async () => {
     const tamperingPayloads = [
-      { role: "admin", email: "a@qcu.edu.ph" },
-      { score: 100, answers: {} },
-      { grade: 100 },
-      { passed: true, answers: {} },
-      { verified: true },
-      { student_id: STUDENT_B_ID, answers: {} },
+      { role: "admin", completed: true },
+      { grade: 100, completed: true },
+      { verified: true, completed: true },
+      { student_id: STUDENT_B_ID, completed: true },
     ];
 
     for (const payload of tamperingPayloads) {
-      const res = await fetch(`${baseUrl}/api/assessments/${ASSESSMENT_1_ID}/submit`, {
+      const res = await fetch(`${baseUrl}/api/lessons/${LESSON_1_ID}/progress`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -227,53 +178,29 @@ describe("Backend Security Audit Verification (HTTP Routes & SQL Migration)", ()
     }
   });
 
-  it("blocks Student B (unenrolled) from taking assessments and grades Student A server-side without leaking answer keys", async () => {
-    const blockedRes = await fetch(`${baseUrl}/api/assessments/${ASSESSMENT_1_ID}/submit`, {
+  it("blocks Student B (unenrolled) from modifying Student A lesson progress and allows Student A", async () => {
+    const blockedRes = await fetch(`${baseUrl}/api/lessons/${LESSON_1_ID}/progress`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer token-student-b",
       },
-      body: JSON.stringify({
-        answers: { [QUESTION_1_ID]: "Correct Option" },
-      }),
+      body: JSON.stringify({ completed: true }),
     });
     expect(blockedRes.status).toBe(403);
 
-    const wrongRes = await fetch(`${baseUrl}/api/assessments/${ASSESSMENT_1_ID}/submit`, {
+    const okRes = await fetch(`${baseUrl}/api/lessons/${LESSON_1_ID}/progress`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer token-student-a",
       },
-      body: JSON.stringify({
-        answers: { [QUESTION_1_ID]: "Wrong Guess" },
-      }),
+      body: JSON.stringify({ completed: true }),
     });
-    expect(wrongRes.status).toBe(200);
-    const wrongText = await wrongRes.text();
-    expect(wrongText).not.toContain("Correct Option");
-    const wrongJson = JSON.parse(wrongText) as { result: { passed: boolean; percentage: number } };
-    expect(wrongJson.result.passed).toBe(false);
-    expect(wrongJson.result.percentage).toBe(0);
-
-    const passRes = await fetch(`${baseUrl}/api/assessments/${ASSESSMENT_1_ID}/submit`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer token-student-a",
-      },
-      body: JSON.stringify({
-        answers: { [QUESTION_1_ID]: "Correct Option" },
-      }),
-    });
-    expect(passRes.status).toBe(200);
-    const passJson = (await passRes.json()) as {
-      result: { passed: boolean; percentage: number; server_verified: boolean };
-    };
-    expect(passJson.result.passed).toBe(true);
-    expect(passJson.result.percentage).toBe(100);
-    expect(passJson.result.server_verified).toBe(true);
+    expect(okRes.status).toBe(200);
+    const json = (await okRes.json()) as { progress: { completed: boolean; student_id: string } };
+    expect(json.progress.completed).toBe(true);
+    expect(json.progress.student_id).toBe(STUDENT_A_ID);
   });
 
   it("validates UUID params and prevents reporter spoofing on material issue reports", async () => {
@@ -344,9 +271,7 @@ describe("Backend Security Audit Verification (HTTP Routes & SQL Migration)", ()
           id: COURSE_1_ID,
           title: "IAS 1",
           lessonsTotal: 4,
-          lessonsCompleted: 4,
-          assessmentsPassed: 0,
-          assessmentsTotal: 1,
+          lessonsCompleted: 2,
         },
       ],
       upcomingDeadlines: [
@@ -361,7 +286,8 @@ describe("Backend Security Audit Verification (HTTP Routes & SQL Migration)", ()
     };
     const snapshot = JSON.stringify(input);
     const recs = buildStudyRecommendations(input);
-    expect(recs.some((r) => r.category === "assessment" && r.priority === "high")).toBe(true);
+    expect(recs.some((r) => r.category === "deadline" && r.priority === "high")).toBe(true);
+    expect(recs.some((r) => r.category === "lesson" && r.priority === "medium")).toBe(true);
     expect(JSON.stringify(input)).toBe(snapshot);
   });
 

@@ -85,7 +85,7 @@ export function OnboardingPage() {
     });
     setBusy(false);
     if (!ok) {
-      setError("Could not save your student information. Please try again.");
+      setError("Could not save your student information. Please review your details or notification banner and try again.");
     }
   };
 

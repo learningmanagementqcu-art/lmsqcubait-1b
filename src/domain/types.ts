@@ -104,75 +104,10 @@ export interface Material {
   created_at: string;
 }
 
-export interface Assessment {
-  id: string;
-  course_id: string;
-  lesson_id: string | null;
-  title: string;
-  description: string;
-  passing_score: number;
-  time_limit_minutes: number;
-  version: number;
-  is_published: boolean;
-  created_at?: string;
-}
-
-/**
- * Note: Answer keys NEVER exist on student-facing question DTOs.
- */
-export interface AssessmentQuestion {
-  id: string;
-  assessment_id: string;
-  prompt: string;
-  question_type: "mcq" | "true_false";
-  options: string[];
-  points: number;
-  position: number;
-  version?: number;
-}
-
-export interface AssessmentQuestionFeedback {
-  question_id: string;
-  submitted: string | null;
-  is_correct: boolean;
-  points_earned: number;
-  points_possible: number;
-  explanation: string;
-}
-
-export interface AssessmentAttempt {
-  id: string;
-  assessment_id: string;
-  course_id: string;
-  student_id: string;
-  answers: Record<string, string>;
-  question_results: AssessmentQuestionFeedback[];
-  score: number;
-  max_score: number;
-  percentage: number;
-  passed: boolean;
-  server_verified: boolean;
-  graded_at: string;
-  created_at: string;
-}
-
-export interface Certificate {
-  id: string;
-  course_id: string;
-  student_id: string;
-  certificate_code: string;
-  student_name: string;
-  course_title: string;
-  verified_progress_pct: number;
-  verified_assessment_pct: number;
-  issued_at: string;
-}
-
 export type ContentIssueCategory =
   | "incorrect_material"
   | "broken_link"
   | "outdated_content"
-  | "question_error"
   | "other";
 
 export interface ContentReport {
@@ -181,7 +116,6 @@ export interface ContentReport {
   course_id: string;
   material_id: string | null;
   lesson_id: string | null;
-  assessment_id: string | null;
   issue_category: ContentIssueCategory;
   description: string;
   status: "open" | "under_review" | "resolved";
@@ -298,7 +232,7 @@ export type View =
   | "profile"
   | "help";
 
-export type ActivityFilter = "upcoming" | "submitted" | "graded" | "all";
+export type ActivityFilter = "upcoming" | "overdue" | "submitted" | "graded" | "all";
 export type SearchType = "all" | "subject" | "lesson" | "topic" | "material" | "activity";
 export type BookmarkType = "course" | "lesson" | "subject" | "material";
 export type AuthMode = "signin" | "signup" | "forgot" | "recovery";
@@ -331,10 +265,6 @@ export interface WorkspaceState {
   enrollments: Enrollment[];
   subjects: Subject[];
   materials: Material[];
-  assessments: Assessment[];
-  assessmentQuestions: AssessmentQuestion[];
-  assessmentAttempts: AssessmentAttempt[];
-  certificates: Certificate[];
   contentReports: ContentReport[];
   bookmarks: Bookmark[];
   announcements: Announcement[];
