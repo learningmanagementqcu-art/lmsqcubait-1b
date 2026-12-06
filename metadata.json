@@ -1,0 +1,6 @@
+{
+  "name": "LearnSpace",
+  "description": "Student-centered Learning Management System for courses, lessons, learning materials, assignments, and academic progress.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

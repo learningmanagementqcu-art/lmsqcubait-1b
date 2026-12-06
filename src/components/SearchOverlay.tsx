@@ -1,59 +1,246 @@
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useWorkspace } from "../app/WorkspaceContext";
 import { searchItems } from "../domain/lms";
+import type { SearchType } from "../domain/types";
 import { Icon } from "./Icon";
 
 function Highlight({ text, query }: { text: string; query: string }) {
-  const value = query.trim();
-  if (!value) return <>{text}</>;
-  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = text.split(new RegExp(`(${escaped})`, "ig"));
-  return <>{parts.map((part, index) => part.toLowerCase() === value.toLowerCase() ? <mark key={index}>{part}</mark> : <span key={index}>{part}</span>)}</>;
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="bg-lime-200 text-slate-900 rounded px-0.5">
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
 }
 
+const TYPES: SearchType[] = [
+  "all",
+  "subject",
+  "lesson",
+  "topic",
+  "material",
+  "activity",
+];
+
+const TYPE_LABELS: Record<SearchType, string> = {
+  all: "Everything",
+  subject: "Subjects",
+  lesson: "Lessons",
+  topic: "Modules",
+  material: "Materials",
+  activity: "Assignments",
+};
+
 export function SearchOverlay() {
-  const { state, update, setSearchOpen, rememberSearch, chooseSearch } = useWorkspace();
+  const { state, update, searchOpen, setSearchOpen, chooseSearch } =
+    useWorkspace();
   const inputRef = useRef<HTMLInputElement>(null);
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  const results = useMemo(() => searchItems(state, state.searchQuery), [state.courses, state.subjects, state.materials, state.activities, state.enrollments, state.user, state.profile, state.searchQuery, state.searchType]);
-  const resultsRef = useRef(results);
-  resultsRef.current = results;
+
+  const results = useMemo(
+    () => searchItems(state, state.searchQuery),
+    [state],
+  );
+
   useEffect(() => {
-    update({ searchResults: results, searchIndex: Math.min(state.searchIndex, Math.max(0, results.length - 1)) });
-  }, [results]);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    inputRef.current?.focus(); inputRef.current?.select();
-    document.body.style.overflow = "hidden";
+    if (!searchOpen) return;
+    const id = setTimeout(() => inputRef.current?.focus(), 20);
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.preventDefault(); setSearchOpen(false); return; }
-      if (event.target !== inputRef.current || !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
-      event.preventDefault();
-      if (event.key === "ArrowDown") update({ searchIndex: Math.min(stateRef.current.searchIndex + 1, Math.max(0, resultsRef.current.length - 1)) });
-      if (event.key === "ArrowUp") update({ searchIndex: Math.max(stateRef.current.searchIndex - 1, 0) });
-      if (event.key === "Enter") { const item = resultsRef.current[stateRef.current.searchIndex]; if (item) chooseSearch(item); }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSearchOpen(false);
+      } else if (event.key === "ArrowDown" && results.length) {
+        event.preventDefault();
+        update({
+          searchIndex: (state.searchIndex + 1) % results.length,
+        });
+      } else if (event.key === "ArrowUp" && results.length) {
+        event.preventDefault();
+        update({
+          searchIndex:
+            (state.searchIndex - 1 + results.length) % results.length,
+        });
+      } else if (event.key === "Enter" && results[state.searchIndex]) {
+        event.preventDefault();
+        chooseSearch(results[state.searchIndex]);
+      }
     };
     document.addEventListener("keydown", keydown);
-    return () => { document.removeEventListener("keydown", keydown); document.body.style.overflow = ""; previous?.focus(); };
-  }, []);
-  const groups = ["course", "lesson", "subject", "material", "activity"] as const;
-  let content: ReactNode;
-  if (!state.searchQuery.trim()) content = state.recentSearches.length ? <><div className="search-group-label">Recent searches</div>{state.recentSearches.map((query) => <button className="search-result" key={query} onClick={() => { rememberSearch(query); update({ searchQuery: query, searchIndex: 0 }); }}><Icon name="clock" size={17} /><span><strong>{query}</strong><span>Search again</span></span></button>)}</> : <div className="search-empty">Start typing to search your entire learning workspace.<br /><span style={{ fontSize: 11 }}>Try “database”, “lesson 3”, or “HTML forms”.</span></div>;
-  else if (!results.length) content = <div className="search-empty">No results for “{state.searchQuery}”.<br /><span style={{ fontSize: 11 }}>Try a shorter keyword or a different filter.</span></div>;
-  else content = groups.map((type) => {
-    const items = results.filter((item) => item.type === type);
-    if (!items.length) return null;
-    return <div key={type}><div className="search-group-label">{type === "material" ? "Materials" : type === "activity" ? "Activities" : type[0].toUpperCase() + type.slice(1) + "s"}</div>{items.map((item) => { const index = results.indexOf(item); return <button className={`search-result ${index === state.searchIndex ? "selected" : ""}`} key={`${item.type}-${item.id}`} onMouseEnter={() => update({ searchIndex: index })} onClick={() => chooseSearch(item)}><span className="list-icon" style={{ width: 34, height: 34 }}><Icon name={item.iconName} size={16} /></span><span><strong><Highlight text={item.title} query={state.searchQuery} /></strong><span>{item.subtitle}</span></span><Icon name="arrow" size={15} /></button>; })}</div>;
-  });
-  return <div className="search-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}><section className="search-dialog" role="dialog" aria-modal="true" aria-label="Global search"><div className="search-input-wrap"><Icon name="search" size={21} /><input ref={inputRef} value={state.searchQuery} onChange={(event) => update({ searchQuery: event.target.value, searchIndex: 0 })} placeholder="Search courses, lessons, subjects, materials, activities…" autoComplete="off" /><button className="icon-button" style={{ width: 32, height: 32 }} onClick={() => setSearchOpen(false)} aria-label="Close search"><Icon name="close" size={16} /></button></div><div className="toolbar" style={{ padding: "12px 16px 0", marginBottom: 0 }}>{(["all", "course", "lesson", "subject", "material", "activity"] as const).map((type) => <button className={`tab ${state.searchType === type ? "active" : ""}`} key={type} onClick={() => update({ searchType: type, searchIndex: 0 })}>{type === "all" ? "Everything" : type[0].toUpperCase() + type.slice(1)}</button>)}</div><div className="search-body">{content}</div></section></div>;
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("keydown", keydown);
+    };
+  }, [searchOpen, results, state.searchIndex, chooseSearch, setSearchOpen, update]);
+
+  if (!searchOpen) return null;
+
+  const groups: Array<Exclude<SearchType, "all">> = [
+    "subject",
+    "lesson",
+    "topic",
+    "material",
+    "activity",
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/45 backdrop-blur-xs pt-16 sm:pt-24 px-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setSearchOpen(false);
+      }}
+    >
+      <section
+        className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global search"
+      >
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100">
+          <Icon name="search" size={19} className="text-slate-400" />
+          <input
+            ref={inputRef}
+            value={state.searchQuery}
+            onChange={(event) =>
+              update({ searchQuery: event.target.value, searchIndex: 0 })
+            }
+            placeholder="Search your subjects, lessons, modules, materials, assignments..."
+            autoComplete="off"
+            className="w-full text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          />
+          <button
+            type="button"
+            className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"
+            onClick={() => setSearchOpen(false)}
+            aria-label="Close search"
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-slate-50/70 border-b border-slate-100">
+          {TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => update({ searchType: type, searchIndex: 0 })}
+              className={`px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+                state.searchType === type
+                  ? "bg-emerald-900 text-white"
+                  : "text-slate-600 hover:bg-slate-200/60"
+              }`}
+            >
+              {TYPE_LABELS[type]}
+            </button>
+          ))}
+        </div>
+
+        <div className="max-h-96 overflow-y-auto p-3">
+          {!state.searchQuery.trim() ? (
+            <div className="p-4">
+              {state.recentSearches.length ? (
+                <div>
+                  <p className="text-xs font-semibold text-slate-400 mb-2">
+                    Recent searches
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {state.recentSearches.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() =>
+                          update({ searchQuery: item, searchIndex: 0 })
+                        }
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 hover:border-emerald-700 hover:text-emerald-900 transition-colors"
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500 text-center py-6">
+                  Type to search your subjects, lessons, study materials, and assignments.
+                </p>
+              )}
+            </div>
+          ) : results.length ? (
+            <div className="space-y-3">
+              {groups.map((type) => {
+                const items = results.filter((item) => item.type === type);
+                if (!items.length) return null;
+                return (
+                  <div key={type}>
+                    <p className="px-2 py-1 text-xs font-semibold text-slate-400">
+                      {TYPE_LABELS[type]}
+                    </p>
+                    <div className="space-y-1">
+                      {items.map((item) => {
+                        const index = results.indexOf(item);
+                        const selected = index === state.searchIndex;
+                        return (
+                          <button
+                            key={`${item.type}-${item.id}`}
+                            type="button"
+                            onMouseEnter={() => update({ searchIndex: index })}
+                            onClick={() => chooseSearch(item)}
+                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
+                              selected
+                                ? "bg-emerald-50 text-emerald-950"
+                                : "hover:bg-slate-50 text-slate-900"
+                            }`}
+                          >
+                            <span className="w-8 h-8 rounded-lg bg-slate-100 text-emerald-800 flex items-center justify-center shrink-0">
+                              <Icon name={item.iconName} size={15} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-semibold truncate">
+                                <Highlight
+                                  text={item.title}
+                                  query={state.searchQuery}
+                                />
+                              </span>
+                              <span className="block text-xs text-slate-500 truncate">
+                                {item.subtitle}
+                              </span>
+                            </span>
+                            <Icon
+                              name="arrow"
+                              size={14}
+                              className="text-slate-400"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500 text-center py-8">
+              No matching records found in your workspace.
+            </p>
+          )}
+        </div>
+      </section>
+    </div>
+  );
 }
 
 export function SearchShortcut() {
   const { searchOpen, setSearchOpen } = useWorkspace();
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); setSearchOpen(!searchOpen); }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(!searchOpen);
+      }
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);

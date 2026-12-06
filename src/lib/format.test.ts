@@ -1,28 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { courseCoverClass, detectMaterialType, formatDate, initials, normalizeIndexedText, relativeDate } from "./format";
+import {
+  evaluatePasswordStrength,
+  initials,
+  isValidEmail,
+  safeExternalUrl,
+} from "./format";
 
-describe("formatting and material helpers", () => {
-  it("formats safe initials and invalid dates", () => {
-    expect(initials("Student One")).toBe("SO");
-    expect(initials(null)).toBe("U");
-    expect(formatDate("invalid")).toBe("No date");
+describe("Authentication & Input Validation Helpers", () => {
+  it("validates email syntax correctly", () => {
+    expect(isValidEmail("juan.delacruz@qcu.edu.ph")).toBe(true);
+    expect(isValidEmail("student@eduvance.app")).toBe(true);
+    expect(isValidEmail("invalid-email")).toBe(false);
+    expect(isValidEmail("missing@domain")).toBe(false);
+    expect(isValidEmail("")).toBe(false);
   });
 
-  it("normalizes indexed text and enforces the size cap", () => {
-    expect(normalizeIndexedText("  hello\n world  ")).toBe("hello world");
-    expect(normalizeIndexedText("x".repeat(500001))).toHaveLength(500000);
+  it("enforces strong student registration passwords", () => {
+    const weak = evaluatePasswordStrength("123456");
+    expect(weak.valid).toBe(false);
+    expect(weak.label).toBe("Weak");
+
+    const missingUpper = evaluatePasswordStrength("student1234");
+    expect(missingUpper.valid).toBe(false);
+
+    const missingNumber = evaluatePasswordStrength("StudentPass");
+    expect(missingNumber.valid).toBe(false);
+
+    const good = evaluatePasswordStrength("StudentPass1");
+    expect(good.valid).toBe(true);
+    expect(good.checks.minLength).toBe(true);
+    expect(good.checks.hasUpper).toBe(true);
+    expect(good.checks.hasLower).toBe(true);
+    expect(good.checks.hasNumber).toBe(true);
+
+    const strong = evaluatePasswordStrength("StudentPass1!");
+    expect(strong.valid).toBe(true);
+    expect(strong.label).toBe("Strong");
   });
 
-  it("detects supported material types", () => {
-    expect(detectMaterialType(new File(["x"], "lesson.PDF"))).toBe("pdf");
-    expect(detectMaterialType(new File(["x"], "notes.docx"))).toBe("document");
-    expect(detectMaterialType(new File(["x"], "archive.zip"))).toBe("other");
-    expect(detectMaterialType(null)).toBe("other");
+  it("blocks unsafe javascript: and data: URLs while allowing HTTP/HTTPS", () => {
+    expect(safeExternalUrl("https://qcu.edu.ph/syllabus.pdf")).toBe(
+      "https://qcu.edu.ph/syllabus.pdf",
+    );
+    expect(safeExternalUrl("http://example.com/resource")).toBe(
+      "http://example.com/resource",
+    );
+    expect(safeExternalUrl("javascript:alert(1)")).toBeNull();
+    expect(safeExternalUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(safeExternalUrl("not a url")).toBeNull();
   });
 
-  it("keeps cover classes deterministic and bounded", () => {
-    expect(courseCoverClass("course-1")).toBe(courseCoverClass("course-1"));
-    expect(["", "blue", "amber", "rose", "lilac"]).toContain(courseCoverClass("course-1"));
-    expect(relativeDate(null)).toBe("");
+  it("computes user initials reliably", () => {
+    expect(initials("Ana Maria Santos")).toBe("AM");
+    expect(initials("EduVance")).toBe("E");
+    expect(initials("")).toBe("U");
   });
 });

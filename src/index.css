@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #f6f8f6;
+    color: #0f1f18;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: #d9f36a;
+    color: #0f2a20;
+  }
+
+  :focus-visible {
+    outline: 2px solid #14533c;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle 3D / 4D academic dimensional cards */
+.card-3d {
+  transform-style: preserve-3d;
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease;
+  will-change: transform;
+}
+
+.card-3d:hover {
+  transform: translateY(-3px) scale(1.005);
+  box-shadow:
+    0 14px 32px -12px rgba(15, 42, 32, 0.12),
+    0 4px 12px -4px rgba(15, 42, 32, 0.06);
+}
+
+/* Subtle ambient academic radial aura */
+.ambient-hero {
+  background:
+    radial-gradient(ellipse 80% 60% at 85% 15%, rgba(217, 243, 106, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 70% at 15% 90%, rgba(20, 83, 60, 0.25), transparent 60%),
+    linear-gradient(135deg, #0c231a 0%, #123427 55%, #174434 100%);
+}
+
+.ambient-mesh-light {
+  background:
+    radial-gradient(ellipse 65% 50% at 90% 0%, rgba(20, 83, 60, 0.06), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 5% 85%, rgba(217, 243, 106, 0.12), transparent 65%),
+    #f6f8f6;
+}
+
+.glass-surface {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d,
+  .card-3d:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

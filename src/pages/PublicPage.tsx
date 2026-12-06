@@ -1,73 +1,390 @@
-import { Icon } from "../components/Icon";
 import { useWorkspace } from "../app/WorkspaceContext";
-
-const features = [
-  ["courses", "", "Courses and subjects", "Follow official course content by subject, module, lesson, year level, and semester."],
-  ["materials", "blue", "Learning materials", "Upload private files, keep personal resources, preview documents, and open external references."],
-  ["activities", "amber", "Activities and assignments", "See instructions and deadlines, submit responses, and review grades and instructor feedback."],
-  ["search", "blue", "Powerful global search", "Find courses, lessons, subjects, activities, and indexed text inside supported documents."],
-  ["calendar", "", "Calendar and notifications", "Plan personal reminders, course events, exams, and deadlines with automatic updates."],
-  ["progress", "amber", "Progress and bookmarks", "Track lesson completion, monitor grades, and save important content for quick access."]
-] as const;
+import { Icon } from "../components/Icon";
 
 export function PublicPage() {
   const { openAuth } = useWorkspace();
-  return <div className="public-page">
-    <header className="public-header">
-      <a className="brand" href="#home"><span className="brand-mark">L</span><span><span className="brand-name">LearnSpace</span><span className="brand-caption">Learning workspace</span></span></a>
-      <nav className="public-nav" aria-label="Public navigation"><a href="#what-is-lms">What is LMS</a><a href="#features">Features</a><a href="how-to.html">How to use</a><a href="#roles">For roles</a><a href="#about">About</a></nav>
-      <button className="btn small" type="button" onClick={() => openAuth("signin")}>Sign in <Icon name="arrow" size={14} /></button>
-    </header>
-    <main>
-      <section className="public-hero" id="home">
-        <div className="public-hero-copy">
-          <div className="eyebrow">One place for your academic life</div>
-          <h1>Learn with focus.<br />Move with purpose.</h1>
-          <p>LearnSpace is a Learning Management System (LMS): a secure online platform that organizes lessons, course materials, activities, deadlines, communication, and academic progress in one place.</p>
-          <div className="hero-actions"><a className="btn" href="#what-is-lms">See how it helps <Icon name="arrow" size={16} /></a><button className="btn secondary" type="button" onClick={() => openAuth("signin")}>Student sign in</button></div>
-          <div className="public-trust"><span><Icon name="shield" size={16} /> Secure Supabase Auth</span><span><Icon name="search" size={16} /> Search lessons and documents</span><span><Icon name="spark" size={16} /> Personal and official content</span></div>
+
+  const capabilities = [
+    {
+      icon: "courses",
+      title: "Student-managed subjects",
+      description:
+        "Add the exact subjects you are taking this semester without clutter or preset catalog lists.",
+    },
+    {
+      icon: "book",
+      title: "Lessons & progress tracking",
+      description:
+        "Add structured lessons per subject, record notes, mark completed topics, and resume where you left off.",
+    },
+    {
+      icon: "materials",
+      title: "Study materials library",
+      description:
+        "Upload PDFs, slides, reviewers, images, and reference links organized cleanly under each subject.",
+    },
+    {
+      icon: "activities",
+      title: "Assignments & academics",
+      description:
+        "Create academic tasks, quizzes, projects, and deadlines, log completed work, and track your scores.",
+    },
+    {
+      icon: "calendar",
+      title: "Academic calendar",
+      description:
+        "See upcoming assignment deadlines alongside personal study schedules and exam reminders.",
+    },
+    {
+      icon: "search",
+      title: "Full-document search",
+      description:
+        "Search across your subjects, lessons, modules, assignments, and text inside uploaded PDFs or docs.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen ambient-mesh-light text-slate-900 flex flex-col">
+      {/* Strict 3-Zone Top Bar Contract */}
+      <header className="sticky top-0 z-30 glass-surface border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
+          <a
+            href="#home"
+            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-emerald-950 whitespace-nowrap shrink-0"
+          >
+            <img
+              src="/assets/aistudio/eduvance_75c14b66.jpg"
+              alt="EduVance logo"
+              className="w-8 h-8 rounded-lg object-cover border border-slate-200"
+            />
+            <span>EduVance</span>
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+          >
+            <a
+              href="#overview"
+              className="hover:text-emerald-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Overview
+            </a>
+            <a
+              href="#features"
+              className="hover:text-emerald-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Features
+            </a>
+            <a
+              href="#workflow"
+              className="hover:text-emerald-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              How it works
+            </a>
+            <a
+              href="#about"
+              className="hover:text-emerald-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              About
+            </a>
+          </nav>
+
+          <div className="shrink-0">
+            <button
+              type="button"
+              onClick={() => openAuth("signin", true)}
+              className="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+            >
+              Sign in
+              <Icon name="arrow" size={14} />
+            </button>
+          </div>
         </div>
-        <aside className="public-intro-card">
-          <span className="badge">Learning Management System</span>
-          <h2>One workspace.<br />Less missed work.</h2>
-          <p>Know what to study, where to find it, and what needs to be done next.</p>
-          <ul><li><Icon name="check" size={16} /> Official lessons and subjects in one course space</li><li><Icon name="check" size={16} /> Personal materials kept separate from course content</li><li><Icon name="check" size={16} /> Deadlines, announcements, and progress at a glance</li><li><Icon name="check" size={16} /> Search across lessons and supported documents</li></ul>
-          <a className="text-button" href="how-to.html">Read the complete user guide <Icon name="arrow" size={14} /></a>
-          <button className="text-button" type="button" onClick={() => openAuth("signin")}>Already have an account? Sign in <Icon name="arrow" size={14} /></button>
-        </aside>
-      </section>
-      <section className="public-proof" aria-label="Platform benefits">
-        <div><span className="list-icon"><Icon name="courses" size={20} /></span><span><strong>Academically organized</strong><small>University, program, year, semester, subjects, and lessons.</small></span></div>
-        <div><span className="list-icon blue"><Icon name="shield" size={20} /></span><span><strong>Private by default</strong><small>Role-based access and protected file storage.</small></span></div>
-        <div><span className="list-icon amber"><Icon name="progress" size={20} /></span><span><strong>Progress you can see</strong><small>Completion, submissions, grades, and upcoming deadlines.</small></span></div>
-      </section>
-      <section className="public-section public-lms-definition" id="what-is-lms">
-        <div className="public-section-head"><div><div className="eyebrow">What is an LMS?</div><h2>A learning system that keeps you on track.</h2></div><p>A Learning Management System is a web-based platform where students and instructors access course content, complete learning activities, communicate, and monitor academic progress.</p></div>
-        <div className="student-help-grid">
-          <article><span className="list-icon"><Icon name="book" size={20} /></span><h3>Find lessons faster</h3><p>Open subjects, modules, and lessons without searching through scattered files or chat messages.</p></article>
-          <article><span className="list-icon blue"><Icon name="calendar" size={20} /></span><h3>Never miss deadlines</h3><p>See activities, exams, reminders, and announcements in one organized academic calendar.</p></article>
-          <article><span className="list-icon amber"><Icon name="upload" size={20} /></span><h3>Keep materials safe</h3><p>Access official course resources and store your own files securely in a personal material library.</p></article>
-          <article><span className="list-icon"><Icon name="progress" size={20} /></span><h3>Understand your progress</h3><p>Track completed lessons, submitted work, grades, and feedback so you know what to improve next.</p></article>
+      </header>
+
+      <main className="flex-1">
+        {/* Hero Split */}
+        <section
+          id="home"
+          className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-24"
+        >
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <p className="text-xs font-semibold tracking-wide text-emerald-800 mb-3">
+                Quezon City University · Student Learning Workspace
+              </p>
+              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.08] max-w-xl">
+                Built purely for students to organize subjects and academics.
+              </h1>
+              <p className="mt-5 text-base text-slate-600 leading-relaxed max-w-xl">
+                EduVance gives every student a clean, self-directed learning
+                workspace—set up your degree course and year level, add your
+                subjects, track lessons, and manage assignments in one place.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openAuth("signup", true)}
+                  className="px-5 py-3 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  Create student account
+                  <Icon name="arrow" size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuth("signin", true)}
+                  className="px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:border-slate-400 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                >
+                  Sign in to portal
+                </button>
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-slate-200/80 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500">
+                <span>100% student-managed</span>
+                <span aria-hidden="true">·</span>
+                <span>Subjects &amp; assignments</span>
+                <span aria-hidden="true">·</span>
+                <span>Private cloud study library</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative h-full min-h-[320px] lg:min-h-[440px] rounded-2xl overflow-hidden border border-slate-200 bg-emerald-950 shadow-lg">
+                <img
+                  src="/src/assets/images/hero_campus_study_1796520411057.jpg"
+                  alt="University students studying in a bright modern learning commons"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                <div className="absolute bottom-0 inset-x-0 p-6 text-white">
+                  <p className="text-xs font-medium text-lime-300">
+                    EduVance Student Workspace
+                  </p>
+                  <p className="mt-1 text-lg font-semibold leading-snug max-w-md">
+                    Clear subject organization, academic deadlines, and personal
+                    reviewers without clutter.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Column Summary Strip below Hero */}
+          <div
+            id="overview"
+            className="mt-14 grid sm:grid-cols-3 gap-5"
+          >
+            <div className="card-3d rounded-2xl border border-slate-200/90 bg-white p-6">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center mb-4">
+                <Icon name="profile" size={20} />
+              </div>
+              <h2 className="text-base font-bold text-slate-900">
+                Personalized academic profile
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Enter your name, course, and year level once after login so your
+                dashboard always shows your student details.
+              </p>
+            </div>
+            <div className="card-3d rounded-2xl border border-slate-200/90 bg-white p-6">
+              <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center mb-4">
+                <Icon name="courses" size={20} />
+              </div>
+              <h2 className="text-base font-bold text-slate-900">
+                Self-managed subjects
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Add and customize your semester subjects, lessons, modules, and
+                reviewers directly on your own schedule.
+              </p>
+            </div>
+            <div className="card-3d rounded-2xl border border-slate-200/90 bg-white p-6">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4">
+                <Icon name="progress" size={20} />
+              </div>
+              <h2 className="text-base font-bold text-slate-900">
+                Assignments &amp; score tracking
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Track due dates, check off completed lessons, log assignment
+                work, and monitor academic scores in real time.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Grid */}
+        <section
+          id="features"
+          className="border-t border-slate-200/80 bg-white py-16 lg:py-20"
+        >
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-xs font-semibold text-emerald-800 mb-2">
+                Platform Capabilities
+              </p>
+              <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+                Everything students need for structured study.
+              </h2>
+              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                Built around the real day-to-day workflows of subjects,
+                assignments, reviewers, and semester schedules.
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {capabilities.map((item) => (
+                <article
+                  key={item.title}
+                  className="card-3d rounded-2xl border border-slate-200/90 bg-slate-50/50 p-6"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-emerald-800 flex items-center justify-center mb-4">
+                    <Icon name={item.icon} size={19} />
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    {item.description}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Student Workflow Section */}
+        <section
+          id="workflow"
+          className="border-t border-slate-200/80 py-16 lg:py-20"
+        >
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="max-w-2xl mb-10">
+              <p className="text-xs font-semibold text-emerald-800 mb-2">
+                Student Workflow
+              </p>
+              <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+                Simple three-step academic routine.
+              </h2>
+              <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                No waiting on codes or external permissions—every tool is ready
+                the moment you sign in.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              <article className="card-3d rounded-2xl border border-slate-200 bg-white p-7">
+                <p className="text-xs font-semibold text-emerald-800 tabular-nums">
+                  Step 01
+                </p>
+                <h3 className="mt-1.5 text-xl font-bold text-slate-900">
+                  Set your student details
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Right after signing in, confirm your full name, degree course,
+                  and year level to personalize your Student Dashboard.
+                </p>
+              </article>
+
+              <article className="card-3d rounded-2xl border border-slate-200 bg-white p-7">
+                <p className="text-xs font-semibold text-emerald-800 tabular-nums">
+                  Step 02
+                </p>
+                <h3 className="mt-1.5 text-xl font-bold text-slate-900">
+                  Add your subjects
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Open My Subjects to add each subject you take, create topic
+                  modules and lessons, and upload study materials or links.
+                </p>
+              </article>
+
+              <article className="card-3d rounded-2xl border border-slate-200 bg-white p-7">
+                <p className="text-xs font-semibold text-emerald-800 tabular-nums">
+                  Step 03
+                </p>
+                <h3 className="mt-1.5 text-xl font-bold text-slate-900">
+                  Manage assignments &amp; grades
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Add upcoming assignments, quizzes, and projects, log your
+                  completed work, and track scores and study progress.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* About & CTA */}
+        <section
+          id="about"
+          className="border-t border-slate-200/80 bg-white py-16"
+        >
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="ambient-hero rounded-2xl p-8 sm:p-12 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+              <div className="max-w-xl">
+                <p className="text-xs font-semibold text-lime-300 mb-2">
+                  Ready to start
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white">
+                  Open your EduVance student workspace today.
+                </h2>
+                <p className="mt-2.5 text-sm text-emerald-100/85 leading-relaxed">
+                  Sign in to manage your subjects and academics or create a new
+                  student account in seconds.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openAuth("signin", true)}
+                  className="px-5 py-3 rounded-xl bg-lime-300 text-emerald-950 text-sm font-bold hover:bg-lime-200 transition-colors whitespace-nowrap"
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuth("signup", true)}
+                  className="px-5 py-3 rounded-xl border border-white/25 text-white text-sm font-semibold hover:bg-white/10 transition-colors whitespace-nowrap"
+                >
+                  Create student account
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-slate-50 py-8">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="inline-flex items-center gap-2">
+            <img
+              src="/assets/aistudio/eduvance_75c14b66.jpg"
+              alt="EduVance logo"
+              className="w-5 h-5 rounded object-cover"
+            />
+            <span className="font-bold text-slate-900">EduVance</span>
+            <span>·</span>
+            <span>Quezon City University Student Learning Platform</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <a href="how-to.html" className="hover:text-slate-900">
+              User Guide
+            </a>
+            <button
+              type="button"
+              onClick={() => openAuth("signin", true)}
+              className="hover:text-slate-900 font-medium"
+            >
+              Sign in
+            </button>
+            <span>© {new Date().getFullYear()} EduVance</span>
+          </div>
         </div>
-      </section>
-      <section className="public-section" id="features">
-        <div className="public-section-head"><div><div className="eyebrow">Everything you need</div><h2>A complete learning workspace.</h2></div><p>Designed to reduce the clutter of scattered files, group chats, and separate portals.</p></div>
-        <div className="public-feature-grid">{features.map(([icon, color, title, text]) => <article className="public-feature" key={title}><span className={`list-icon ${color}`}><Icon name={icon} size={21} /></span><h3>{title}</h3><p>{text}</p></article>)}</div>
-      </section>
-      <section className="public-section public-roles" id="roles">
-        <div className="public-section-head"><div><div className="eyebrow">Student-first workspace</div><h2>Learn first. Trusted users manage courses.</h2></div><p>LearnSpace is designed for students. Instructor and administrator tools appear only for authorized accounts and keep official course content organized.</p></div>
-        <div className="public-role-grid">
-          <article><span className="badge">Students</span><h3>Focus on learning</h3><p>Join private courses with your instructor's code, complete lessons, upload personal materials, submit activities, and track progress.</p></article>
-          <article><span className="badge blue">Instructors</span><h3>Teach with structure</h3><p>Create courses, subjects, lessons, materials, announcements, activities, and course calendar events.</p></article>
-          <article><span className="badge amber">Administrators</span><h3>Manage the platform</h3><p>Assign trusted roles, oversee users, and maintain secure access across the academic workspace.</p></article>
-        </div>
-      </section>
-      <section className="public-section public-about" id="about">
-        <div className="public-about-copy"><div className="eyebrow">About LearnSpace</div><h2>Made for the QCU learning community.</h2><p>LearnSpace is an academic learning management system designed to organize university learning in one accessible, responsive, and secure platform. It connects the existing LMS with modern course, content, communication, and progress workflows.</p><p>The project preserves existing course and enrollment data while expanding the system through safe, version-controlled Supabase migrations.</p></div>
-        <aside className="public-developer"><span className="brand-mark"><Icon name="users" size={22} /></span><div><div className="eyebrow">Project team</div><h3>Developed by the QCU LMS project team</h3><p>Frontend experience, Supabase integration, database security, storage, and academic workflows.</p><a className="text-button" href="https://github.com/learningmanagementqcu-art/lmsqcubait-1b" target="_blank" rel="noopener">View project repository <Icon name="arrow" size={14} /></a></div></aside>
-      </section>
-      <section className="public-cta"><div><div className="eyebrow">Your workspace is ready</div><h2>Bring your courses and learning materials together.</h2></div><button className="btn" type="button" onClick={() => openAuth("signin")} style={{ background: "var(--lime)", color: "var(--forest)" }}>Sign in to LearnSpace <Icon name="arrow" size={16} /></button></section>
-    </main>
-    <footer className="public-footer"><div><a className="brand" href="#home"><span className="brand-mark">L</span><span><span className="brand-name">LearnSpace</span><span className="brand-caption">Learning workspace</span></span></a><p>One secure place for courses, content, communication, and academic progress.</p></div><nav aria-label="Footer navigation"><a href="#what-is-lms">What is LMS</a><a href="#features">Features</a><a href="how-to.html">How to use</a><a href="#roles">For roles</a><a href="#about">About</a><button className="footer-signin" type="button" onClick={() => openAuth("signin")}>Sign in</button><a href="https://github.com/learningmanagementqcu-art/lmsqcubait-1b/issues" target="_blank" rel="noopener">Report an issue</a></nav><small>© {new Date().getFullYear()} LearnSpace · Quezon City University learning community</small></footer>
-  </div>;
+      </footer>
+    </div>
+  );
 }

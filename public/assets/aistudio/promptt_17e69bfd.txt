@@ -1,0 +1,107 @@
+CRITICAL SYSTEM AUDIT — NO-INSTRUCTOR SELF-PACED LMS
+
+Before implementing new features, conduct a complete audit of the existing GitHub repository and Supabase project.
+
+The application must operate without instructor, professor, teacher, or classroom-management accounts.
+
+A. ARCHITECTURE REQUIREMENTS
+Student is the only regular application user.
+Learning materials and assessment questions are preconfigured.
+Students independently access authorized courses.
+Automated services handle scoring, reminders, progress, and recommendations.
+Technical maintenance must remain separate from the student-facing application.
+Do not introduce unnecessary administrator or instructor dashboards.
+B. AUTHENTICATION SECURITY
+Audit Supabase authentication.
+Prevent unauthorized role modification.
+Protect student routes.
+Validate sessions.
+Implement secure password recovery.
+Apply login rate limiting.
+Protect privileged operations.
+Never trust frontend role assignments.
+C. COURSE AND ENROLLMENT SECURITY
+Audit the existing three courses.
+Preserve existing course records and materials.
+Fix course visibility after registration and login.
+Implement proper enrollment validation.
+Prevent unauthorized course access.
+Apply Row Level Security.
+Protect restricted learning materials and downloads.
+D. ASSESSMENT SECURITY
+Perform quiz scoring on the backend.
+Protect answer keys.
+Validate assessment attempts.
+Prevent score manipulation.
+Validate completion requirements.
+Keep assessment history.
+Ensure certificates require verified completion.
+E. STUDENT DATA PROTECTION
+Students must only access their own private academic records.
+Prevent access to other students' tasks, profiles, progress, and quiz attempts.
+Never trust client-submitted user IDs.
+Validate record ownership server-side.
+Review all Supabase RLS policies.
+Secure file uploads and downloads.
+F. AUTOMATION SECURITY
+Use secure server-side processes for scheduled reminders.
+Prevent duplicate notifications.
+Validate task deadlines.
+Calculate progress from verified records.
+Restrict AI access to authorized learning content.
+Keep API keys and secrets on the server.
+Prevent AI from modifying verified grades or academic records.
+G. CONTENT QUALITY CONTROL
+
+Since there are no instructors:
+
+Preserve preconfigured learning materials.
+Maintain a trusted content repository.
+Support content versioning.
+Protect assessment answer keys.
+Provide a mechanism for reporting incorrect materials.
+Maintain a content validation and correction process outside the student workflow.
+H. REQUIRED SECURITY TESTS
+
+Test using at least two separate student accounts.
+
+Verify that:
+
+Student A cannot access Student B's private records.
+Student A cannot modify Student B's tasks.
+Unenrolled students cannot access restricted courses.
+Students cannot assign themselves privileged roles.
+Students cannot manipulate quiz scores.
+Students cannot directly modify verified progress.
+Students cannot access protected answer keys.
+Unauthorized users cannot access protected routes.
+Private storage files cannot be downloaded without authorization.
+Logout and password recovery work correctly.
+
+Test both frontend and direct backend requests.
+
+I. IMPLEMENTATION RULES
+Inspect before modifying.
+Preserve existing working features.
+Do not delete existing course data.
+Do not perform destructive database migrations without approval.
+Back up important data.
+Use safe database migrations.
+Fix critical vulnerabilities before adding advanced features.
+Do not claim security or functionality is verified unless tests were performed.
+J. FINAL AUDIT REPORT
+
+Provide:
+
+All identified vulnerabilities.
+Severity of each issue.
+Root cause.
+Files and database policies changed.
+Security fixes implemented.
+Tests performed and results.
+Remaining risks.
+Features requiring additional work.
+
+Prioritize critical security vulnerabilities, authentication, course authorization, database privacy, and assessment integrity.
+
+The final system must remain a student-only, self-paced learning and academic management platform without instructor or professor accounts.

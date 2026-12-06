@@ -1,9 +1,13 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.tsx";
 import { WorkspaceProvider } from "./app/WorkspaceContext";
-import "../styles.css";
+import "./index.css";
 
-ReactDOM.createRoot(document.getElementById("app")!).render(
-  <WorkspaceProvider><App /></WorkspaceProvider>
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <WorkspaceProvider>
+      <App />
+    </WorkspaceProvider>
+  </StrictMode>,
 );
