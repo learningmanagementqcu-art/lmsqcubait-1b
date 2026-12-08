@@ -6,6 +6,7 @@ import {
   canManageSubject,
   completedLessonCount,
   filteredMySubjects,
+  formatSubjectLabel,
   isSubjectOwner,
   mySubjects,
   needsStudentOnboarding,
@@ -242,6 +243,36 @@ describe("Student-Owned Subject Visibility & Management", () => {
     expect(matched[0]?.type).toBe("lesson");
     expect(matched[0]?.action).toBe("open-lesson");
     expect(matched[0]?.title).toBe("Threat Modeling");
+  });
+
+  it("formats subject labels with subject code and preserves subject name on document-content search matches", () => {
+    const state = makeBaseState({
+      materials: [
+        {
+          id: "mat-1",
+          course_id: "subject-1",
+          subject_id: null,
+          uploaded_by: "user-student",
+          title: "Week 1 CIA Reviewer",
+          description: "Key terms",
+          material_type: "pdf",
+          storage_path: "subject-1/user-student/personal/reviewer.pdf",
+          external_url: null,
+          content_text: "Availability ensures authorized users get reliable access.",
+          is_personal: true,
+          created_at: "2026-10-05T00:00:00Z",
+        },
+      ],
+    });
+    expect(formatSubjectLabel(state.courses[0])).toBe(
+      "IT 301 — Information Assurance and Security 1",
+    );
+    const matMatch = searchItems(state, "authorized users");
+    expect(matMatch).toHaveLength(1);
+    expect(matMatch[0]?.type).toBe("material");
+    expect(matMatch[0]?.subtitle).toBe(
+      "Information Assurance and Security 1 · Match found in document content",
+    );
   });
 });
 

@@ -7,6 +7,7 @@ import {
   findTamperingFields,
   isValidUuid,
   normalizeEmailKey,
+  sanitizeStudyRecommendationInput,
   type AuthGateAction,
   type VerifiedStudent,
 } from "./security.ts";
@@ -348,14 +349,11 @@ export function createApiApp(deps: BackendDeps = {}) {
     "/api/recommendations",
     requireStudent,
     async (req: AuthenticatedRequest, res: Response) => {
-      const courses = Array.isArray(req.body?.courses) ? req.body.courses : [];
-      const upcomingDeadlines = Array.isArray(req.body?.upcomingDeadlines)
-        ? req.body.upcomingDeadlines
-        : [];
-      const recommendations = buildStudyRecommendations({
-        courses: courses.slice(0, 50),
-        upcomingDeadlines: upcomingDeadlines.slice(0, 50),
-      });
+      const sanitizedInput = sanitizeStudyRecommendationInput(
+        req.body?.courses,
+        req.body?.upcomingDeadlines,
+      );
+      const recommendations = buildStudyRecommendations(sanitizedInput);
       res.json({ recommendations, readOnly: true });
     },
   );

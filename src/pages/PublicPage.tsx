@@ -374,6 +374,15 @@ export function PublicPage() {
             <a href="how-to.html" className="hover:text-slate-900">
               User Guide
             </a>
+            <a
+              href="mailto:learningmanagementqcu@gmail.com?subject=%5BEduVance%20Support%5D%20Problem%20Report"
+              className="hover:text-slate-900"
+            >
+              Report Problem (Email)
+            </a>
+            <a href="sms:098684240450" className="hover:text-slate-900">
+              SMS: 098684240450
+            </a>
             <button
               type="button"
               onClick={() => openAuth("signin", true)}

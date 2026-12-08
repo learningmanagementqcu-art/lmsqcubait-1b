@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { currentUserName, useWorkspace } from "../app/WorkspaceContext";
-import { mySubjects, upcomingActivities } from "../domain/lms";
+import { courseById, mySubjects, upcomingActivities } from "../domain/lms";
 import type { View } from "../domain/types";
 import { initials } from "../lib/format";
 import { Icon } from "./Icon";
@@ -83,7 +83,11 @@ function NavGroup({
 
 export function AppShell() {
   const { state, update, navigate, setSearchOpen, signOut } = useWorkspace();
-  const unread = state.notifications.filter((item) => !item.read_at).length;
+  const unread = state.notifications.filter((item) => !item.read_at && !item.is_read).length;
+  const activeSubject =
+    state.view === "subject" && state.selectedCourse
+      ? courseById(state, state.selectedCourse)
+      : undefined;
   const subjectsCount = mySubjects(state).length;
   const upcoming = upcomingActivities(state).filter(
     (item) =>
@@ -238,9 +242,27 @@ export function AppShell() {
             <div className="text-xs sm:text-sm text-slate-500 truncate">
               <span>EduVance</span>
               <span className="mx-2 text-slate-300">/</span>
-              <strong className="font-semibold text-slate-900">
-                {pageTitles[state.view] || "Workspace"}
-              </strong>
+              {activeSubject ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => navigate("subjects")}
+                    className="hover:text-slate-900"
+                  >
+                    My Subjects
+                  </button>
+                  <span className="mx-2 text-slate-300">/</span>
+                  <strong className="font-semibold text-slate-900">
+                    {activeSubject.department
+                      ? `${activeSubject.department} — ${activeSubject.title}`
+                      : activeSubject.title}
+                  </strong>
+                </>
+              ) : (
+                <strong className="font-semibold text-slate-900">
+                  {pageTitles[state.view] || "Workspace"}
+                </strong>
+              )}
             </div>
           </div>
 
@@ -292,16 +314,22 @@ export function AppShell() {
 
         <footer className="border-t border-slate-200/80 bg-white/60 px-4 sm:px-8 py-4 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
           <span>EduVance · Student Learning Management System</span>
-          <div className="flex items-center gap-4">
-            <a href="how-to.html" target="_blank" rel="noopener noreferrer" className="hover:text-slate-900">
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="how-to.html?logged_in=1" target="_blank" rel="noopener noreferrer" className="hover:text-slate-900">
               User Guide
+            </a>
+            <a href="mailto:learningmanagementqcu@gmail.com" className="hover:text-slate-900">
+              Email Dev
+            </a>
+            <a href="sms:098684240450" className="hover:text-slate-900">
+              SMS: 098684240450
             </a>
             <button
               type="button"
               onClick={() => navigate("help")}
-              className="hover:text-slate-900"
+              className="hover:text-slate-900 font-medium"
             >
-              Support
+              Report Problem / Support
             </button>
           </div>
         </footer>

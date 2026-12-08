@@ -1,394 +1,242 @@
 ================================================================================
-EDUVANCE: RESEARCH PAPER FORMAT & SYSTEM ALIGNMENT GUIDE (CHAPTERS 1 TO 3)
-Course: WS101 - Web Systems and Technologies (Finals Project)
-Institution: Quezon City University (Batasan Campus) - College of Computer Studies
-Target Date: December 2026
-Researchers:
-- Blancada, Ken
-- Blanco, Jervin
-- Elcarte, Rhianna
-- Flores, Duaine Ezeckiel
-- Lola, Kyla Ann
-- Malazarte, Nathan
-- Mendez, Mark Anthony
-- Noja, Ed Lourenz
-- Ramos, Amir
+EDUVANCE: EASY STEP-BY-STEP GUIDE & READY-TO-COPY CAPSTONE TEXT (WS101)
+================================================================================
+Live System URL (Preview): https://ais-dev-63xbcdae7ujswmuyhfap42-188761074261.asia-northeast1.run.app
+PDF (Exact Template Format): /EDUVANCE_RESEARCH_FORMAT_GUIDE.pdf
+GitHub Repository: https://github.com/learningmanagementqcu-art/lmsqcubait-1b
+
+================================================================================
+PART 1: SUPER EASY STEP-BY-STEP GUIDE (PAANO GAWIN NANG HINDI NALILITO)
 ================================================================================
 
---------------------------------------------------------------------------------
-PART 0: CRITICAL CORRECTIONS SA CURRENT DRAFT NINYO (READ FIRST!)
---------------------------------------------------------------------------------
-Base sa SharePoint Word document ninyo vs. sa actual na code ng EduVance system,
-eto ang mga kailangan ninyong baguhin sa Chapters 1 to 3 para tugma sa totoong
-sistema at hindi mapuna sa defense:
-
-1. PALITAN ANG MALI PANGALAN NG SYSTEM SA CHAPTER 1.4:
-   - Sa General Objective, nakalagay pa ay "(LearnSpace)" — palitan ng "EduVance".
-
-2. TANGGALIN ANG "INSTRUCTOR / ADMIN / TRAINING ADMINISTRATION" WORDING:
-   - Ang actual EduVance system ay 100% STUDENT-ONLY SELF-MANAGED WORKSPACE.
-   - Lahat ng user accounts ay naka-lock sa role na "student" (enforced sa
-     Supabase PostgreSQL trigger at backend API).
-   - Walang teacher/instructor account, walang teacher-student messaging/grading,
-     at walang admin dashboard. Ang mismong estudyante ang nag-aadd at
-     nagmamanage ng sarili niyang subjects, lessons, modules, materials,
-     assignments, work logs, notes, at calendar events.
-
-3. TANGGALIN ANG MGA INALIS NA FEATURES SA DOCUMENTATION:
-   - WALA nang Quiz / Assessment Engine at Certificates sa system.
-   - Huwag magbanggit ng "online quizzes", "automated quiz grading", o
-     "course certificates".
-   - Sa "Progress & Grades" / Academic Records, linawin na ang tina-track ay:
-     (a) Lesson completion progress (%) per subject, at
-     (b) Assignment / Task deadlines at Work Log submissions (with optional max
-         points reference; walang teacher-assigned report card grades).
-
-4. MGA BAGONG ACTUAL FEATURES NA PWEDENG I-HIGHLIGHT SA PAPER:
-   - Hash-based URL navigation (hindi bumabalik sa Dashboard pag nag-refresh).
-   - Full CRUD (Create, Read, Update/Edit, Delete) sa Subjects, Topic Modules,
-     Lessons, Materials, Assignments, Study Notes, at Calendar Events.
-   - Overdue Assignment detection & dedicated "Overdue" tab + automatic
-     deadline notifications (due within 72h, 24h, and overdue).
-   - Full-text document indexing (PDF gamit pdfjs-dist, DOCX gamit mammoth,
-     TXT/MD/CSV) para sa Global Search (Ctrl+K / Cmd+K).
-   - Private cloud file storage (Supabase Storage bucket `lms-materials`) na
-     gumagamit ng temporary signed URLs (1 hour expiry).
-   - Hybrid API + RPC architecture: gumagana sa Express server (`/api/*`) at
-     sa static Cloudflare Workers deployment gamit ang Supabase RPC fallback.
-
+ANO NA ANG NAKAHANDA PARA SA INYO?
+Sa file na `EDUVANCE_RESEARCH_FORMAT_GUIDE.pdf`, NANDOON NA LAHAT sa mismong format
+ng QCU WS101 template ninyo:
+  [OK] Exact Title Page (Maroon title, QCU Batasan Campus, 9 group members, Dec 2026)
+  [OK] Exact Table of Contents (Chapters 1 to 5, inayos din ang 3.4 sa Chapter 3)
+  [OK] Kumpletong English paragraphs sa Chapter 1, 2, 3, 4, at 5 (walang quiz/admin claims)
+  [OK] Real verified academic citations (Aljad 2023, Khiat & Vogel 2022, Du et al. 2023,
+       Cruz et al. 2023, Jonathan & Suprihadi 2023, Kothapalli 2024, PostgreSQL Docs 2024)
+  [OK] 5 Vector Diagrams sa Chapter 3.3 (Architecture, Use Case, Flowchart, DFD, ERD)
+  [OK] Kumpletong 16-Table PostgreSQL Data Dictionary (Table 3.3)
+  [OK] Actual Verified Software Test Results (Table 4.2: 22/22 Vitest + Build Passed)
 
 --------------------------------------------------------------------------------
-PART 1: TAMANG FORMAT AT NILALAMAN NG CHAPTER 1 (THE PROBLEM AND ITS BACKGROUND)
+STEP 1: ILIPAT SA WORD / GOOGLE DOCS (10 MINUTES)
 --------------------------------------------------------------------------------
-Format ng Chapter 1:
-- Font/Style: Sundin ang QCU CCS standard (karaniwan Arial or Times New Roman 12pt,
-  1.5 or double spacing, justified text, formal third-person academic tone —
-  walang "we/our", gamitin ang "the researchers" or "the system").
-
-1.1 Introduction
-- Ano ang isusulat:
-  * Broad overview ng digital education at personal academic management sa
-    mga unibersidad sa Pilipinas (lalo na sa hybrid/blended learning setup).
-  * Bakit nahihirapan ang college students sa kalat-kalat na files (Messenger,
-    Google Drive, screenshots, paper notes) at nakakalimutang deadlines.
-  * Paano nasosolusyunan ng modern web-based Learning Management Systems (LMS)
-    gamit ang cloud database, centralized search, at automated reminders ang
-    problemang ito.
-
-1.2 Project Context
-- Ano ang isusulat:
-  * Client / Community: Mga estudyante ng Quezon City University (QCU), mula
-    1st year hanggang 4th year (hal. BSIT at iba pang undergraduate programs).
-  * Current Situation / Bottlenecks:
-    1. Kalat ang study files (PDF reviewers, PPT slides, links) sa iba't ibang
-       group chats at folders kaya mahirap balikan tuwing exam.
-    2. Walang isang tracker para sa natapos na lessons per subject at kulang
-       na activities/assignments.
-    3. Nakakaligtaan ang malapit o overdue nang deadlines dahil hiwalay ang
-       notes app sa calendar.
-    4. Mabagal o manual ang paghahanap ng specific topic sa loob ng maraming
-       PDF/DOCX reviewers.
-  * Bakit kailangan ang EduVance: Isang centralized, personal student portal
-    kung saan kontrolado ng estudyante ang kanyang semester subjects at files.
-
-1.3 Purpose and Description
-- Suggested aligned paragraph (ready to refine):
-  "According to Aljad (2023), modern Learning Management System (LMS)
-  technologies make learning more accessible and organized for students. In
-  response, EduVance is a web-based student learning management workspace
-  developed for Quezon City University (QCU) students from 1st year to 4th
-  year. It enables students to organize their semester subjects, structure
-  lessons and topic modules, upload and preview study materials (PDF, Office
-  documents, images, and links), and monitor academic tasks in one platform.
-  The system includes a Student Dashboard with personalized academic profile
-  details, an Assignments tracker with upcoming and overdue deadline tabs plus
-  work log submissions, an interactive Academic Calendar with daily agendas,
-  Subject Study Notes, Bookmarks, automated deadline notifications, and a
-  Global Search bar (Ctrl+K) capable of indexing text inside uploaded PDF and
-  DOCX documents."
-
-1.4 Objectives of the Study
-- General Objective (CORRECTED):
-  "The study aims to design, develop, and evaluate EduVance, a web-based
-  student-managed Learning Management System (LMS) that centralizes academic
-  subjects, lessons, study materials, schedules, and task tracking into a
-  secure, accessible platform to help Quezon City University students stay
-  organized and monitor their study progress."
-
-- Specific Objectives (CORRECTED & ALIGNED — 4 to 5 measurable items):
-  1. To provide a secure student authentication and academic onboarding workflow
-     (program, year level, semester) protected by Supabase Authentication and
-     Row Level Security (RLS).
-  2. To allow students to independently create, edit, organize, and manage their
-     semester subjects, topic modules, lessons, and study notes.
-  3. To implement a private cloud study material library supporting file uploads
-     (PDF, DOCX, PPTX, XLSX, images, text) with client-side full-text indexing
-     and temporary signed URL previews.
-  4. To build an assignment deadline tracker, work log manager, interactive
-     academic calendar, and automated deadline notification system (72-hour,
-     24-hour, and overdue reminders).
-  5. To evaluate the system's functionality, usability, reliability, and security
-     using automated software testing and user acceptance evaluation based on
-     ISO/IEC 25010 standards.
-
-1.5 Scope and Limitations
-- Scope (ano ang KAYA ng actual system):
-  * User Role: Single student role (`student` only) with private isolated data
-    per account.
-  * Modules Included:
-    1. Public Landing Page & Student User Guide (`how-to.html`)
-    2. Authentication (Sign Up, Sign In, Email Verification + Resend, Password
-       Recovery) & Student Profile Onboarding
-    3. Student Dashboard (Overview stats, Continue Learning, Upcoming/Overdue
-       Deadlines, Recommended Study Focus, Learning Timeline)
-    4. My Subjects (Add/Edit/Delete subjects, Course Catalog join via 8-char
-       join code, Leave enrolled course, Lessons CRUD & Mark Complete)
-    5. Topic Modules & Study Materials Library (Upload up to 20 MB, External
-       HTTPS links, Edit/Replace/Delete, Preview/Download via signed URLs,
-       Content Issue Report)
-    6. Global Search Overlay (Ctrl+K / Cmd+K across subjects, lessons, modules,
-       materials/document text, and assignments)
-    7. Assignments & Work Logs (Upcoming, Overdue, Completed, All filters;
-       Assignment types: Assignment, Project, Exam/Reviewer, Lab)
-    8. Progress & Records, Interactive Academic Calendar (monthly grid +
-       selected day agenda), Study Notes, Bookmarks, Notifications, Profile &
-       Security, and Help/FAQs.
-
-- Limitations (ano ang HINDI sakop ng actual system):
-  1. Student-only architecture: Walang separate Faculty, Instructor, Registrar,
-     o Super-Admin dashboard; hindi ito connected sa official QCU SIS/portal.
-  2. Walang interactive quiz/exam engine, automated quiz scoring, o
-     certificate generation.
-  3. Walang real-time chat, video conferencing, o payment gateway.
-  4. Nangangailangan ng active internet connection para ma-access ang Supabase
-     cloud database, authentication, at storage.
-  5. Ang uploaded files ay limitado sa maximum 20 MB per file at allowed file
-     extensions lamang (PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, TXT/MD/CSV,
-     PNG/JPG/WEBP/GIF).
-
-1.6 Significance of the Study
-- Quezon City University Students (End-Users): Mas maayos na organization ng
-  reviewers, lessons, at deadlines sa bawat semester.
-- College / Academic Community: Nagpapakita ng practical student-centered study
-  productivity tool na angkop sa curriculum ng QCU.
-- The Researchers / Developers: Nagpapaunlad ng kasanayan sa full-stack web
-  development, database security (RLS), at testing.
-- Future Researchers: Maaaring gawing baseline para sa pagdaragdag ng faculty
-  integration, mobile app, o AI study summarizer sa hinaharap.
-
+1. Buksan ang inyong SharePoint Word file (o gumawa ng kopya ng template ninyo).
+2. Burahin ang blank page (Page 3 sa dating template) at ilipat ang heading ng
+   `3.4 Testing and Evaluation Plan` sa dulo ng Chapter 3 (bago mag `CHAPTER 4:`).
+3. I-copy-paste ang bawat ready-to-put English paragraph mula sa PART 2 ng file
+   na ito (sa ibaba) papunta sa kani-kanilang section (1.1 hanggang 5.3 + References).
+   * Tip: Para sa mga Table (Table 2.1, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3) at
+     Diagrams (Figure 3.1 hanggang 3.5), buksan ang `EDUVANCE_RESEARCH_FORMAT_GUIDE.pdf`,
+     i-screenshot or i-crop nang malinaw ang mga diagram, o direktang i-render ang PDF!
 
 --------------------------------------------------------------------------------
-PART 2: TAMANG FORMAT AT NILALAMAN NG CHAPTER 2 (REVIEW OF RELATED LITERATURE)
+STEP 2: MAG-SCREENSHOT NG LIVE SITE PARA SA CHAPTER 4.1 (15 MINUTES)
 --------------------------------------------------------------------------------
-2.1 Related Literature / Concepts (Foreign & Local, ideally 2020-2026)
-- Topics na dapat i-cover (maghanap ng legitimate journals/articles):
-  1. Learning Management Systems (LMS) effectiveness in Higher Education.
-  2. Self-Regulated Learning (SRL) & student task/deadline management.
-  3. Cloud-based Storage & Full-Text Search in educational web apps.
-  4. Web Application Security, Role Isolation, & Row Level Security (RLS).
-  5. Modern Single-Page Application (SPA) architectures (React / TypeScript).
-
-2.2 Related Systems (3 to 5 existing systems + gaps)
-- Halimbawa ng systems na ikukumpara:
-  1. Google Classroom — Maganda sa class distribution pero naka-depend sa
-     teacher creation; hindi pwedeng gumawa ang student ng sariling subject
-     workspace para sa personal reviewers.
-  2. Canvas / Moodle — Enterprise LMS na heavy para sa personal study tracking
-     at kadalasan institution-managed ang access.
-  3. Notion — Flexible sa notes pero walang built-in academic course/lesson
-     progress calculation, assignment work-log tracker, o automated deadline
-     alert buckets by default.
-  4. Todoist / Google Calendar — Magaling sa deadlines pero walang subject
-     module hierarchy o built-in PDF/DOCX document content indexing.
-
-2.3 Synthesis & Feature Comparison Matrix (TABLE)
-- Gumawa ng table comparing the 4 related systems vs. EduVance across features:
-  * Student Self-Managed Subjects (Yes sa EduVance)
-  * Lesson Completion Progress Tracker (Yes sa EduVance)
-  * In-Document PDF/DOCX Full-Text Search (Yes sa EduVance)
-  * Integrated Assignment + Calendar + Study Notes (Yes sa EduVance)
-  * Per-User Private Cloud Storage w/ RLS & Signed URLs (Yes sa EduVance)
-  * Student-Only Zero-Setup Workspace (Yes sa EduVance)
-
+Buksan ang EduVance website at mag-login gamit ang student account, pagkatapos ay
+kunan ng screenshot ang 9 screens na ito at ilagay sa Chapter 4.1:
+  - Fig. 4.1: Landing Page & Sign-In / Sign-Up
+  - Fig. 4.2: Student Onboarding Screen (Full Name, Program, Year Level, Semester)
+  - Fig. 4.3: Student Dashboard (Welcome Banner, Stats, Study Focus, Deadlines)
+  - Fig. 4.4: My Subjects & Subject Detail (Topic Modules + Mark Complete)
+  - Fig. 4.5: Study Materials Upload Modal & Signed URL Preview
+  - Fig. 4.6: Global Search Overlay (Pindutin ang Ctrl+K at mag-search ng keyword)
+  - Fig. 4.7: Assignments Page (Upcoming / Overdue / Completed tabs + Work Log Modal)
+  - Fig. 4.8: Academic Calendar (Monthly grid + Daily Agenda) & Study Notes
+  - Fig. 4.9: Notifications (72h/24h/overdue alerts) & Profile Security Settings
 
 --------------------------------------------------------------------------------
-PART 3: TAMANG FORMAT AT NILALAMAN NG CHAPTER 3 (METHODOLOGY)
+STEP 3: MAGPASAGOT NG GOOGLE FORMS SURVEY PARA SA TABLE 4.3 (20 MINUTES)
 --------------------------------------------------------------------------------
-3.1 Software Development Life Cycle (SDLC)
-- Recommended Model: Agile Software Development (Iterative & Incremental Model)
-  * Bakit Agile: Mabilis nakapag-iterate ang team sa feedback (hal. pagtanggal
-    ng quiz module para mag-focus sa core student workspace, pag-aayos ng
-    onboarding & RLS policies, pagdagdag ng hash routing at overdue tracking).
-  * Phases na i-eexplain gamit ang actual project flow:
-    1. Planning: Pag-identify ng student workflow problems sa QCU at scope.
-    2. Analysis: Pag-define ng database entities, student-only security rules,
-       at file upload/search requirements.
-    3. Design: UI/UX design (Tailwind CSS, responsive sidebar + mobile drawer,
-       modals) at database schema/RLS policy design.
-    4. Development: Pagbuo gamit ang React 19 + TypeScript + Vite + Express +
-       Supabase PostgreSQL/Auth/Storage.
-    5. Testing: Automated unit & security testing (Vitest — 22 test cases),
-       TypeScript type checking (`tsc --noEmit`), build verification (`vite build`),
-       at UAT gamit ang ISO 25010.
-    6. Deployment: Production build at hosting sa Cloudflare Workers + Supabase
-       cloud database/storage.
+Gumawa ng maikling Google Form (5-point Likert Scale: 5=Strongly Agree, 4=Agree,
+3=Moderately Agree, 2=Disagree, 1=Strongly Disagree) at ipasagot sa 20-30 QCU
+students pagkatapos nilang subukan ang live site:
+  1. Functional Suitability: "EduVance provides complete student tools for organizing
+     subjects, materials, search, assignments, and schedules." (1-5)
+  2. Performance Efficiency: "Pages, global search (Ctrl+K), and file previews load
+     quickly and smoothly." (1-5)
+  3. Usability: "The interface, onboarding flow, and mobile navigation are easy to
+     understand and use." (1-5)
+  4. Reliability: "Navigation links, error handling, and data syncing work consistently
+     without losing my position or records." (1-5)
+  5. Security: "Email verification, student-only data privacy, and file previews feel
+     safe and protected." (1-5)
 
-3.2 Requirements Specification (EXACT SYSTEM SPECS)
-- Hardware Requirements (Minimum Recommended):
-  * Client Device (Student): Laptop/Desktop or Smartphone/Tablet, Dual-core CPU,
-    4 GB RAM, modern web browser (Chrome, Edge, Safari, Firefox), stable
-    internet connection.
-  * Server / Cloud Infrastructure: Managed cloud runtime (Cloudflare Workers /
-    Node.js server environment) and Supabase Cloud PostgreSQL + Object Storage.
-- Software Requirements (EXACT STACK FROM CODEBASE):
-  * Frontend Framework: React 19.0.1, TypeScript 7.0.2, Vite 8.3.0
-  * Styling & Animation: Tailwind CSS 4.3.3, Lucide React icons, Motion
-  * Client Document Parsing: `pdfjs-dist` (PDF text extraction), `mammoth` (DOCX)
-  * Backend API Middleware: Node.js, Express 4.21.2, TSX 4.21.0
-  * Database, Auth & Storage: Supabase (`@supabase/supabase-js` 2.120.0) —
-    PostgreSQL with Row Level Security (RLS), PL/pgSQL RPC functions, Supabase
-    Auth, Private Storage Bucket (`lms-materials`)
-  * Testing & Quality Tools: Vitest 5.1.2, TypeScript Compiler (`tsc --noEmit`)
-
-3.3 System Design and Architecture (DIAGRAMS TO INCLUDE)
-Gamitin ang exact details na ito para iguhit ang diagrams sa Draw.io / Lucidchart /
-Figma / dbdiagram.io:
-
-A. System Architecture Diagram:
-   [Student Browser (React 19 + Vite SPA)]
-       |-- Auth / Data / Private Signed File URLs --> [Supabase Auth, Postgres (RLS), Storage]
-       |-- Optional API Middleware (Express `server.ts`)]
-           - GET  /api/health
-           - POST /api/auth/gate (rate limiter)
-           - GET  /api/me/session
-           - POST /api/courses/:courseId/enroll
-           - POST /api/lessons/:lessonId/progress
-           - POST /api/reminders/sync
-           - POST /api/materials/report
-           - POST /api/recommendations
-       (Note: On static Cloudflare Workers hosting, client gracefully falls back
-        to authenticated Supabase RPCs when `/api/*` is static/unavailable.)
-
-B. Use Case Diagram:
-   - Primary Actor: Authenticated Student (and Unauthenticated Visitor/Guest)
-   - Guest Use Cases:
-     * View Landing Page & User Guide (`how-to.html`)
-     * Register Student Account / Sign In / Resend Verification / Reset Password
-   - Authenticated Student Use Cases:
-     * Complete Student Onboarding & Edit Profile / Change Password
-     * Manage Subjects (Add, Edit, Delete, Join via Code, Leave Enrolled Subject)
-     * Manage Lessons & Mark Lesson Complete
-     * Manage Topic Modules & Upload/Preview/Edit/Delete Study Materials
-     * Report Content Issue
-     * Perform Global Workspace & Document Search
-     * Manage Assignments/Deadlines & Submit Work Logs
-     * Manage Study Notes (Announcements), Calendar Events, Bookmarks, & Notifications
-
-C. Data Flow Diagram (DFD) / Flowchart:
-   - Level 0 (Context Diagram):
-     [Student] ---> (Login/Onboarding, Subject/Material/Task Inputs, Search Query) ---> [0. EduVance LMS]
-     [0. EduVance LMS] ---> (Dashboard Stats, Signed Material Previews, Reminders, Search Results) ---> [Student]
-     [0. EduVance LMS] <---> [Supabase Auth / PostgreSQL / Private Storage]
-   - Level 1 DFD Processes:
-     1.0 Authenticate & Onboard Student -> `auth.users`, `lms_profiles`
-     2.0 Manage Subjects, Modules & Lessons -> `lms_courses`, `lms_enrollments`, `lms_subjects`, `lms_lessons`, `lms_progress`
-     3.0 Upload, Index & Serve Materials -> `lms_materials`, `lms_material_versions`, `storage.objects (lms-materials)`
-     4.0 Track Assignments, Work Logs & Calendar -> `lms_activities`, `lms_submissions`, `lms_calendar_events`, `lms_announcements`
-     5.0 Search, Bookmarks & Notifications -> `lms_search_workspace()` RPC, `lms_bookmarks`, `lms_notifications`, `lms_sync_due_reminders()` RPC
-
-D. Entity-Relationship Diagram (ERD) & Data Dictionary (EXACT 16 TABLES):
-   Base sa `supabase/FINAL_EDUVANCE_SQL.sql`, ito ang kumpletong tables:
-   1. `lms_profiles` (id PK/FK->auth.users, email, role['student'], full_name, university, department, program, year_level, semester, last_active_at, created_at, updated_at)
-   2. `lms_courses` (id PK, instructor_id FK->auth.users, title, description, category, level, university, department, program, year_level, semester, join_code UNIQUE, is_published, created_at, updated_at)
-   3. `lms_enrollments` (id PK, course_id FK->lms_courses, student_id FK->auth.users, created_at)
-   4. `lms_lessons` (id PK, course_id FK->lms_courses, title, content, position, is_preview, duration_minutes, version, created_at, updated_at)
-   5. `lms_progress` (id PK, lesson_id FK->lms_lessons, student_id FK->auth.users, completed, completed_at, verified, verified_via, created_at, updated_at)
-   6. `lms_subjects` [Topic Modules] (id PK, course_id FK->lms_courses, title, code, description, year_level, semester, position, created_by FK->auth.users, is_personal, created_at, updated_at)
-   7. `lms_materials` (id PK, course_id FK->lms_courses, subject_id FK->lms_subjects, uploaded_by FK->auth.users, title, description, content_text, material_type, storage_path, external_url, is_personal, version, created_at, updated_at)
-   8. `lms_material_versions` (id PK, material_id FK->lms_materials, course_id FK->lms_courses, version, title, description, external_url, storage_path, archived_at)
-   9. `lms_bookmarks` (id PK, user_id FK->auth.users, course_id, lesson_id, subject_id, material_id, created_at)
-   10. `lms_announcements` [Study Notes] (id PK, course_id FK->lms_courses, title, content, is_published, created_by, created_at, updated_at)
-   11. `lms_calendar_events` (id PK, course_id FK->lms_courses, user_id FK->auth.users, title, description, event_type, starts_at, ends_at, location, is_published, created_by, created_at, updated_at)
-   12. `lms_notifications` (id PK, user_id FK->auth.users, course_id FK->lms_courses, title, message, type, is_read, read_at, dedupe_key, created_by, created_at)
-   13. `lms_activities` [Assignments] (id PK, course_id FK->lms_courses, subject_id FK->lms_subjects, title, description, activity_type, due_at, max_points, is_published, created_by, created_at, updated_at)
-   14. `lms_submissions` [Work Logs] (id PK, activity_id FK->lms_activities, student_id FK->auth.users, content, attachment_path, status, submitted_at, grade, feedback, graded_at, created_at, updated_at)
-   15. `lms_activity_logs` (id PK, actor_id FK->auth.users, course_id FK->lms_courses, action, entity_type, entity_id, details, created_at)
-   16. `lms_content_reports` (id PK, reporter_id FK->auth.users, course_id FK->lms_courses, material_id FK->lms_materials, lesson_id FK->lms_lessons, issue_category, description, status, created_at)
-
-   Key RPC Functions (PostgreSQL Security Definer):
-   - `lms_list_available_courses()`
-   - `lms_enroll_in_course(p_course_id)`
-   - `lms_join_course(p_join_code)`
-   - `lms_set_lesson_progress(p_lesson_id, p_completed)`
-   - `lms_sync_due_reminders()`
-   - `lms_search_workspace(p_query, p_type)`
-
-3.4 Testing and Evaluation Plan
-- Automated Software Testing (actual implemented tests):
-  1. Unit Testing (`src/domain/lms.test.ts`, `src/lib/format.test.ts`): Tests
-     onboarding checks, student subject visibility/isolation, lesson progress
-     calculation, overdue/pending assignments, global search scoping, file
-     upload validation, and text formatting.
-  2. Security & Integration Testing (`src/server/security.test.ts`): Tests HTTP
-     401 authentication enforcement, student role locking, client payload
-     tampering rejection (HTTP 400), cross-student access blocking (HTTP 403),
-     auth rate limiting (HTTP 429), and SQL RLS/trigger rules.
-  3. Build & Type Verification: `npm test` (22 passing tests), `npm run lint`
-     (`tsc --noEmit`), and `npm run build` (`vite build`).
-- User Acceptance Testing (UAT) Evaluation Instrument:
-  * Survey using 5-point Likert Scale based on ISO/IEC 25010 Software Quality
-    Characteristics:
-    - Functional Suitability
-    - Performance Efficiency
-    - Usability
-    - Reliability
-    - Security
-    - Maintainability & Portability
-  * Statistical Treatment: Weighted Mean Formula (WM = sum(f * x) / N) with
-    verbal interpretation scale (e.g., 4.50-5.00 Strongly Agree / Highly
-    Acceptable, 3.50-4.49 Agree / Acceptable, etc.).
-
+PAANO I-COMPUTE ANG WEIGHTED MEAN SA GOOGLE SHEETS / EXCEL:
+1. I-click ang "View in Sheets" sa Google Forms.
+2. Sa ilalim ng bawat column ng tanong, i-type:
+     =AVERAGE(B2:B31)
+   (Palitan ang B2:B31 ng actual row range ng respondents ninyo.)
+3. Kunin ang Overall Grand Weighted Mean gamit ang:
+     =AVERAGE(B32:F32)
+4. Tingnan ang Table 3.4 para sa Verbal Interpretation:
+   * 4.50 - 5.00 = Strongly Agree / Highly Acceptable
+   * 3.50 - 4.49 = Agree / Acceptable
+   * 2.50 - 3.49 = Moderately Agree / Moderately Acceptable
+   * 1.50 - 2.49 = Disagree / Slightly Acceptable
+   * 1.00 - 1.49 = Strongly Disagree / Not Acceptable
+5. Ilagay ang mga lumabas na score at interpretation sa `Table 4.3` sa Chapter 4.2!
 
 --------------------------------------------------------------------------------
-PART 4: QUICK GUIDE FOR CHAPTERS 4 & 5 (PARA READY KAYO SA FINALS)
+STEP 4: I-SYNC ANG DATABASE SA SUPABASE (5 MINUTES)
 --------------------------------------------------------------------------------
-- Chapter 4.1 (Screenshots to include):
-  1. Landing Page & Student Sign-In / Sign-Up Screen
-  2. Student Onboarding Form (Course, Year Level, Semester)
-  3. Student Dashboard (with Welcome Banner, Stats, Overdue/Upcoming Deadlines)
-  4. My Subjects & Subject Detail View (Lessons + Mark Complete + Topic Modules)
-  5. Study Materials Upload Modal & Document Preview
-  6. Global Search Overlay (Ctrl+K) showing document text match
-  7. Assignments (Upcoming / Overdue / Completed) & Work Log Modal
-  8. Interactive Academic Calendar + Agenda & Study Notes
-  9. Profile & Security + Notifications
-
-- Chapter 5.2 (Conclusions):
-  * Sagutin 1-to-1 ang 5 Specific Objectives sa Chapter 1.4.
-- Chapter 5.3 (Recommendations):
-  * Optional future features tulad ng mobile app wrapper (PWA/Android),
-    group study sharing, faculty review workflow, o AI study reviewer.
-
+1. Buksan ang Supabase Dashboard -> Project ninyo -> SQL Editor.
+2. Buksan ang file na `supabase/FINAL_EDUVANCE_SQL.sql` mula sa project folder.
+3. I-copy-paste lahat ng SQL sa SQL Editor at pindutin ang RUN.
+   (Tinitiyak nito na tugma ang 16 tables, quiz-free schema, `lms_search_workspace`,
+   at `lms_sync_due_reminders` RPC sa website at sa documentation.)
 
 --------------------------------------------------------------------------------
-PART 5: PAANO I-PUSH SA GITHUB ACCOUNT NINYO
-(Repo: https://github.com/learningmanagementqcu-art/lmsqcubait-1b)
+STEP 5: PAANO I-PUSH SA GITHUB REPO (`lmsqcubait-1b`) (5 MINUTES)
 --------------------------------------------------------------------------------
-1. Sa Google AI Studio Build UI, gamitin ang Download / Export project (o
-   GitHub export button kung available) para makuha ang updated files sa
-   computer ninyo. (Hindi direktang maka-git push ang sandbox dahil walang
-   `.git` folder o GitHub login token sa loob ng sandbox.)
-2. I-extract / i-copy ang updated files papunta sa local folder ng repository
-   ninyo (`lmsqcubait-1b`).
-   * IMPORTANT: Siguraduhing HINDI makakasama ang `.env` o kahit anong secret
-     API keys (`node_modules/` at `dist/` ay naka-`.gitignore` na).
-3. Buksan ang terminal sa loob ng `lmsqcubait-1b` folder at i-run:
-     git status
-     git add .
-     git commit -m "Remove quizzes/certificates, add hash routing, CRUD edits, and research guide"
-     git push origin main
-   (Kung `master` ang branch ninyo sa GitHub, gamitin ang `git push origin master`.)
-4. Pagkatapos mag-push, buksan ang Supabase Dashboard -> SQL Editor at i-run ang
-   `supabase/FINAL_EDUVANCE_SQL.sql` kung kailangan i-sync ang updated SQL
-   rules at search/reminder RPCs sa database.
+1. I-download / Export ang buong updated project mula sa Google AI Studio UI.
+   (Wala kasing `.git` credentials sa loob ng online sandbox kaya sa computer
+   ninyo gagawin ang push.)
+2. Buksan ang local `lmsqcubait-1b` folder sa computer ninyo at i-replace/copy
+   ang updated project files.
+   * IMPORTANT: HUWAG isama ang `.env` file na may secret keys. (`node_modules/`
+     at `dist/` ay naka-ignore na sa `.gitignore`.)
+3. Buksan ang Terminal / Git Bash sa loob ng `lmsqcubait-1b` folder at i-run
+   isa-isa ang commands na ito:
+
+   git status
+   git add .
+   git commit -m "Align EduVance LMS student-only codebase and WS101 documentation"
+   git push origin main
+
+   *(Kung `master` ang branch name sa GitHub ninyo, gamitin ang `git push origin master`.)*
+
+
+================================================================================
+PART 2: READY-TO-COPY IDEAL & PERFECT PARAGRAPHS (EXACT FORMAT, NO PLACEHOLDERS)
+================================================================================
+
+--- CHAPTER 1: THE PROBLEM AND ITS BACKGROUND ---
+
+[1.1 Introduction]
+Modern higher education increasingly relies on digital platforms to support blended learning, independent study, and structured academic task management. Despite daily access to laptops and smartphones, many college students still organize their coursework across disconnected applications such as group messaging chats, scattered cloud folders, image screenshots, and manual notes. This fragmented workflow frequently causes misplaced reviewers, overlooked deadlines, and inconsistent tracking of completed lessons across multiple subjects within a semester.
+
+Web-based Learning Management Systems (LMS) address these operational challenges by centralizing educational materials, academic schedules, and personal progress inside a unified online workspace. While traditional institutional platforms prioritize instructor-led content distribution, university students equally benefit from a self-directed system where they can organize enrolled subjects, index uploaded documents for rapid keyword retrieval, and monitor upcoming or overdue deliverables. Powered by cloud PostgreSQL storage, client-side document parsing, and automated deadline alerts, modern web systems establish a dependable foundation for academic information access and personal performance monitoring.
+
+[1.2 Project Context]
+At Quezon City University (QCU), undergraduate students from first year to fourth year manage multiple lecture and laboratory subjects simultaneously every semester. Under their existing study workflow, lecture handouts, slide decks, PDF reviewers, and activity guidelines are often shared across informal messaging threads and saved inconsistently across personal devices. When laboratory submissions, project deliverables, or major examinations approach, students frequently spend unnecessary time scrolling through chat histories and unindexed folders just to locate essential study materials.
+
+Moreover, monitoring personal academic standing without an integrated tracker creates recurring bottlenecks. Students lack a single consolidated view indicating which course lessons have already been completed, which requirements are due within 24 to 72 hours or have become overdue, and which study notes belong to each subject module. Relying on separate calendars, static folders, and manual checklists increases the risk of missed deadlines and fragmented examination review. These challenges demonstrate the clear need for EduVance, a student-managed web learning workspace built specifically to help QCU students centralize their subjects, study materials, and academic schedules.
+
+[1.3 Purpose and Description]
+According to Aljad, R. (2023), modern LMS technologies make learning more accessible and engaging for students, allowing them to learn easily and giving anyone better opportunities for education. In connection, EduVance is a web-based Learning Management System (LMS) designed for Quezon City University (QCU) students from 1st year to 4th year. It aims to help students organize and access their academic materials in a more convenient and manageable way.
+
+The system allows students to add or join their subjects, where they can organize structured lessons, learning materials, topic modules, and academic activities. It also includes a Progress and Records feature that enables students to monitor their lesson completion percentage and review which assignment work logs have already been submitted and which tasks remain upcoming or overdue. Other features include subject study notes (announcements), an interactive academic calendar with a daily agenda for schedules and important dates, automated deadline reminders, and profile security controls. EduVance also provides a global search bar (Ctrl+K) that helps students find their activities, modules, lessons, and text inside uploaded PDF or DOCX materials by simply typing a keyword.
+
+By combining these features in one platform, EduVance aims to help students manage their academic tasks more efficiently, keep their learning materials organized in private cloud storage, and make their academic works easier to access.
+
+[1.4 Objectives of the Study]
+General Objective:
+The study aims to design, develop, and evaluate EduVance, a web-based student-managed Learning Management System (LMS) that enhances academic information access, organizes semester subjects and learning resources, and supports personal performance monitoring through an accessible and secure online workspace that helps students stay on track with their studies.
+
+Specific Objectives:
+1. To implement a secure student authentication and academic onboarding workflow protected by Supabase Authentication and PostgreSQL Row Level Security (RLS), ensuring strict per-student data isolation.
+2. To enable students to independently create, edit, organize, and track their semester subjects, topic modules, structured lessons, completion percentages, and study notes within a unified workspace.
+3. To provide a centralized private cloud material library supporting file uploads and external HTTPS links with temporary signed URL previews and client-side full-text search across uploaded PDF and DOCX documents.
+4. To integrate an assignment deadline tracker with upcoming, overdue, and completed work log management alongside an interactive academic calendar and automated deadline reminder notifications.
+5. To evaluate the system's functionality, performance efficiency, usability, reliability, and security through automated unit and security testing as well as user acceptance evaluation anchored on ISO/IEC 25010 standards.
+
+[1.5 Scope and Limitations]
+Scope:
+EduVance operates as a student-only web application where every registered account is assigned the single protected 'student' role. The system encompasses eight integrated modules: (1) Student Authentication and Onboarding (registration, login, email verification resend, password reset, and course/year-level/semester setup); (2) Student Dashboard displaying academic overview metrics, study focus recommendations, and an activity timeline; (3) My Subjects supporting subject creation, editing, deletion, joining via an 8-character join code, leaving enrolled courses, and lesson completion tracking; (4) Topic Modules and Private Material Library accepting HTTPS links and files (PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, TXT/MD/CSV, PNG/JPG/WEBP/GIF) with client-side PDF/DOCX text indexing; (5) Global Search Overlay (Ctrl+K / Cmd+K); (6) Assignments and Work Logs with Upcoming, Overdue, Completed, and All tabs; (7) Interactive Academic Calendar with monthly grid and daily agenda; and (8) Study Notes, Bookmarks, Automated Deadline Reminders, Content Issue Reporting, and Profile Security settings.
+
+Limitations:
+The system is strictly designed for personal student academic management and does not include instructor, faculty, registrar, or administrator portals, nor does it connect directly to Quezon City University's official Student Information System (SIS) or grading database. EduVance does not support interactive online quizzes, automated exam scoring, certificate issuance, real-time chat messaging, video conferencing, or online payment gateways. An active internet connection and a modern web browser are required to authenticate and synchronize data with Supabase Cloud. Uploaded attachments are capped at 20 MB per file and restricted to approved document and image formats.
+
+[1.6 Significance of the Study]
+- Quezon City University Students (End-Users): Provides a centralized, distraction-free workspace where students can organize semester subjects, search inside uploaded PDF/DOCX reviewers, monitor lesson progress, and prevent missed deadlines.
+- College of Computer Studies / Academic Community: Encourages disciplined self-regulated study habits and structured digital resource organization aligned with the semester coursework of QCU programs.
+- The Researchers / Developers: Strengthens practical software engineering proficiency across React, TypeScript, Express middleware, PostgreSQL Row Level Security (RLS), cloud object storage, and automated testing.
+- Future Researchers: Establishes a documented architectural baseline and open codebase reference for future teams extending the platform with Progressive Web App offline support, peer study sharing, or institutional LMS integrations.
+
+
+--- CHAPTER 2: REVIEW OF RELATED LITERATURE AND SYSTEMS ---
+
+[2.1 Related Literature / Concepts]
+Web-based Learning Management Systems (LMS) play a vital role in modern higher education by structuring coursework delivery and expanding flexible access to study materials. According to Aljad (2023), contemporary LMS technologies make learning more convenient, mobile, and engaging for college students outside physical classrooms. Research on self-regulated learning further confirms that digital platforms significantly strengthen academic performance, motivation, and reflection when they embed dedicated features for goal monitoring and task tracking (Khiat & Vogel, 2022). Similarly, systematic reviews by Du et al. (2023) emphasize that capturing and surfacing structured learning traces enables students to evaluate their study consistency and address pending academic requirements proactively.
+
+In the Philippine higher education context, evaluating campus LMS platforms using the ISO/IEC 25010 Software Quality Model has become an established benchmark for measuring user satisfaction. For instance, Cruz, Requillo, and Buladaco (2023) evaluated the Blackboard Ultra LMS at Mapua Malayan Colleges Mindanao across 336 undergraduate students, demonstrating that functional suitability, usability, security, and maintainability strongly govern student adoption regardless of academic program or year level. These findings reinforce the importance of designing intuitive, reliable interfaces tailored to student workflows.
+
+From a web engineering standpoint, modern Single-Page Applications (SPAs) built with React and TypeScript accelerate component development, preserve type safety, and improve client-side responsiveness through virtual DOM rendering and modular state management (Jonathan & Suprihadi, 2023; Kothapalli, 2024). To protect multi-user data stored in shared cloud databases, PostgreSQL Row Level Security (RLS) attaches explicit access predicates directly at the table engine level via USING and WITH CHECK policies, preventing cross-account data exposure even if client requests are manipulated (PostgreSQL Global Development Group, 2024). Combining React/TypeScript SPAs with client-side PDF/DOCX text extraction and database-level RLS enables EduVance to deliver rapid document search and strict per-student privacy simultaneously.
+
+[2.2 Related Systems]
+To position EduVance relative to existing digital tools, the researchers examined four widely adopted academic and productivity platforms: Google Classroom, Moodle/Canvas, Notion, and Google Calendar.
+
+Google Classroom streamlines instructor-led assignment distribution and class announcements; however, students cannot independently create custom semester subjects, organize personal topic modules, or track private lesson completion checklists outside faculty-owned classes. Enterprise LMS platforms such as Moodle and Canvas offer deep administrative capabilities, yet their institutional governance and complex navigation limit flexibility for quick student self-organization.
+
+General productivity workspaces like Notion support customizable pages and notes, but they require manual database templates and lack native lesson completion percentages, dedicated overdue assignment work-log tabs, automated 72-hour/24-hour deadline alerts, and automatic in-document PDF/DOCX text search on free student accounts. Likewise, standalone scheduling applications such as Google Calendar manage calendar events effectively without linking deadlines to structured course modules or private cloud reviewer libraries.
+
+[2.3 Synthesis]
+Reviewing these existing platforms highlights a persistent gap between rigid, instructor-controlled institutional LMS platforms and generic personal productivity applications. EduVance bridges this gap by uniting structured subject, module, and lesson progress monitoring with private cloud storage, automatic PDF/DOCX full-text search, overdue assignment tracking, and an integrated academic calendar inside a zero-setup student-only workspace. (See Table 2.1 in the PDF.)
+
+
+--- CHAPTER 3: METHODOLOGY ---
+
+[3.1 Software Development Life Cycle (SDLC)]
+The researchers adopted the Agile Software Development Life Cycle (SDLC) following an iterative and incremental model. Agile was selected because it allowed rapid prototyping, continuous feature testing, and immediate scope refinement based on actual usability evaluation--such as streamlining the system strictly around student self-management, preserving navigation state via hash routing, and strengthening overdue deadline filtering and RLS data isolation.
+- Planning: Identified the coursework fragmentation problems experienced by QCU students and defined the single-role student scope, functional priorities, and security objectives.
+- Analysis: Mapped end-to-end student workflows across subjects, modules, materials, assignments, and schedules, establishing 16 relational database entities and strict Row Level Security boundaries.
+- Design: Designed responsive user interfaces using Tailwind CSS alongside the hybrid React-Express-Supabase system architecture, Use Case diagram, Level 1 DFD, System Flowchart, and ERD.
+- Development: Implemented the SPA using React 19, TypeScript, Vite, pdfjs-dist, and mammoth; built Express /api/* security middleware; and deployed PostgreSQL tables, triggers, and RPCs on Supabase.
+- Testing: Verified core domain logic, upload validation, and role isolation using 22 automated Vitest test cases, TypeScript static checks, Vite production builds, and ISO/IEC 25010 evaluation planning.
+- Deployment: Published the production build on Cloudflare Workers (lmsqcubait-1b.learningmanagementqcu.workers.dev) integrated with Supabase Cloud Authentication, PostgreSQL, and Private Storage.
+
+[3.2 Requirements Specification]
+EduVance operates as a responsive cloud-backed web application accessible from desktop and mobile browsers without requiring local database software. (See Tables 3.1 and 3.2 in the PDF for Hardware Specs & Software Stack.)
+
+[3.3 System Design and Architecture]
+EduVance implements a decoupled hybrid client-cloud architecture compatible with both Express middleware servers and static edge hosting (Cloudflare Workers). The React SPA communicates with Supabase Authentication, PostgreSQL, and private object storage (lms-materials) over HTTPS, gracefully falling back to authenticated Security Definer RPCs when /api/* routes are served statically. (See Figures 3.1 to 3.5 and Table 3.3 in the PDF.)
+
+[3.4 Testing and Evaluation Plan]
+System reliability and correctness are evaluated using automated engineering tests alongside User Acceptance Testing (UAT). Automated testing covers unit verification (src/domain/lms.test.ts and src/lib/format.test.ts) for onboarding validation, per-student subject isolation, lesson completion percentages, overdue assignment filtering, and upload file security, paired with security integration testing (src/server/security.test.ts) for HTTP 401/400/403/429 access controls, JWT student-role enforcement, and PostgreSQL RLS rules.
+
+For User Acceptance Testing, Quezon City University students evaluate the deployed platform using a structured five-point Likert scale questionnaire anchored on five ISO/IEC 25010 software quality characteristics: Functional Suitability, Performance Efficiency, Usability, Reliability, and Security. Survey responses are analyzed using the Weighted Mean formula (WM = sum(f * x) / N) and interpreted according to Table 3.4.
+
+
+--- CHAPTER 4: RESULTS AND DISCUSSION ---
+
+[4.1 System Implementation]
+EduVance was successfully implemented and deployed as a responsive student learning workspace hosted on Cloudflare Workers and integrated with Supabase Cloud. Unauthenticated visitors land on the public overview page and Student User Guide before registering or signing in via Supabase Authentication. Newly verified students complete the academic onboarding screen (Full Name, Program, Year Level, and Semester) prior to entering the Student Dashboard.
+
+Inside the authenticated portal, students manage their enrolled or self-created subjects, structured lessons, topic modules, and private study materials (up to 20 MB per file), perform instant Global Search (Ctrl+K) across uploaded PDF and DOCX text, monitor upcoming and overdue assignment deadlines alongside work logs, inspect schedules on the Interactive Academic Calendar, and manage study notes, bookmarks, automated reminders, and profile security settings. (See Table 4.1 in the PDF for screenshot captions Fig. 4.1 to Fig. 4.9.)
+
+[4.2 Testing and Evaluation Results]
+Prior to user deployment, the EduVance codebase underwent complete automated verification using Vitest, TypeScript static type checking (tsc --noEmit), and Vite production compilation. All 22 unit and security integration tests passed with zero failures, confirming accurate lesson progress calculations, overdue deadline filtering, safe upload validation, and strict student Row Level Security isolation (Table 4.2). Table 4.3 provides the finalized ISO/IEC 25010 evaluation summary matrix prepared for recording respondent Weighted Mean scores.
+
+
+--- CHAPTER 5: SUMMARY, CONCLUSIONS, AND RECOMMENDATIONS ---
+
+[5.1 Summary of Findings]
+This study addressed the fragmentation of academic materials, lesson monitoring, and deadline tracking among Quezon City University students through the design and implementation of EduVance, a web-based student-managed Learning Management System. Developed using the Agile SDLC model, React 19, TypeScript, Tailwind CSS, Express security middleware, Cloudflare Workers, and Supabase Cloud (Authentication, PostgreSQL with Row Level Security, and Private Storage), the platform provides a unified single-role student workspace. Automated engineering verification confirmed 22 out of 22 passing test cases alongside zero TypeScript compilation or production build errors, validating strict per-student data isolation, accurate completion and overdue tracking, and responsive cross-device usability.
+
+[5.2 Conclusions]
+Based on the implemented modules and verified system results aligned directly with the Specific Objectives in Chapter 1, the researchers draw the following conclusions:
+1. EduVance successfully enforces secure student authentication, email verification handling, and academic profile onboarding protected by Supabase Auth and PostgreSQL Row Level Security (RLS), guaranteeing strict isolation of student data.
+2. Students can independently create, edit, organize, join, and monitor their semester subjects, topic modules, structured lessons, completion percentages, and study notes inside one cohesive web application.
+3. The centralized private material library securely stores and previews study attachments via time-limited signed URLs while client-side PDF and DOCX text extraction powers rapid Global Search (Ctrl+K) across uploaded reviewers.
+4. The integrated assignment tracker featuring upcoming, overdue, and completed filters, paired with student work logs, an interactive academic calendar, and deduplicated deadline alerts, effectively prevents missed deliverables.
+5. Comprehensive unit, security, and static build testing verified high functional correctness, access control integrity, and reliability readiness prior to student user acceptance evaluation under ISO/IEC 25010 standards.
+
+[5.3 Recommendations]
+To further expand the academic utility and long-term capabilities of EduVance, the researchers recommend the following enhancements for future development iterations:
+1. Implement Progressive Web App (PWA) offline caching so students can continue reviewing previously opened study outlines and subject notes during intermittent campus connectivity.
+2. Introduce optional peer study-group sharing permissions allowing students to share curated module reviewers with classmates while preserving private assignment and work-log records.
+3. Explore future university Single Sign-On (SSO) integration or automated semester subject import tools to simplify initial course setup at the beginning of each academic term.
+
+[References]
+Aljad, R. R. (2023). Analysis of development trends and experience of using LMS in modern education: An overview. E-Learning Innovations Journal.
+Cruz, J. P. T., Requillo, E. G. T., & Buladaco, M. V. M. (2023). Evaluating the performance of the Blackboard Ultra Learning Management System in Mapua Malayan Colleges Mindanao using the ISO/IEC 25010 model. International Journal of Research Publications (IJRP), 130(1), 141-154.
+Du, H., et al. (2023). What can online traces tell us about students' self-regulated learning? A systematic review of online trace data analysis. Computers & Education.
+Jonathan, R., & Suprihadi. (2023). Development of front-end web applications utilizing Single Page Application framework and React.js library. International Journal of Software Engineering and Computer Science (IJSECS).
+Khiat, H., & Vogel, C. (2022). A self-regulated learning management system: Enhancing performance, motivation and reflection in learning. Journal of University Teaching and Learning Practice.
+Kothapalli, M. (2024). Performance analysis of Single Page Applications. International Journal of Science and Research (IJSR).
+PostgreSQL Global Development Group. (2024). PostgreSQL Documentation: Row Security Policies. https://www.postgresql.org/docs/current/ddl-rowsecurity.html
 ================================================================================

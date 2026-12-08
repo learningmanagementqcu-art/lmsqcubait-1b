@@ -9,6 +9,7 @@ import {
   completedLessonCount,
   courseById,
   filteredMySubjects,
+  formatSubjectLabel,
   isBookmarked,
   lessonCount,
   mySubjects,
@@ -108,9 +109,16 @@ function SubjectCard({ subject }: { subject: Course }) {
         className={`relative bg-gradient-to-br ${tone} p-5 text-white min-h-[124px] flex flex-col justify-between`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-lime-200">
-            {subject.department || subject.category || "Subject"}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            {subject.department && (
+              <span className="px-2 py-0.5 rounded-md bg-white/15 text-[11px] font-bold text-lime-200 tracking-wide">
+                {subject.department}
+              </span>
+            )}
+            <span className="text-[11px] font-medium text-emerald-100/85 truncate">
+              {subject.category || "Subject"}
+            </span>
+          </div>
           <BookmarkButton type="course" id={subject.id} />
         </div>
         <h3 className="text-base font-bold text-white leading-snug line-clamp-2 mt-3">
@@ -189,12 +197,16 @@ function MaterialRow({ material }: { material: Material }) {
           <Icon name={icon} size={17} />
         </div>
         <div className="min-w-0">
-          <strong className="block text-sm font-semibold text-slate-900 truncate">
-            {material.title}
-          </strong>
-          <p className="text-xs text-slate-500 truncate">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="text-sm font-semibold text-slate-900 truncate">
+              {material.title}
+            </strong>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-[11px] font-semibold text-emerald-900 truncate max-w-[220px]">
+              {formatSubjectLabel(subject)}
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 truncate mt-0.5">
             {[
-              subject?.title,
               topic?.title,
               material.material_type,
               `v${material.version || 1}`,
@@ -306,8 +318,11 @@ function ActivityRow({ activity }: { activity: Activity }) {
         <strong className="block text-sm font-semibold text-slate-900 truncate">
           {activity.title}
         </strong>
-        <p className="text-xs text-slate-500 tabular-nums">
-          {courseById(state, activity.course_id)?.title || "Subject"} ·{" "}
+        <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+          <span className="font-semibold text-emerald-800">
+            {formatSubjectLabel(courseById(state, activity.course_id))}
+          </span>{" "}
+          ·{" "}
           {activity.activity_type
             ? `${activity.activity_type[0].toUpperCase()}${activity.activity_type.slice(1)} · `
             : ""}
@@ -379,7 +394,7 @@ function ActivityRow({ activity }: { activity: Activity }) {
  * Subjects, Lessons, Assignments & Academics progress.
  */
 function DashboardPage() {
-  const { state, navigate, openModal, setSearchOpen, openLessonView, markRead } =
+  const { state, navigate, update, openModal, setSearchOpen, openLessonView, markRead } =
     useWorkspace();
   const subjects = mySubjects(state);
   const fullName = currentUserName(state);
@@ -400,7 +415,9 @@ function DashboardPage() {
 
   const pendingAssignments = pendingActivities(state);
   const overdueCount = overdueActivities(state).length;
-  const unreadNotifications = state.notifications.filter((n) => !n.read_at);
+  const unreadNotifications = state.notifications.filter(
+    (n) => !n.read_at && !n.is_read,
+  );
   const recentNotes = state.announcements
     .filter((a) => canAccessSubject(state, a.course_id))
     .slice(0, 4);
@@ -738,20 +755,24 @@ function DashboardPage() {
               />
               <div className="space-y-4">
                 {subjects.map((subject) => (
-                  <div
+                  <button
                     key={subject.id}
-                    className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2.5"
+                    type="button"
+                    onClick={() =>
+                      update({ selectedCourse: subject.id, view: "subject" })
+                    }
+                    className="w-full text-left p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-emerald-50/40 hover:border-emerald-200 transition-colors space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <strong className="text-sm text-slate-900 truncate">
-                        {subject.title}
+                        {formatSubjectLabel(subject)}
                       </strong>
-                      <span className="text-xs font-bold text-emerald-800 tabular-nums">
+                      <span className="text-xs font-bold text-emerald-800 tabular-nums shrink-0">
                         {subjectProgress(state, subject.id)}%
                       </span>
                     </div>
                     <ProgressBar state={state} courseId={subject.id} />
-                  </div>
+                  </button>
                 ))}
               </div>
             </section>
@@ -818,28 +839,38 @@ function DashboardPage() {
             />
             {unreadNotifications.length ? (
               <div className="divide-y divide-slate-100">
-                {unreadNotifications.slice(0, 4).map((item) => (
-                  <div
-                    key={item.id}
-                    className="py-3 flex items-start justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900">
-                        {item.title}
-                      </p>
-                      <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
-                        {item.body || item.message}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void markRead(item.id)}
-                      className="text-[11px] font-semibold text-emerald-800 hover:underline shrink-0"
+                {unreadNotifications.slice(0, 4).map((item) => {
+                  const notifSubject = item.course_id
+                    ? courseById(state, item.course_id)
+                    : undefined;
+                  return (
+                    <div
+                      key={item.id}
+                      className="py-3 flex items-start justify-between gap-3"
                     >
-                      Mark read
-                    </button>
-                  </div>
-                ))}
+                      <div className="min-w-0">
+                        {notifSubject && (
+                          <p className="text-[11px] font-semibold text-emerald-800 truncate">
+                            {formatSubjectLabel(notifSubject)}
+                          </p>
+                        )}
+                        <p className="text-xs font-bold text-slate-900">
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
+                          {item.body || item.message}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void markRead(item.id)}
+                        className="text-[11px] font-semibold text-emerald-800 hover:underline shrink-0"
+                      >
+                        Mark read
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <EmptyState
@@ -1945,27 +1976,33 @@ function CalendarPage() {
           )}
         </div>
         <div className="hidden sm:block mt-1 space-y-1">
-          {dayEvents.slice(0, 2).map((ev) => (
-            <button
-              key={`${ev.kind}-${ev.id}`}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (ev.kind === "deadline") {
-                  openModal({ type: "submission", activityId: ev.id });
-                } else {
-                  openModal({ type: "event-view", eventId: ev.id });
-                }
-              }}
-              className={`w-full text-left px-1.5 py-0.5 rounded text-[11px] font-medium truncate ${
-                ev.kind === "deadline"
-                  ? "bg-amber-50 text-amber-900 hover:bg-amber-100"
-                  : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
-              }`}
-            >
-              {ev.title}
-            </button>
-          ))}
+          {dayEvents.slice(0, 2).map((ev) => {
+            const evSubject = ev.course_id ? courseById(state, ev.course_id) : undefined;
+            const prefix = evSubject ? evSubject.department || evSubject.title : "";
+            const label = prefix ? `${prefix}: ${ev.title}` : ev.title;
+            return (
+              <button
+                key={`${ev.kind}-${ev.id}`}
+                type="button"
+                title={evSubject ? `${formatSubjectLabel(evSubject)} — ${ev.title}` : ev.title}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (ev.kind === "deadline") {
+                    openModal({ type: "submission", activityId: ev.id });
+                  } else {
+                    openModal({ type: "event-view", eventId: ev.id });
+                  }
+                }}
+                className={`w-full text-left px-1.5 py-0.5 rounded text-[11px] font-medium truncate ${
+                  ev.kind === "deadline"
+                    ? "bg-amber-50 text-amber-900 hover:bg-amber-100"
+                    : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
           {dayEvents.length > 2 && (
             <p className="text-[10px] font-semibold text-emerald-800 px-1">
               +{dayEvents.length - 2} more
@@ -2076,8 +2113,8 @@ function CalendarPage() {
                   <p className="text-xs font-semibold text-emerald-800">
                     {ev.kind === "deadline" ? "Assignment deadline" : "Calendar event"}
                     {ev.course_id
-                      ? ` · ${courseById(state, ev.course_id)?.title || ""}`
-                      : ""}
+                      ? ` · ${formatSubjectLabel(courseById(state, ev.course_id))}`
+                      : " · Personal schedule"}
                   </p>
                   <p className="text-sm font-semibold text-slate-900 truncate mt-0.5">
                     {ev.title}
@@ -2497,7 +2534,7 @@ function BookmarksPage() {
 
 function NotificationsPage() {
   const { state, markRead, markAllRead } = useWorkspace();
-  const unread = state.notifications.filter((item) => !item.read_at).length;
+  const unread = state.notifications.filter((item) => !item.read_at && !item.is_read).length;
 
   return (
     <div className="space-y-6">
@@ -2520,35 +2557,46 @@ function NotificationsPage() {
 
       {state.notifications.length ? (
         <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
-          {state.notifications.map((item) => (
-            <div
-              key={item.id}
-              className={`p-4 flex items-start justify-between gap-4 ${
-                item.read_at ? "opacity-65" : ""
-              }`}
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900">
-                  {item.title}
-                </p>
-                <p className="text-xs text-slate-600 mt-1">
-                  {item.body || item.message}
-                </p>
-                <p className="text-[11px] text-slate-400 mt-1.5 tabular-nums">
-                  {formatDateTime(item.created_at)}
-                </p>
+          {state.notifications.map((item) => {
+            const isRead = Boolean(item.read_at || item.is_read);
+            const notifSubject = item.course_id
+              ? courseById(state, item.course_id)
+              : undefined;
+            return (
+              <div
+                key={item.id}
+                className={`p-4 flex items-start justify-between gap-4 ${
+                  isRead ? "opacity-65" : ""
+                }`}
+              >
+                <div className="min-w-0">
+                  {notifSubject && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-[11px] font-semibold text-emerald-900 mb-1">
+                      {formatSubjectLabel(notifSubject)}
+                    </span>
+                  )}
+                  <p className="text-sm font-semibold text-slate-900">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    {item.body || item.message}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-1.5 tabular-nums">
+                    {formatDateTime(item.created_at)}
+                  </p>
+                </div>
+                {!isRead && (
+                  <button
+                    type="button"
+                    onClick={() => void markRead(item.id)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0"
+                  >
+                    Mark read
+                  </button>
+                )}
               </div>
-              {!item.read_at && (
-                <button
-                  type="button"
-                  onClick={() => void markRead(item.id)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 shrink-0"
-                >
-                  Mark read
-                </button>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <EmptyState
@@ -2865,8 +2913,17 @@ function ProfilePage() {
   );
 }
 
+const DEVELOPER_EMAIL = "learningmanagementqcu@gmail.com";
+const DEVELOPER_SMS = "098684240450";
+
 function HelpPage() {
-  const { state, setSearchOpen, copyDiagnostics } = useWorkspace();
+  const { state, setSearchOpen, copyDiagnostics, notify, showError } =
+    useWorkspace();
+  const [issueArea, setIssueArea] = useState("Bug / System Error");
+  const [affectedArea, setAffectedArea] = useState("");
+  const [problemMessage, setProblemMessage] = useState("");
+  const [includeDiagnostics, setIncludeDiagnostics] = useState(true);
+
   const faqs = [
     [
       "How do I add my subjects or enroll in preconfigured courses?",
@@ -2886,15 +2943,51 @@ function HelpPage() {
     ],
   ];
 
+  const reportPayload = [
+    `EduVance Problem Report`,
+    `Category: ${issueArea}`,
+    `Affected Page / Subject: ${affectedArea.trim() || "Not specified"}`,
+    `Student: ${currentUserName(state)} (${state.user?.email || "No email"})`,
+    ``,
+    `Problem Details:`,
+    problemMessage.trim() || "(Describe the issue you encountered here)",
+    ...(includeDiagnostics
+      ? [
+          ``,
+          `Diagnostics:`,
+          `View=${state.view}, Subjects=${state.courses.length}, LoadErrors=${state.loadErrors.length}`,
+        ]
+      : []),
+  ].join("\n");
+
+  const emailHref = `mailto:${DEVELOPER_EMAIL}?subject=${encodeURIComponent(
+    `[EduVance Support] ${issueArea}${affectedArea.trim() ? ` - ${affectedArea.trim()}` : ""}`,
+  )}&body=${encodeURIComponent(reportPayload)}`;
+
+  const smsHref = `sms:${DEVELOPER_SMS}?body=${encodeURIComponent(
+    `EduVance Report (${issueArea})${affectedArea.trim() ? ` [${affectedArea.trim()}]` : ""}: ${
+      problemMessage.trim() || "Please check an issue in EduVance."
+    }`,
+  )}`;
+
+  const copyContact = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      notify(`${label} copied`);
+    } catch {
+      showError("Clipboard permission denied.");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHead
         eyebrow="Support"
         title="Help & documentation"
-        subtitle="Quick answers on managing your subjects, lessons, materials, assignments, and issue reports in EduVance."
+        subtitle="Quick answers on managing your subjects, lessons, materials, assignments, and reporting problems to the developer."
         actions={
           <a
-            href="how-to.html"
+            href="how-to.html?logged_in=1"
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5"
@@ -2906,6 +2999,162 @@ function HelpPage() {
 
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
+          {/* Contact Developer / Report Problems */}
+          <section className="rounded-2xl border border-emerald-200 bg-white p-6 space-y-5">
+            <SectionHead
+              title="Contact developer & report a problem"
+              subtitle="Send bug reports, broken feature alerts, or support requests directly via Email or SMS."
+            />
+
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                  Developer Email
+                </p>
+                <p className="text-sm font-bold text-slate-900 break-all">
+                  {DEVELOPER_EMAIL}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <a
+                    href={`mailto:${DEVELOPER_EMAIL}?subject=${encodeURIComponent("[EduVance] Problem Report")}`}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800"
+                  >
+                    Email now
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void copyContact(DEVELOPER_EMAIL, "Developer email")}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Copy email
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                  Developer SMS / Mobile
+                </p>
+                <p className="text-sm font-bold text-slate-900 tabular-nums">
+                  {DEVELOPER_SMS}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <a
+                    href={`sms:${DEVELOPER_SMS}`}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800"
+                  >
+                    Send SMS
+                  </a>
+                  <a
+                    href={`tel:${DEVELOPER_SMS}`}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Call
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void copyContact(DEVELOPER_SMS, "Developer mobile number")}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Copy number
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-4 space-y-3">
+              <p className="text-xs font-semibold text-slate-800">
+                Compose a problem report (pre-fills your Email or SMS message)
+              </p>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="devReportCategory"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Problem type
+                  </label>
+                  <select
+                    id="devReportCategory"
+                    value={issueArea}
+                    onChange={(e) => setIssueArea(e.target.value)}
+                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
+                  >
+                    <option value="Bug / System Error">Bug / System Error</option>
+                    <option value="Login / Account Issue">Login / Account Issue</option>
+                    <option value="Subject / Lesson / File Upload">Subject / Lesson / File Upload</option>
+                    <option value="UI / Mobile Display Problem">UI / Mobile Display Problem</option>
+                    <option value="Suggestion / Feature Feedback">Suggestion / Feature Feedback</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="devReportPage"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Affected subject or page (optional)
+                  </label>
+                  <input
+                    id="devReportPage"
+                    value={affectedArea}
+                    onChange={(e) => setAffectedArea(e.target.value)}
+                    placeholder="e.g. My Subjects, Calendar, Material Upload"
+                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="devReportMessage"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Describe what happened
+                </label>
+                <textarea
+                  id="devReportMessage"
+                  rows={3}
+                  value={problemMessage}
+                  onChange={(e) => setProblemMessage(e.target.value)}
+                  placeholder="Write what you clicked, what error showed up, and what you expected to happen..."
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none"
+                />
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeDiagnostics}
+                  onChange={(e) => setIncludeDiagnostics(e.target.checked)}
+                  className="rounded border-slate-300 text-emerald-800 focus:ring-emerald-700"
+                />
+                Include non-sensitive workspace diagnostics in Email report
+              </label>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <a
+                  href={emailHref}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 inline-flex items-center gap-1.5"
+                >
+                  <Icon name="external" size={14} /> Send report via Email
+                </a>
+                <a
+                  href={smsHref}
+                  className="px-4 py-2.5 rounded-xl border border-emerald-800 bg-emerald-50 text-emerald-950 text-xs font-semibold hover:bg-emerald-100 inline-flex items-center gap-1.5"
+                >
+                  <Icon name="flag" size={14} /> Send report via SMS
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void copyContact(reportPayload, "Formatted report text")}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Copy report message
+                </button>
+              </div>
+            </div>
+          </section>
+
           <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3">
             <SectionHead title="Frequently asked questions" />
             {faqs.map(([q, a]) => (
@@ -2933,7 +3182,7 @@ function HelpPage() {
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-900">
                         {report.issue_category.replace(/_/g, " ")} ·{" "}
-                        {courseById(state, report.course_id)?.title || "Subject"}
+                        {formatSubjectLabel(courseById(state, report.course_id))}
                       </p>
                       <p className="text-xs text-slate-600 mt-1">{report.description}</p>
                     </div>
@@ -2971,8 +3220,8 @@ function HelpPage() {
               Diagnostic summary
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Copy a non-sensitive diagnostic summary if you need to report an
-              issue.
+              Copy a non-sensitive diagnostic summary to attach when emailing{" "}
+              {DEVELOPER_EMAIL}.
             </p>
             <button
               type="button"

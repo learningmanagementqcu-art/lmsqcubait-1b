@@ -1,11 +1,31 @@
 -- ============================================================================
--- EduVance — Final Consolidated, Non-Destructive Supabase SQL Query
+-- EduVance Complete Production Schema, Privacy, Security & RPC Setup
 -- Safe to run standalone in Supabase Dashboard -> SQL Editor on BOTH a fresh
--- database and an existing database (preserves all existing courses, lessons,
+-- database and an existing database (preserves all existing subjects, lessons,
 -- enrollments, materials, activities, submissions, and student profiles).
 -- ============================================================================
 
 begin;
+
+-- Drop pre-existing custom triggers on public.lms_* tables before schema evolution
+-- and backfill updates so stale trigger versions never block migration; Section 3
+-- recreates all triggers cleanly.
+do $pre_cleanup_triggers$
+declare
+  r record;
+begin
+  for r in
+    select t.tgname, n.nspname, c.relname
+    from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not t.tgisinternal
+      and n.nspname = 'public'
+      and c.relname like 'lms\_%' escape '\'
+  loop
+    execute format('drop trigger if exists %I on %I.%I', r.tgname, r.nspname, r.relname);
+  end loop;
+end $pre_cleanup_triggers$;
 
 -- ============================================================================
 -- 1. CORE TABLES & SCHEMA EVOLUTION (NON-DESTRUCTIVE)
@@ -25,17 +45,41 @@ create table if not exists public.lms_courses (
   semester text,
   join_code text,
   is_published boolean not null default false,
+  is_catalog boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 alter table public.lms_courses
+  add column if not exists description text,
+  add column if not exists category text,
+  add column if not exists level text,
   add column if not exists university text,
   add column if not exists department text,
   add column if not exists program text,
   add column if not exists year_level text,
   add column if not exists semester text,
-  add column if not exists join_code text;
+  add column if not exists join_code text,
+  add column if not exists is_published boolean not null default false,
+  add column if not exists is_catalog boolean not null default false,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_courses
+set title = 'Untitled Subject'
+where title is null or length(btrim(title)) = 0;
+
+-- Preserve genuine preconfigured catalog courses while isolating student personal subjects
+update public.lms_courses
+set is_catalog = true
+where is_published = true
+  and coalesce(join_code, '') !~ '^EDU[A-Z0-9]{7}$'
+  and is_catalog = false;
+
+update public.lms_courses
+set is_published = false,
+    is_catalog = false
+where coalesce(join_code, '') ~ '^EDU[A-Z0-9]{7}$';
 
 update public.lms_courses
 set join_code = upper(substr(md5(gen_random_uuid()::text), 1, 8))
@@ -52,10 +96,23 @@ alter table public.lms_courses
   alter column join_code set not null;
 
 alter table public.lms_courses
-  drop constraint if exists lms_courses_join_code_format_check;
+  drop constraint if exists lms_courses_join_code_format_check,
+  drop constraint if exists lms_courses_title_not_empty_check;
 alter table public.lms_courses
   add constraint lms_courses_join_code_format_check
-  check (join_code ~ '^[A-Z0-9]{8,16}$' and join_code = upper(join_code));
+    check (join_code ~ '^[A-Z0-9]{8,16}$' and join_code = upper(join_code)),
+  add constraint lms_courses_title_not_empty_check
+    check (length(btrim(title)) > 0);
+
+with dup_join_codes as (
+  select id,
+         row_number() over (partition by join_code order by created_at asc, id asc) as rn
+  from public.lms_courses
+)
+update public.lms_courses c
+set join_code = upper(substr(md5(gen_random_uuid()::text || c.id::text), 1, 8))
+from dup_join_codes d
+where c.id = d.id and d.rn > 1;
 
 create unique index if not exists lms_courses_join_code_uidx
   on public.lms_courses (join_code);
@@ -82,8 +139,27 @@ create table if not exists public.lms_lessons (
 );
 
 alter table public.lms_lessons
+  add column if not exists content text,
+  add column if not exists position integer not null default 1,
+  add column if not exists is_preview boolean not null default false,
+  add column if not exists duration_minutes integer,
   add column if not exists version integer not null default 1,
+  add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_lessons
+set title = 'Untitled Lesson'
+where title is null or length(btrim(title)) = 0;
+
+update public.lms_lessons
+set position = 1
+where position is null or position < 1;
+
+alter table public.lms_lessons
+  drop constraint if exists lms_lessons_title_not_empty_check;
+alter table public.lms_lessons
+  add constraint lms_lessons_title_not_empty_check
+  check (length(btrim(title)) > 0);
 
 create table if not exists public.lms_progress (
   id uuid primary key default gen_random_uuid(),
@@ -99,8 +175,11 @@ create table if not exists public.lms_progress (
 );
 
 alter table public.lms_progress
+  add column if not exists completed boolean not null default false,
+  add column if not exists completed_at timestamptz,
   add column if not exists verified boolean not null default false,
   add column if not exists verified_via text not null default 'self_study',
+  add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
 
 update public.lms_progress
@@ -125,8 +204,15 @@ create table if not exists public.lms_profiles (
 
 alter table public.lms_profiles
   add column if not exists email text,
+  add column if not exists full_name text,
+  add column if not exists university text,
   add column if not exists department text,
-  add column if not exists last_active_at timestamptz;
+  add column if not exists program text,
+  add column if not exists year_level text,
+  add column if not exists semester text,
+  add column if not exists last_active_at timestamptz,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
 
 -- Backfill email from auth.users and normalize legacy roles to 'student'
 update public.lms_profiles p
@@ -163,6 +249,50 @@ create table if not exists public.lms_subjects (
   constraint lms_subjects_id_course_key unique (id, course_id)
 );
 
+alter table public.lms_subjects
+  add column if not exists code text,
+  add column if not exists description text,
+  add column if not exists year_level text,
+  add column if not exists semester text,
+  add column if not exists position integer not null default 0,
+  add column if not exists created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  add column if not exists is_personal boolean not null default false,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_subjects
+set title = 'Untitled Module'
+where title is null or length(btrim(title)) = 0;
+
+update public.lms_subjects
+set position = 0
+where position is null or position < 0;
+
+-- Ensure composite unique constraint exists on existing installations
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.lms_subjects'::regclass
+      and conname = 'lms_subjects_id_course_key'
+  ) then
+    alter table public.lms_subjects
+      add constraint lms_subjects_id_course_key unique (id, course_id);
+  end if;
+end $$;
+
+-- Clear duplicate non-empty codes within the same course before creating unique index
+with ranked_codes as (
+  select id,
+         row_number() over (partition by course_id, code order by created_at asc, id asc) as rn
+  from public.lms_subjects
+  where code is not null and length(btrim(code)) > 0
+)
+update public.lms_subjects s
+set code = null
+from ranked_codes r
+where s.id = r.id and r.rn > 1;
+
 drop index if exists public.lms_subjects_course_code_uidx;
 create unique index if not exists lms_subjects_course_code_uidx
   on public.lms_subjects (course_id, code)
@@ -192,9 +322,38 @@ create table if not exists public.lms_materials (
 );
 
 alter table public.lms_materials
+  add column if not exists subject_id uuid,
+  add column if not exists description text,
   add column if not exists content_text text,
+  add column if not exists material_type text not null default 'document',
+  add column if not exists storage_path text,
+  add column if not exists external_url text,
+  add column if not exists is_personal boolean not null default false,
   add column if not exists version integer not null default 1,
+  add column if not exists created_at timestamptz not null default now(),
   add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_materials
+set title = 'Untitled Material'
+where title is null or length(btrim(title)) = 0;
+
+update public.lms_materials
+set material_type = 'document'
+where material_type is null or length(btrim(material_type)) = 0;
+
+update public.lms_materials m
+set subject_id = null
+where m.subject_id is not null
+  and not exists (
+    select 1 from public.lms_subjects s
+    where s.id = m.subject_id and s.course_id = m.course_id
+  );
+
+alter table public.lms_materials
+  drop constraint if exists lms_materials_title_not_empty_check;
+alter table public.lms_materials
+  add constraint lms_materials_title_not_empty_check
+  check (length(btrim(title)) > 0);
 
 create table if not exists public.lms_material_versions (
   id uuid primary key default gen_random_uuid(),
@@ -226,6 +385,48 @@ create table if not exists public.lms_bookmarks (
   )
 );
 
+alter table public.lms_bookmarks
+  add column if not exists course_id uuid references public.lms_courses(id) on delete cascade,
+  add column if not exists lesson_id uuid references public.lms_lessons(id) on delete cascade,
+  add column if not exists subject_id uuid references public.lms_subjects(id) on delete cascade,
+  add column if not exists material_id uuid references public.lms_materials(id) on delete cascade,
+  add column if not exists created_at timestamptz not null default now();
+
+-- Sanitize invalid/duplicate bookmarks before creating unique indexes
+delete from public.lms_bookmarks
+where (course_id is not null)::integer
+  + (lesson_id is not null)::integer
+  + (subject_id is not null)::integer
+  + (material_id is not null)::integer <> 1;
+
+with dups as (
+  select id,
+         row_number() over (partition by user_id, course_id order by created_at desc, id desc) as rn
+  from public.lms_bookmarks where course_id is not null
+)
+delete from public.lms_bookmarks b using dups d where b.id = d.id and d.rn > 1;
+
+with dups as (
+  select id,
+         row_number() over (partition by user_id, lesson_id order by created_at desc, id desc) as rn
+  from public.lms_bookmarks where lesson_id is not null
+)
+delete from public.lms_bookmarks b using dups d where b.id = d.id and d.rn > 1;
+
+with dups as (
+  select id,
+         row_number() over (partition by user_id, subject_id order by created_at desc, id desc) as rn
+  from public.lms_bookmarks where subject_id is not null
+)
+delete from public.lms_bookmarks b using dups d where b.id = d.id and d.rn > 1;
+
+with dups as (
+  select id,
+         row_number() over (partition by user_id, material_id order by created_at desc, id desc) as rn
+  from public.lms_bookmarks where material_id is not null
+)
+delete from public.lms_bookmarks b using dups d where b.id = d.id and d.rn > 1;
+
 create table if not exists public.lms_announcements (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null references public.lms_courses(id) on delete cascade,
@@ -236,6 +437,18 @@ create table if not exists public.lms_announcements (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.lms_announcements
+  add column if not exists is_published boolean not null default true,
+  add column if not exists created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_announcements
+set title = coalesce(nullif(btrim(title), ''), 'Untitled Note'),
+    content = coalesce(nullif(btrim(content), ''), 'No details')
+where title is null or length(btrim(title)) = 0
+   or content is null or length(btrim(content)) = 0;
 
 create table if not exists public.lms_calendar_events (
   id uuid primary key default gen_random_uuid(),
@@ -256,6 +469,33 @@ create table if not exists public.lms_calendar_events (
   constraint lms_calendar_events_owner_check check ((course_id is not null)::integer + (user_id is not null)::integer = 1)
 );
 
+alter table public.lms_calendar_events
+  add column if not exists event_type text not null default 'event',
+  add column if not exists location text,
+  add column if not exists is_published boolean not null default true,
+  add column if not exists created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_calendar_events
+set title = 'Untitled Event'
+where title is null or length(btrim(title)) = 0;
+
+update public.lms_calendar_events
+set event_type = 'event'
+where event_type is null or event_type not in ('class', 'assignment', 'exam', 'event', 'other');
+
+update public.lms_calendar_events
+set ends_at = null
+where ends_at is not null and ends_at < starts_at;
+
+update public.lms_calendar_events
+set user_id = null
+where course_id is not null and user_id is not null;
+
+delete from public.lms_calendar_events
+where course_id is null and user_id is null;
+
 create table if not exists public.lms_notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -271,7 +511,25 @@ create table if not exists public.lms_notifications (
 );
 
 alter table public.lms_notifications
-  add column if not exists dedupe_key text;
+  add column if not exists course_id uuid references public.lms_courses(id) on delete cascade,
+  add column if not exists type text not null default 'info',
+  add column if not exists is_read boolean not null default false,
+  add column if not exists read_at timestamptz,
+  add column if not exists dedupe_key text,
+  add column if not exists created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  add column if not exists created_at timestamptz not null default now();
+
+update public.lms_notifications
+set is_read = true
+where read_at is not null and is_read = false;
+
+with dup_notifs as (
+  select id,
+         row_number() over (partition by user_id, dedupe_key order by created_at desc, id desc) as rn
+  from public.lms_notifications
+  where dedupe_key is not null
+)
+delete from public.lms_notifications n using dup_notifs d where n.id = d.id and d.rn > 1;
 
 create unique index if not exists lms_notifications_user_dedupe_uidx
   on public.lms_notifications (user_id, dedupe_key)
@@ -296,6 +554,40 @@ create table if not exists public.lms_activities (
     on delete cascade
 );
 
+alter table public.lms_activities
+  add column if not exists subject_id uuid,
+  add column if not exists description text,
+  add column if not exists activity_type text not null default 'assignment',
+  add column if not exists due_at timestamptz,
+  add column if not exists max_points numeric(12, 2),
+  add column if not exists is_published boolean not null default true,
+  add column if not exists created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_activities
+set title = 'Untitled Assignment'
+where title is null or length(btrim(title)) = 0;
+
+update public.lms_activities
+set activity_type = case
+  when lower(btrim(coalesce(activity_type, ''))) in ('assignment', 'quiz', 'project', 'exam', 'lab', 'reading', 'discussion', 'other')
+    then lower(btrim(activity_type))
+  else 'assignment'
+end;
+
+update public.lms_activities
+set max_points = 100
+where max_points is not null and max_points < 0;
+
+update public.lms_activities a
+set subject_id = null
+where a.subject_id is not null
+  and not exists (
+    select 1 from public.lms_subjects s
+    where s.id = a.subject_id and s.course_id = a.course_id
+  );
+
 do $$
 declare
   v_constraint record;
@@ -312,6 +604,8 @@ begin
 end $$;
 
 alter table public.lms_activities
+  drop constraint if exists lms_activities_title_not_empty_check;
+alter table public.lms_activities
   add constraint lms_activities_activity_type_check
   check (
     activity_type in (
@@ -324,7 +618,9 @@ alter table public.lms_activities
       'discussion',
       'other'
     )
-  );
+  ),
+  add constraint lms_activities_title_not_empty_check
+  check (length(btrim(title)) > 0);
 
 create table if not exists public.lms_submissions (
   id uuid primary key default gen_random_uuid(),
@@ -343,6 +639,24 @@ create table if not exists public.lms_submissions (
   updated_at timestamptz not null default now(),
   constraint lms_submissions_activity_student_key unique (activity_id, student_id)
 );
+
+alter table public.lms_submissions
+  add column if not exists attachment_path text,
+  add column if not exists status text not null default 'draft',
+  add column if not exists submitted_at timestamptz,
+  add column if not exists grade numeric(12, 2),
+  add column if not exists feedback text,
+  add column if not exists graded_at timestamptz,
+  add column if not exists created_at timestamptz not null default now(),
+  add column if not exists updated_at timestamptz not null default now();
+
+update public.lms_submissions
+set status = 'submitted'
+where status is null or status not in ('draft', 'submitted', 'returned', 'graded');
+
+update public.lms_submissions
+set grade = null
+where grade is not null and grade < 0;
 
 create table if not exists public.lms_activity_logs (
   id uuid primary key default gen_random_uuid(),
@@ -476,28 +790,58 @@ begin
     raise exception 'Record IDs cannot be changed';
   end if;
 
-  if tg_table_name = 'lms_courses' and new.instructor_id is distinct from old.instructor_id then
-    raise exception 'Course ownership cannot be changed';
-  elsif tg_table_name = 'lms_lessons' and new.course_id is distinct from old.course_id then
-    raise exception 'Lessons cannot be moved between courses';
-  elsif tg_table_name = 'lms_enrollments' and (new.course_id is distinct from old.course_id or new.student_id is distinct from old.student_id) then
-    raise exception 'Enrollment identity cannot be changed';
-  elsif tg_table_name = 'lms_progress' and (new.lesson_id is distinct from old.lesson_id or new.student_id is distinct from old.student_id) then
-    raise exception 'Progress identity cannot be changed';
-  elsif tg_table_name = 'lms_subjects' and (new.course_id is distinct from old.course_id or new.created_by is distinct from old.created_by) then
-    raise exception 'Module course and owner cannot be changed';
-  elsif tg_table_name = 'lms_materials' and (new.course_id is distinct from old.course_id or new.uploaded_by is distinct from old.uploaded_by) then
-    raise exception 'Material course and uploader cannot be changed';
-  elsif tg_table_name = 'lms_bookmarks' and new.user_id is distinct from old.user_id then
-    raise exception 'Bookmark owner cannot be changed';
-  elsif tg_table_name = 'lms_announcements' and (new.course_id is distinct from old.course_id or new.created_by is distinct from old.created_by) then
-    raise exception 'Study note course and owner cannot be changed';
-  elsif tg_table_name = 'lms_calendar_events' and (new.course_id is distinct from old.course_id or new.user_id is distinct from old.user_id or new.created_by is distinct from old.created_by) then
-    raise exception 'Calendar event owner cannot be changed';
-  elsif tg_table_name = 'lms_activities' and (new.course_id is distinct from old.course_id or new.created_by is distinct from old.created_by) then
-    raise exception 'Assignment course and owner cannot be changed';
-  elsif tg_table_name = 'lms_submissions' and (new.activity_id is distinct from old.activity_id or new.student_id is distinct from old.student_id) then
-    raise exception 'Submission identity cannot be changed';
+  if tg_table_name = 'lms_courses' then
+    if new.instructor_id is distinct from old.instructor_id then
+      raise exception 'Course ownership cannot be changed';
+    end if;
+    if auth.uid() is not null then
+      if new.is_catalog is distinct from old.is_catalog then
+        raise exception 'Catalog visibility cannot be modified by students';
+      end if;
+      if old.is_catalog = false then
+        new.is_published := false;
+      end if;
+    end if;
+  elsif tg_table_name = 'lms_lessons' then
+    if new.course_id is distinct from old.course_id then
+      raise exception 'Lessons cannot be moved between courses';
+    end if;
+  elsif tg_table_name = 'lms_enrollments' then
+    if new.course_id is distinct from old.course_id or new.student_id is distinct from old.student_id then
+      raise exception 'Enrollment identity cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_progress' then
+    if new.lesson_id is distinct from old.lesson_id or new.student_id is distinct from old.student_id then
+      raise exception 'Progress identity cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_subjects' then
+    if new.course_id is distinct from old.course_id or new.created_by is distinct from old.created_by then
+      raise exception 'Module course and owner cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_materials' then
+    if new.course_id is distinct from old.course_id or new.uploaded_by is distinct from old.uploaded_by then
+      raise exception 'Material course and uploader cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_bookmarks' then
+    if new.user_id is distinct from old.user_id then
+      raise exception 'Bookmark owner cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_announcements' then
+    if new.course_id is distinct from old.course_id or new.created_by is distinct from old.created_by then
+      raise exception 'Study note course and owner cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_calendar_events' then
+    if new.course_id is distinct from old.course_id or new.user_id is distinct from old.user_id or new.created_by is distinct from old.created_by then
+      raise exception 'Calendar event owner cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_activities' then
+    if new.course_id is distinct from old.course_id or new.created_by is distinct from old.created_by then
+      raise exception 'Assignment course and owner cannot be changed';
+    end if;
+  elsif tg_table_name = 'lms_submissions' then
+    if new.activity_id is distinct from old.activity_id or new.student_id is distinct from old.student_id then
+      raise exception 'Submission identity cannot be changed';
+    end if;
   end if;
 
   return new;
@@ -618,8 +962,13 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if auth.uid() is not null and new.instructor_id is distinct from auth.uid() then
-    raise exception 'You can only create subjects for your own workspace';
+  if auth.uid() is not null then
+    if new.instructor_id is distinct from auth.uid() then
+      raise exception 'You can only create subjects for your own workspace';
+    end if;
+    -- Student-created personal subjects are strictly private and never appear in shared catalog
+    new.is_catalog := false;
+    new.is_published := false;
   end if;
   return new;
 end;
@@ -719,7 +1068,7 @@ begin
   where a.id = new.activity_id;
 
   if v_course_id is null then
-    raise exception 'Referenced activity does not exist';
+    raise exception 'Referenced assignment does not exist';
   end if;
 
   if auth.uid() is null and v_role in ('postgres', 'service_role', 'supabase_admin') then
@@ -729,7 +1078,7 @@ begin
   if v_bypass <> 'on' then
     if tg_op = 'INSERT' then
       if new.grade is not null or new.graded_at is not null or new.feedback is not null or new.status = 'graded' then
-        raise exception 'Quiz and assignment scores can only be assigned by automated backend grading';
+        raise exception 'Assignment scores and review feedback cannot be set directly by students';
       end if;
       new.status := 'submitted';
     elsif tg_op = 'UPDATE' then
@@ -738,6 +1087,9 @@ begin
         or new.feedback is distinct from old.feedback
         or (new.status = 'graded' and old.status is distinct from 'graded') then
         raise exception 'Verified scores and feedback cannot be modified by students';
+      end if;
+      if old.status is distinct from 'graded' and new.status not in ('draft', 'submitted', 'returned') then
+        new.status := 'submitted';
       end if;
     end if;
   end if;
@@ -765,13 +1117,6 @@ declare
   v_path text;
   v_folders text[];
 begin
-  if tg_op = 'UPDATE' then
-    if ltrim(coalesce(new.storage_path, ''), '/') is distinct from ltrim(coalesce(old.storage_path, ''), '/') then
-      raise exception 'Material storage path cannot be changed';
-    end if;
-    return new;
-  end if;
-
   if new.storage_path is null or length(btrim(new.storage_path)) = 0 then
     new.storage_path := null;
     return new;
@@ -779,6 +1124,12 @@ begin
 
   v_path := ltrim(btrim(new.storage_path), '/');
   new.storage_path := v_path;
+
+  -- On UPDATE, skip re-validating storage.objects if path has not changed
+  if tg_op = 'UPDATE' and v_path = ltrim(coalesce(old.storage_path, ''), '/') then
+    return new;
+  end if;
+
   v_folders := storage.foldername(v_path);
 
   if array_length(v_folders, 1) is distinct from 3 then
@@ -788,7 +1139,7 @@ begin
   if public.lms_storage_course_id(v_path) is distinct from new.course_id
     or v_folders[2] is distinct from new.uploaded_by::text
     or v_folders[3] is distinct from (case when new.is_personal then 'personal' else 'official' end) then
-    raise exception 'Material storage path does not match its course, uploader, and visibility';
+    raise exception 'Material storage path does not match its subject, uploader, and visibility';
   end if;
 
   if not exists (
@@ -797,7 +1148,7 @@ begin
     where o.bucket_id = 'lms-materials'
       and ltrim(o.name, '/') = v_path
   ) then
-    raise exception 'Upload the file before creating its material record';
+    raise exception 'Upload the file before saving its material record';
   end if;
 
   return new;
@@ -816,7 +1167,8 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if (new.title, new.description, new.external_url) is distinct from (old.title, old.description, old.external_url) then
+  if (new.title, new.description, new.external_url, new.storage_path)
+    is distinct from (old.title, old.description, old.external_url, old.storage_path) then
     insert into public.lms_material_versions (
       material_id, course_id, version, title, description, external_url, storage_path
     )
@@ -866,23 +1218,27 @@ declare
   v_message text;
   v_type text;
   v_actor uuid;
+  v_course_title text;
 begin
+  select c.title into v_course_title from public.lms_courses c where c.id = new.course_id;
+  v_course_title := coalesce(nullif(btrim(v_course_title), ''), 'Subject');
+
   if tg_table_name = 'lms_announcements' then
     if not new.is_published then return new; end if;
     v_title := new.title;
-    v_message := 'New study note: ' || new.title;
+    v_message := v_course_title || ' · New study note: ' || new.title;
     v_type := 'announcement';
     v_actor := new.created_by;
   elsif tg_table_name = 'lms_activities' then
     if not new.is_published then return new; end if;
     v_title := new.title;
-    v_message := 'New assignment: ' || new.title || case when new.due_at is not null then ' · Due ' || to_char(new.due_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC' else '' end;
+    v_message := v_course_title || ' · New assignment: ' || new.title || case when new.due_at is not null then ' · Due ' || to_char(new.due_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') || ' UTC' else '' end;
     v_type := 'activity';
     v_actor := new.created_by;
   elsif tg_table_name = 'lms_materials' then
     if new.is_personal then return new; end if;
     v_title := new.title;
-    v_message := 'New study material: ' || new.title;
+    v_message := v_course_title || ' · New study material: ' || new.title;
     v_type := 'material';
     v_actor := new.uploaded_by;
   else
@@ -1036,10 +1392,10 @@ create policy lms_profiles_select_own on public.lms_profiles for select to authe
 create policy lms_profiles_insert_own on public.lms_profiles for insert to authenticated with check (id = auth.uid() and coalesce(role, 'student') = 'student');
 create policy lms_profiles_update_own on public.lms_profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid() and role = 'student');
 
--- Courses
+-- Courses (strictly private to creator + enrolled students)
 create policy lms_courses_select_private on public.lms_courses for select to authenticated using (public.lms_is_admin() or instructor_id = auth.uid() or public.lms_is_enrolled(lms_courses.id));
-create policy lms_courses_insert_student_owner on public.lms_courses for insert to authenticated with check (instructor_id = auth.uid());
-create policy lms_courses_update_student_owner on public.lms_courses for update to authenticated using (instructor_id = auth.uid()) with check (instructor_id = auth.uid());
+create policy lms_courses_insert_student_owner on public.lms_courses for insert to authenticated with check (instructor_id = auth.uid() and is_catalog = false);
+create policy lms_courses_update_student_owner on public.lms_courses for update to authenticated using (instructor_id = auth.uid()) with check (instructor_id = auth.uid() and is_catalog = false);
 create policy lms_courses_delete_student_owner on public.lms_courses for delete to authenticated using (instructor_id = auth.uid());
 
 -- Enrollments
@@ -1059,7 +1415,7 @@ create policy lms_progress_insert_own on public.lms_progress for insert to authe
 create policy lms_progress_update_own on public.lms_progress for update to authenticated using (student_id = auth.uid()) with check (student_id = auth.uid());
 create policy lms_progress_delete_own on public.lms_progress for delete to authenticated using (student_id = auth.uid() or public.lms_is_admin());
 
--- Subjects / Modules
+-- Subjects / Topic Modules
 create policy lms_subjects_select_authorized on public.lms_subjects for select to authenticated using ((is_personal and created_by = auth.uid()) or public.lms_is_course_instructor(course_id) or (not is_personal and public.lms_is_enrolled(course_id)));
 create policy lms_subjects_insert_authorized on public.lms_subjects for insert to authenticated with check (created_by = auth.uid() and (public.lms_is_course_instructor(course_id) or (is_personal and public.lms_is_enrolled(course_id))));
 create policy lms_subjects_update_authorized on public.lms_subjects for update to authenticated using ((is_personal and created_by = auth.uid()) or public.lms_is_course_instructor(course_id)) with check ((is_personal and created_by = auth.uid()) or public.lms_is_course_instructor(course_id));
@@ -1081,7 +1437,20 @@ create policy lms_materials_insert_authorized on public.lms_materials for insert
     )
   )
 );
-create policy lms_materials_update_authorized on public.lms_materials for update to authenticated using ((is_personal and uploaded_by = auth.uid()) or public.lms_is_course_instructor(course_id)) with check ((is_personal and uploaded_by = auth.uid()) or public.lms_is_course_instructor(course_id));
+create policy lms_materials_update_authorized on public.lms_materials for update to authenticated
+using ((is_personal and uploaded_by = auth.uid()) or public.lms_is_course_instructor(course_id))
+with check (
+  ((is_personal and uploaded_by = auth.uid()) or public.lms_is_course_instructor(course_id))
+  and (
+    subject_id is null
+    or exists (
+      select 1 from public.lms_subjects s
+      where s.id = subject_id
+        and s.course_id = lms_materials.course_id
+        and (not s.is_personal or s.created_by = auth.uid() or public.lms_is_course_instructor(s.course_id))
+    )
+  )
+);
 create policy lms_materials_delete_authorized on public.lms_materials for delete to authenticated using ((is_personal and uploaded_by = auth.uid()) or public.lms_is_course_instructor(course_id));
 create policy lms_material_versions_select_authorized on public.lms_material_versions for select to authenticated using (public.lms_can_access_course(course_id));
 
@@ -1137,7 +1506,7 @@ create policy lms_content_reports_select_own on public.lms_content_reports for s
 create policy lms_content_reports_insert_own on public.lms_content_reports for insert to authenticated with check (reporter_id = auth.uid() and public.lms_can_access_course(course_id));
 
 -- ============================================================================
--- 5. RPCS (ENROLLMENT, PROGRESS, REMINDERS, SEARCH)
+-- 5. RPCS (CATALOG ENROLLMENT, PROGRESS, REMINDERS, SEARCH)
 -- ============================================================================
 
 create or replace function public.lms_list_available_courses()
@@ -1162,6 +1531,7 @@ as $$
   from public.lms_courses c
   where auth.uid() is not null
     and c.is_published = true
+    and c.is_catalog = true
     and c.instructor_id is distinct from auth.uid()
   order by c.created_at asc;
 $$;
@@ -1180,12 +1550,12 @@ begin
     raise exception 'Authentication required before enrolling';
   end if;
 
-  select c.id, c.title, c.is_published into v_course
+  select c.id, c.title, c.is_published, c.is_catalog into v_course
   from public.lms_courses c
   where c.id = p_course_id;
 
-  if v_course.id is null or not v_course.is_published then
-    raise exception 'Course not found or not available for self-paced enrollment';
+  if v_course.id is null or not v_course.is_published or not v_course.is_catalog then
+    raise exception 'Course not found or not available in the shared catalog';
   end if;
 
   insert into public.lms_enrollments (course_id, student_id)
@@ -1215,7 +1585,9 @@ begin
 
   select c.id into v_course_id
   from public.lms_courses c
-  where c.join_code = v_code and c.is_published;
+  where c.join_code = v_code
+    and c.is_published = true
+    and c.is_catalog = true;
 
   if v_course_id is null then raise exception 'Course code is invalid or the course is not open'; end if;
 
@@ -1393,7 +1765,11 @@ as $$
     union all
     select
       'material'::text as item_type, m.id, m.course_id, m.title,
-      case when coalesce(m.content_text, '') ilike '%' || p.q_like || '%' escape '\' then 'Match found in document content' else coalesce(c.title, 'Study material') end as subtitle,
+      case
+        when coalesce(m.content_text, '') ilike '%' || p.q_like || '%' escape '\'
+          then coalesce(c.title, 'Subject') || ' · Match found in document content'
+        else coalesce(c.title, 'Study material')
+      end as subtitle,
       'preview-material'::text as action,
       case when m.external_url is not null then 'link' when m.material_type = 'image' then 'image' else 'file' end as icon_name,
       greatest(ts_rank(to_tsvector('simple', coalesce(m.title, '') || ' ' || coalesce(m.description, '') || ' ' || coalesce(m.content_text, '')), p.tsq), 0.5)::real as rank

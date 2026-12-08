@@ -5,8 +5,11 @@ import {
   canAccessSubject,
   canManageSubject,
   courseById,
+  formatSubjectLabel,
   isBookmarked,
+  isSubjectOwner,
   mySubjects,
+  subjectById,
   submissionFor,
 } from "../../domain/lms";
 import type { CatalogCourse, ContentIssueCategory } from "../../domain/types";
@@ -65,9 +68,11 @@ const btnPrimary =
 const btnSecondary =
   "px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap";
 
-function MySubjectOptions() {
+function MySubjectOptions({ ownedOnly = false }: { ownedOnly?: boolean }) {
   const { state } = useWorkspace();
-  const list = mySubjects(state);
+  const list = mySubjects(state).filter(
+    (subject) => !ownedOnly || isSubjectOwner(state, subject.id),
+  );
   return (
     <>
       {list.map((subject) => (
@@ -542,6 +547,7 @@ function MaterialForm({
   const [subjectId, setSubjectId] = useState(
     existing?.course_id || defaultCourseId || availableSubjects[0]?.id || "",
   );
+  const [topicId, setTopicId] = useState(existing?.subject_id || "");
   const [busy, setBusy] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -554,7 +560,7 @@ function MaterialForm({
     await saveMaterial({
       id,
       course_id: text(data, "course_id"),
-      subject_id: text(data, "subject_id"),
+      subject_id: topicId,
       title: text(data, "title"),
       description: text(data, "description"),
       material_type: text(data, "material_type"),
@@ -593,7 +599,10 @@ function MaterialForm({
                 name="course_id"
                 required
                 value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
+                onChange={(e) => {
+                  setSubjectId(e.target.value);
+                  setTopicId("");
+                }}
                 className={inputCls}
               >
                 <MySubjectOptions />
@@ -606,7 +615,8 @@ function MaterialForm({
               <select
                 id="materialTopic"
                 name="subject_id"
-                defaultValue={existing?.subject_id || ""}
+                value={topicId}
+                onChange={(e) => setTopicId(e.target.value)}
                 className={inputCls}
               >
                 <TopicOptions subjectId={subjectId} />
@@ -729,6 +739,7 @@ function ActivityForm({
   const [subjectId, setSubjectId] = useState(
     existing?.course_id || defaultCourseId || subjects[0]?.id || "",
   );
+  const [topicId, setTopicId] = useState(existing?.subject_id || "");
   const [busy, setBusy] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -739,7 +750,7 @@ function ActivityForm({
     await saveActivity({
       id,
       course_id: text(data, "course_id"),
-      subject_id: text(data, "subject_id"),
+      subject_id: topicId,
       title: text(data, "title"),
       description: text(data, "description"),
       activity_type: text(data, "activity_type"),
@@ -778,7 +789,10 @@ function ActivityForm({
                 name="course_id"
                 required
                 value={subjectId}
-                onChange={(e) => setSubjectId(e.target.value)}
+                onChange={(e) => {
+                  setSubjectId(e.target.value);
+                  setTopicId("");
+                }}
                 className={inputCls}
               >
                 <MySubjectOptions />
@@ -791,7 +805,8 @@ function ActivityForm({
               <select
                 id="actTopic"
                 name="subject_id"
-                defaultValue={existing?.subject_id || ""}
+                value={topicId}
+                onChange={(e) => setTopicId(e.target.value)}
                 className={inputCls}
               >
                 <TopicOptions subjectId={subjectId} />
@@ -872,6 +887,7 @@ function ActivityForm({
                 name="max_points"
                 type="number"
                 min="1"
+                max="100000"
                 defaultValue={existing?.max_points || 100}
                 required
                 className={inputCls}
@@ -1088,7 +1104,7 @@ function EventForm({ id }: { id?: string }) {
             className={inputCls}
           >
             <option value="">Personal study schedule</option>
-            <MySubjectOptions />
+            <MySubjectOptions ownedOnly />
           </select>
         </div>
         <ModalActions>
@@ -1447,7 +1463,9 @@ function LessonView({
   return (
     <Modal title={lesson.title} onClose={closeModal} wide>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-4 mb-5 border-b border-slate-100">
-        <span className="font-semibold text-emerald-800">{subject.title}</span>
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 font-semibold text-emerald-900">
+          {formatSubjectLabel(subject)}
+        </span>
         <span className="tabular-nums">
           Lesson {lesson.position} · v{lesson.version || 1} · {lesson.duration_minutes || 0} min
         </span>
@@ -1542,8 +1560,26 @@ function MaterialPreview({ materialId }: { materialId: string }) {
 
   if (!material || !accessible) return null;
 
+  const parentSubject = courseById(state, material.course_id);
+  const parentTopic = subjectById(state, material.subject_id);
+
   return (
     <Modal title={material.title} onClose={closeModal} wide>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-4 mb-4 border-b border-slate-100">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 font-semibold text-emerald-900">
+            {formatSubjectLabel(parentSubject)}
+          </span>
+          {parentTopic && (
+            <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 font-medium text-slate-700">
+              Module: {parentTopic.title}
+            </span>
+          )}
+        </div>
+        <span className="tabular-nums">
+          {material.material_type} · v{material.version || 1}
+        </span>
+      </div>
       {error ? (
         material.content_text || material.description ? (
           <div className="space-y-4">
@@ -1640,8 +1676,8 @@ function EventView({ eventId }: { eventId: string }) {
         {event.description || "No additional details."}
       </p>
       {event.course_id && (
-        <p className="mt-4 text-xs text-slate-500">
-          Subject: {courseById(state, event.course_id)?.title || ""}
+        <p className="mt-4 inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 text-xs font-semibold text-emerald-900">
+          Subject: {formatSubjectLabel(courseById(state, event.course_id))}
         </p>
       )}
       <ModalActions>

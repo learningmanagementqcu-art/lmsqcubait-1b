@@ -21,7 +21,7 @@
         <a href="#guide-start" aria-current="page">How to use</a>
         <a href="/#workflow">Workflow</a>
       </nav>
-      <a class="btn small" href="/">Sign in <span aria-hidden="true">→</span></a>
+      <a id="guideHeaderAuth" class="btn small" href="/">Sign in <span aria-hidden="true">→</span></a>
     </header>
 
     <main>
@@ -31,7 +31,7 @@
           <h1>EduVance,<br>step by step.</h1>
           <p>Learn how to set up your student profile, add your semester subjects, build lessons, organize study materials, and manage assignments and grades in your personal learning workspace.</p>
           <div class="hero-actions">
-            <a class="btn" href="#account">Create or access your account <span aria-hidden="true">→</span></a>
+            <a id="guideHeroAuth" class="btn" href="#account">Create or access your account <span aria-hidden="true">→</span></a>
             <a class="btn secondary" href="#topics">Browse all topics</a>
           </div>
         </div>
@@ -67,7 +67,7 @@
               <a href="#troubleshooting">13. Troubleshooting</a>
             </nav>
           </div>
-          <a class="guide-toc-help" href="https://github.com/learningmanagementqcu-art/lmsqcubait-1b/issues" target="_blank" rel="noopener">Need more help? Report an issue <span aria-hidden="true">↗</span></a>
+          <a class="guide-toc-help" href="#troubleshooting">Need help? Contact developer <span aria-hidden="true">→</span></a>
         </aside>
 
         <article class="guide-article">
@@ -194,21 +194,81 @@
               <details><summary>I forgot my password or need verification</summary><p>Use Forgot password on the sign-in view to send a recovery email, or select Resend verification email if your address is unconfirmed.</p></details>
               <details><summary>A file will not upload</summary><p>Ensure the file is under 20 MB and matches PDF, Office document, TXT/MD/CSV, or PNG/JPG/WEBP/GIF formats.</p></details>
             </div>
+            <div class="guide-note" style="margin-top:16px">
+              <strong>Contact Developer / Report a Problem:</strong>
+              Email <a href="mailto:learningmanagementqcu@gmail.com?subject=%5BEduVance%20Support%5D%20Problem%20Report"><strong>learningmanagementqcu@gmail.com</strong></a>
+              or send an SMS to <a href="sms:098684240450"><strong>098684240450</strong></a>.
+            </div>
           </section>
         </article>
       </div>
 
       <section class="public-cta guide-cta">
-        <div><div class="eyebrow">Ready to begin?</div><h2>Open your workspace and start organizing your studies.</h2></div>
-        <a class="btn" href="/" style="background:var(--lime);color:var(--forest)">Sign in to EduVance <span aria-hidden="true">→</span></a>
+        <div><div id="guideCtaEyebrow" class="eyebrow">Ready to begin?</div><h2 id="guideCtaTitle">Open your workspace and start organizing your studies.</h2></div>
+        <a id="guideCtaAuth" class="btn" href="/" style="background:var(--lime);color:var(--forest)">Sign in to EduVance <span aria-hidden="true">→</span></a>
       </section>
     </main>
 
     <footer class="public-footer">
       <div><a class="brand" href="/"><span class="brand-mark">E</span><span><span class="brand-name">EduVance</span><span class="brand-caption">Student Learning Portal</span></span></a><p>One secure place for your subjects, lessons, study materials, and academic progress.</p></div>
-      <nav aria-label="Footer navigation"><a href="/#overview">Overview</a><a href="/#features">Features</a><a href="#guide-start">How to use</a><a href="/#workflow">Workflow</a><a href="/">Sign in</a></nav>
+      <nav aria-label="Footer navigation"><a href="/#overview">Overview</a><a href="/#features">Features</a><a href="#guide-start">How to use</a><a href="mailto:learningmanagementqcu@gmail.com">Email Developer</a><a href="sms:098684240450">SMS: 098684240450</a><a id="guideFooterAuth" href="/">Sign in</a></nav>
       <small>© 2026 EduVance · Quezon City University student learning workspace</small>
     </footer>
   </div>
+  <script>
+    (function () {
+      function hasActiveSupabaseSession() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get("logged_in") === "1" || params.get("signedIn") === "1") {
+            return true;
+          }
+          for (var i = 0; i < window.localStorage.length; i++) {
+            var key = window.localStorage.key(i);
+            if (!key || !(/^sb-.*-auth-token$/.test(key) || key === "supabase.auth.token")) continue;
+            var raw = window.localStorage.getItem(key);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            var session = parsed && (parsed.currentSession || parsed);
+            var token = session && session.access_token;
+            var userId = session && session.user && session.user.id;
+            var exp = session && session.expires_at;
+            if (token && userId && (!exp || exp * 1000 > Date.now())) {
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      if (hasActiveSupabaseSession()) {
+        var headerBtn = document.getElementById("guideHeaderAuth");
+        var heroBtn = document.getElementById("guideHeroAuth");
+        var ctaEyebrow = document.getElementById("guideCtaEyebrow");
+        var ctaTitle = document.getElementById("guideCtaTitle");
+        var ctaBtn = document.getElementById("guideCtaAuth");
+        var footerLink = document.getElementById("guideFooterAuth");
+
+        if (headerBtn) {
+          headerBtn.setAttribute("href", "/#dashboard");
+          headerBtn.innerHTML = 'Back to Dashboard <span aria-hidden="true">→</span>';
+        }
+        if (heroBtn) {
+          heroBtn.setAttribute("href", "/#dashboard");
+          heroBtn.innerHTML = 'Open Student Dashboard <span aria-hidden="true">→</span>';
+        }
+        if (ctaEyebrow) ctaEyebrow.textContent = "Signed in as student";
+        if (ctaTitle) ctaTitle.textContent = "Return to your EduVance Student Dashboard.";
+        if (ctaBtn) {
+          ctaBtn.setAttribute("href", "/#dashboard");
+          ctaBtn.innerHTML = 'Back to Student Dashboard <span aria-hidden="true">→</span>';
+        }
+        if (footerLink) {
+          footerLink.setAttribute("href", "/#dashboard");
+          footerLink.textContent = "Dashboard";
+        }
+      }
+    })();
+  </script>
 </body>
 </html>

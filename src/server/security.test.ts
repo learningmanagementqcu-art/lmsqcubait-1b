@@ -5,7 +5,11 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createApiApp } from "./app";
-import { AuthRateLimiter, buildStudyRecommendations } from "./security";
+import {
+  AuthRateLimiter,
+  buildStudyRecommendations,
+  normalizeEmailKey,
+} from "./security";
 
 const STUDENT_A_ID = "11111111-1111-4111-8111-111111111111";
 const STUDENT_B_ID = "22222222-2222-4222-8222-222222222222";
@@ -309,5 +313,64 @@ describe("Backend Security Audit Verification (HTTP Routes & SQL Migration)", ()
     expect(sql).toContain("(storage.foldername(name))[3] = 'personal'");
     expect(sql).toContain("name !~ '(\\.\\.|//|\\\\)'");
     expect(sql).not.toMatch(/drop\s+table\s+(if\s+exists\s+)?public\.lms_courses/i);
+  });
+
+  it("sanitizes /api/recommendations payloads and bounds normalizeEmailKey", async () => {
+    expect(normalizeEmailKey(`  ${"a".repeat(400)}@qcu.edu.ph `).length).toBe(320);
+
+    const res = await fetch(`${baseUrl}/api/recommendations`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer token-student-a",
+      },
+      body: JSON.stringify({
+        courses: [
+          {
+            id: COURSE_1_ID,
+            title: "Information Assurance",
+            lessonsTotal: 5,
+            lessonsCompleted: 99, // over-clamped to 5
+          },
+          "invalid-entry",
+        ],
+        upcomingDeadlines: [
+          {
+            id: "act-1",
+            title: "Security Audit",
+            courseTitle: "Information Assurance",
+            dueAt: new Date(Date.now() + 6 * 3600000).toISOString(),
+            submitted: false,
+          },
+        ],
+      }),
+    });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      readOnly: boolean;
+      recommendations: Array<{ id: string; category: string }>;
+    };
+    expect(json.readOnly).toBe(true);
+    expect(json.recommendations.map((r) => r.id)).toEqual(["due-act-1"]);
+  });
+
+  it("verifies FINAL_EDUVANCE_SQL.sql header comment, private subject isolation, material file replacement support, and quiz removal", () => {
+    const finalSqlPath = path.resolve(
+      process.cwd(),
+      "supabase/FINAL_EDUVANCE_SQL.sql",
+    );
+    const finalSql = fs.readFileSync(finalSqlPath, "utf8");
+
+    expect(finalSql.startsWith("-- ===")).toBe(true);
+    expect(finalSql).toContain("do $pre_cleanup_triggers$");
+    expect(finalSql).toContain("elsif tg_table_name = 'lms_lessons' then");
+    expect(finalSql).not.toMatch(/elsif\s+tg_table_name\s*=\s*'lms_lessons'\s+and\s+new\./i);
+    expect(finalSql).toContain("is_catalog boolean not null default false");
+    expect(finalSql).toContain("new.is_catalog := false;");
+    expect(finalSql).toContain("new.is_published := false;");
+    expect(finalSql).toContain("and c.is_catalog = true");
+    expect(finalSql).toContain("if tg_op = 'UPDATE' and v_path = ltrim(coalesce(old.storage_path, ''), '/') then");
+    expect(finalSql).toContain("Match found in document content");
+    expect(finalSql).not.toMatch(/lms_quizzes/i);
   });
 });

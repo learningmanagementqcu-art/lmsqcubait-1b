@@ -33,7 +33,9 @@ export function isValidUuid(value: unknown): value is string {
 }
 
 export function normalizeEmailKey(email: unknown): string {
-  return typeof email === "string" ? email.trim().toLowerCase() : "";
+  return typeof email === "string"
+    ? email.trim().toLowerCase().slice(0, 320)
+    : "";
 }
 
 export function extractBearerToken(headerValue?: string | string[]): string | null {
@@ -43,6 +45,9 @@ export function extractBearerToken(headerValue?: string | string[]): string | nu
   const token = trimmed.slice(7).trim();
   return token.length >= 10 ? token : null;
 }
+
+const MAX_RATE_LIMIT_BUCKETS = 5000;
+const MAX_RULE_WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * Sliding-window rate limiter preventing credential stuffing, password-reset spam,
@@ -66,15 +71,34 @@ export class AuthRateLimiter {
     return recent;
   }
 
+  private evictStale(now: number): void {
+    if (this.buckets.size <= 2000) return;
+    for (const [key, timestamps] of this.buckets.entries()) {
+      const recent = timestamps.filter((ts) => now - ts < MAX_RULE_WINDOW_MS);
+      if (recent.length === 0) {
+        this.buckets.delete(key);
+      } else {
+        this.buckets.set(key, recent);
+      }
+    }
+    while (this.buckets.size > MAX_RATE_LIMIT_BUCKETS) {
+      const oldestKey = this.buckets.keys().next().value;
+      if (!oldestKey) break;
+      this.buckets.delete(oldestKey);
+    }
+  }
+
   consume(
     action: AuthGateAction,
     ip: string,
     email?: string,
     now = Date.now(),
   ): RateLimitDecision {
+    this.evictStale(now);
     const rule = AUTH_RULES[action] || AUTH_RULES.signin;
     const normalizedEmail = normalizeEmailKey(email);
-    const scopes = [`ip:${ip || "unknown"}`];
+    const safeIp = String(ip || "unknown").trim().slice(0, 64) || "unknown";
+    const scopes = [`ip:${safeIp}`];
     if (normalizedEmail) {
       scopes.push(`acct:${normalizedEmail}`);
     }
@@ -125,7 +149,8 @@ export class AuthRateLimiter {
 
   reset(action: AuthGateAction, ip: string, email?: string): void {
     const normalizedEmail = normalizeEmailKey(email);
-    this.buckets.delete(this.key(action, `ip:${ip || "unknown"}`));
+    const safeIp = String(ip || "unknown").trim().slice(0, 64) || "unknown";
+    this.buckets.delete(this.key(action, `ip:${safeIp}`));
     if (normalizedEmail) {
       this.buckets.delete(this.key(action, `acct:${normalizedEmail}`));
     }
@@ -177,6 +202,58 @@ export interface StudyRecommendation {
   title: string;
   reason: string;
   courseId?: string;
+}
+
+function clampNonNegativeInt(value: unknown, max = 10000): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(max, Math.floor(n));
+}
+
+export function sanitizeStudyRecommendationInput(
+  rawCourses: unknown,
+  rawDeadlines: unknown,
+): StudyRecommendationInput {
+  const coursesList = Array.isArray(rawCourses) ? rawCourses.slice(0, 50) : [];
+  const deadlinesList = Array.isArray(rawDeadlines)
+    ? rawDeadlines.slice(0, 50)
+    : [];
+
+  const courses: StudyRecommendationInput["courses"] = [];
+  for (const item of coursesList) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const id = String(record.id ?? "").trim().slice(0, 100);
+    const title = String(record.title ?? "Subject").trim().slice(0, 160) || "Subject";
+    if (!id) continue;
+    const lessonsTotal = clampNonNegativeInt(record.lessonsTotal, 5000);
+    const lessonsCompleted = Math.min(
+      lessonsTotal,
+      clampNonNegativeInt(record.lessonsCompleted, 5000),
+    );
+    courses.push({ id, title, lessonsTotal, lessonsCompleted });
+  }
+
+  const upcomingDeadlines: StudyRecommendationInput["upcomingDeadlines"] = [];
+  for (const item of deadlinesList) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const id = String(record.id ?? "").trim().slice(0, 100);
+    const title = String(record.title ?? "Assignment").trim().slice(0, 160) || "Assignment";
+    const courseTitle =
+      String(record.courseTitle ?? "Subject").trim().slice(0, 160) || "Subject";
+    const dueAt = String(record.dueAt ?? "").trim().slice(0, 64);
+    if (!id || !dueAt) continue;
+    upcomingDeadlines.push({
+      id,
+      title,
+      courseTitle,
+      dueAt,
+      submitted: Boolean(record.submitted),
+    });
+  }
+
+  return { courses, upcomingDeadlines };
 }
 
 /**

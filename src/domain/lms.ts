@@ -51,6 +51,11 @@ export function courseById(state: WorkspaceState, id?: string | null): Course | 
   return state.courses.find((course) => course.id === id);
 }
 
+export function formatSubjectLabel(subject?: Course | null): string {
+  if (!subject) return "Subject";
+  return subject.department ? `${subject.department} — ${subject.title}` : subject.title;
+}
+
 export function subjectById(state: WorkspaceState, id?: string | null): Subject | undefined {
   return state.subjects.find((subject) => subject.id === id);
 }
@@ -259,13 +264,14 @@ export function searchItems(state: WorkspaceState, query: string): SearchItem[] 
           .toLowerCase()
           .includes(q)
       ) {
+        const subjectTitle = courseById(state, material.course_id)?.title || "Study material";
         items.push({
           type: "material",
           id: material.id,
           title: material.title,
           subtitle: material.content_text?.toLowerCase().includes(q)
-            ? "Match found in document content"
-            : courseById(state, material.course_id)?.title || "Study material",
+            ? `${subjectTitle} · Match found in document content`
+            : subjectTitle,
           action: "preview-material",
           iconName: material.external_url
             ? "link"

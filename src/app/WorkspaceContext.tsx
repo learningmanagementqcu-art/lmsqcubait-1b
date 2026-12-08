@@ -350,7 +350,7 @@ function friendlyMutationError(raw: string): string {
     lower.includes("only administrators") ||
     lower.includes("row-level security")
   ) {
-    return "Database security migration pending: run supabase/migrations/20261205020000_lms_security_audit_hardening.sql in your Supabase SQL Editor.";
+    return "Database security migration pending: run supabase/FINAL_EDUVANCE_SQL.sql in your Supabase SQL Editor.";
   }
   return raw;
 }
@@ -419,23 +419,21 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(
     (patch: Partial<WorkspaceState>, options?: { skipHashSync?: boolean }) => {
-      setState((current) => {
-        const next = { ...current, ...patch };
-        stateRef.current = next;
-        if (
-          !options?.skipHashSync &&
-          typeof window !== "undefined" &&
-          next.user &&
-          (patch.view !== undefined || patch.selectedCourse !== undefined) &&
-          !isAuthCallbackHash(window.location.hash || "")
-        ) {
-          const targetHash = formatHashForState(next.view, next.selectedCourse);
-          if (window.location.hash !== targetHash) {
-            window.history.pushState(null, "", targetHash);
-          }
+      const next = { ...stateRef.current, ...patch };
+      stateRef.current = next;
+      if (
+        !options?.skipHashSync &&
+        typeof window !== "undefined" &&
+        next.user &&
+        (patch.view !== undefined || patch.selectedCourse !== undefined) &&
+        !isAuthCallbackHash(window.location.hash || "")
+      ) {
+        const targetHash = formatHashForState(next.view, next.selectedCourse);
+        if (window.location.hash !== targetHash) {
+          window.history.pushState(null, "", targetHash);
         }
-        return next;
-      });
+      }
+      setState(next);
     },
     [],
   );
@@ -905,7 +903,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         program: input.program.trim() || current.profile?.program || "",
         year_level: input.year_level || current.profile?.year_level || "",
         semester: input.semester || current.profile?.semester || "",
-        is_published: true,
+        is_published: false,
         ...(input.id ? {} : { join_code: internalCode }),
       };
 
@@ -935,15 +933,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       }
       const savedId = result.data?.[0]?.id || input.id || null;
 
-      // Ensure enrollment row exists silently for progress/submissions compatibility
-      if (!input.id && savedId) {
-        try {
-          await db.rpc("lms_join_course", { p_join_code: internalCode });
-        } catch {
-          // Non-blocking if handled directly by ownership RLS
-        }
-      }
-
       await logActivity(
         current.user.id,
         input.id ? "updated_subject" : "created_subject",
@@ -967,6 +956,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         showError("You can only remove subjects you created.");
         return false;
       }
+      const storagePathsToRemove = current.materials
+        .filter((m) => m.course_id === subjectId && m.uploaded_by === current.user?.id && m.storage_path)
+        .map((m) => m.storage_path as string);
       const accountRequestId = accountRequest.current;
       const result = await db
         .from("lms_courses")
@@ -983,6 +975,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       if (failure) {
         showError(failure);
         return false;
+      }
+      if (storagePathsToRemove.length > 0) {
+        try {
+          await db.storage.from("lms-materials").remove(storagePathsToRemove);
+        } catch {
+          // Non-blocking storage cleanup
+        }
       }
       await logActivity(current.user.id, "deleted_subject", "subject", subjectId);
       if (stateRef.current.selectedCourse === subjectId) {
@@ -1366,8 +1365,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         showError("Deadline year must be between 2000 and 2040.");
         return false;
       }
-      if (!Number.isFinite(input.max_points) || input.max_points <= 0) {
-        showError("Maximum score must be greater than zero.");
+      if (!Number.isFinite(input.max_points) || input.max_points <= 0 || input.max_points > 100000) {
+        showError("Maximum score must be between 1 and 100,000.");
         return false;
       }
       const accountRequestId = accountRequest.current;
@@ -2058,7 +2057,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       .from("lms_notifications")
       .update({ is_read: true, read_at: new Date().toISOString() })
       .eq("user_id", current.user.id)
-      .is("read_at", null);
+      .or("read_at.is.null,is_read.eq.false");
     if (error) {
       showError(error.message);
       return;
