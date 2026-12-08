@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { db } from "../lib/supabase";
 import {
   displayName,
@@ -268,6 +269,26 @@ function isAuthCallbackHash(hash: string): boolean {
   );
 }
 
+function clearAuthCallbackUrl(): void {
+  if (typeof window === "undefined") return;
+  const { pathname, search, hash } = window.location;
+  const hasCallbackHash = isAuthCallbackHash(hash || "");
+  const params = new URLSearchParams(search || "");
+  const hadAuthQuery =
+    params.has("type") || params.has("code") || params.has("token_hash") || params.has("error");
+  if (!hasCallbackHash && !hadAuthQuery) return;
+  if (hadAuthQuery) {
+    params.delete("type");
+    params.delete("code");
+    params.delete("token_hash");
+    params.delete("error");
+    params.delete("error_description");
+  }
+  const nextSearch = params.toString();
+  const nextUrl = `${pathname}${nextSearch ? `?${nextSearch}` : ""}${hasCallbackHash ? "#dashboard" : hash || ""}`;
+  window.history.replaceState(null, "", nextUrl);
+}
+
 function parseHashLocation(): { view: View; selectedCourse: string | null } | null {
   if (typeof window === "undefined") return null;
   const rawHash = window.location.hash || "";
@@ -418,6 +439,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const signOutEpochRef = useRef(0);
   const authTransitioningRef = useRef(false);
   const explicitSignOutRef = useRef(false);
+  const lastExplicitSignInAtRef = useRef(0);
+  const lastSessionRef = useRef<Session | null>(null);
   const syncedRemindersForUser = useRef<string | null>(null);
 
   const update = useCallback(
@@ -528,13 +551,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
-  const resetWorkspace = useCallback(() => {
+  const resetWorkspace = useCallback((closeAuth = false) => {
     workspaceRequest.current += 1;
     accountRequest.current += 1;
     signOutEpochRef.current += 1;
+    lastSessionRef.current = null;
     const next = { ...initialState(), recentSearches: readRecentSearches() };
     stateRef.current = next;
     setState(next);
+    if (closeAuth) {
+      setAuthPageOpen(false);
+    }
     setModal(null);
     setSearchOpenState(false);
     setBooting(false);
@@ -572,6 +599,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (data.session?.user) {
+          lastSessionRef.current = data.session;
           const hashIndicatesRecovery =
             window.location.hash.includes("type=recovery") ||
             window.location.search.includes("type=recovery");
@@ -582,10 +610,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           } else {
             adoptUser(data.session.user, hashIndicatesRecovery);
           }
+          if (!hashIndicatesRecovery && isAuthCallbackHash(window.location.hash || "")) {
+            clearAuthCallbackUrl();
+          }
           return;
         }
         if (!error && !stateRef.current.user) {
-          resetWorkspace();
+          resetWorkspace(false);
         } else {
           setBooting(false);
         }
@@ -595,7 +626,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (!stateRef.current.user) {
-          resetWorkspace();
+          resetWorkspace(false);
         } else {
           setBooting(false);
         }
@@ -608,11 +639,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       authRequest.current += 1;
       if (event === "PASSWORD_RECOVERY" && session?.user) {
         explicitSignOutRef.current = false;
+        lastSessionRef.current = session;
         adoptUser(session.user, true);
         return;
       }
       if (session?.user) {
         explicitSignOutRef.current = false;
+        lastSessionRef.current = session;
         if (stateRef.current.user?.id !== session.user.id) {
           adoptUser(session.user, false);
         } else {
@@ -622,6 +655,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           setBooting(false);
           if (event === "USER_UPDATED") void refresh();
         }
+        if (isAuthCallbackHash(window.location.hash || "")) {
+          clearAuthCallbackUrl();
+        }
         return;
       }
 
@@ -630,27 +666,57 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       }
 
       if (event === "SIGNED_OUT") {
-        if (explicitSignOutRef.current || !stateRef.current.user) {
+        if (explicitSignOutRef.current) {
           explicitSignOutRef.current = false;
-          resetWorkspace();
+          resetWorkspace(true);
           return;
         }
-        void db.auth
-          .getSession()
-          .then(({ data }) => {
-            if (!active || authTransitioningRef.current) return;
-            if (!data.session?.user) {
-              resetWorkspace();
+        if (!stateRef.current.user) {
+          resetWorkspace(false);
+          return;
+        }
+        const expectedUserId = stateRef.current.user.id;
+        void (async () => {
+          try {
+            const { data } = await db.auth.getSession();
+            if (!active || authTransitioningRef.current || explicitSignOutRef.current) return;
+            if (data.session?.user) {
+              lastSessionRef.current = data.session;
+              return;
             }
-          })
-          .catch(() => {
-            // Keep active session intact on transient lock/read failures
-          });
+            const recentLogin = Date.now() - lastExplicitSignInAtRef.current < 10000;
+            const cached = lastSessionRef.current;
+            if (
+              recentLogin &&
+              cached &&
+              cached.user?.id === expectedUserId &&
+              cached.access_token &&
+              cached.refresh_token
+            ) {
+              const restored = await db.auth.setSession({
+                access_token: cached.access_token,
+                refresh_token: cached.refresh_token,
+              });
+              if (restored.data.session?.user) {
+                lastSessionRef.current = restored.data.session;
+                return;
+              }
+            }
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            if (!active || authTransitioningRef.current || explicitSignOutRef.current) return;
+            const recheck = await db.auth.getSession();
+            if (!recheck.data.session?.user && stateRef.current.user?.id === expectedUserId) {
+              resetWorkspace(true);
+            }
+          } catch {
+            // Keep active session intact on transient storage/network errors
+          }
+        })();
         return;
       }
 
       if (event === "INITIAL_SESSION" && !stateRef.current.user) {
-        resetWorkspace();
+        resetWorkspace(false);
       } else {
         setBooting(false);
       }
@@ -740,37 +806,51 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           error: gate.error || "Too many sign-in attempts. Please wait a moment.",
         };
       }
-      const signOutEpoch = signOutEpochRef.current;
       authRequest.current += 1;
       authTransitioningRef.current = true;
       explicitSignOutRef.current = false;
       try {
+        // Ensure initial session recovery finishes before signing in so an old expired
+        // refresh token cleanup cannot fire SIGNED_OUT after the new login completes.
+        await db.auth.getSession().catch(() => null);
+        const signOutEpoch = signOutEpochRef.current;
+
         const { data, error } = await db.auth.signInWithPassword({
           email: trimmedEmail,
           password,
         });
         if (signOutEpochRef.current !== signOutEpoch) {
-          return { ok: false, error: "Session changed during sign-in." };
+          return { ok: false, error: "Session changed during sign-in. Please try again." };
         }
         if (error) {
           return { ok: false, error: friendlyAuthError(error.message) };
         }
-        if (data.user) {
-          void checkAuthRateLimit("signin", trimmedEmail, "reset");
-          if (stateRef.current.user?.id === data.user.id) {
-            const next = { ...stateRef.current, user: data.user };
-            stateRef.current = next;
-            setState(next);
-            setAuthPageOpen(false);
-            setModal(null);
-            if (!stateRef.current.loading) {
-              void refresh();
-            }
-          } else {
-            adoptUser(data.user);
-          }
+        if (!data.user || !data.session) {
+          return {
+            ok: false,
+            error: "Could not start your login session. Please try again.",
+          };
         }
+        lastExplicitSignInAtRef.current = Date.now();
+        lastSessionRef.current = data.session;
+        void checkAuthRateLimit("signin", trimmedEmail, "reset");
+        if (stateRef.current.user?.id === data.user.id) {
+          const next = { ...stateRef.current, user: data.user };
+          stateRef.current = next;
+          setState(next);
+          setBooting(false);
+          setAuthPageOpen(false);
+          setModal(null);
+          if (!stateRef.current.loading) {
+            void refresh();
+          }
+        } else {
+          adoptUser(data.user);
+        }
+        clearAuthCallbackUrl();
         return { ok: true };
+      } catch (err) {
+        return { ok: false, error: friendlyAuthError(errorMessage(err)) };
       } finally {
         authTransitioningRef.current = false;
       }
@@ -810,11 +890,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      const signOutEpoch = signOutEpochRef.current;
       authRequest.current += 1;
       authTransitioningRef.current = true;
       explicitSignOutRef.current = false;
       try {
+        await db.auth.getSession().catch(() => null);
+        const signOutEpoch = signOutEpochRef.current;
+
         const { data, error } = await db.auth.signUp({
           email: trimmedEmail,
           password: input.password,
@@ -830,7 +912,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           },
         });
         if (signOutEpochRef.current !== signOutEpoch) {
-          return { status: "error", error: "Authentication state changed." };
+          return { status: "error", error: "Authentication state changed. Please try again." };
         }
         if (error) {
           return { status: "error", error: friendlyAuthError(error.message) };
@@ -848,10 +930,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           return { status: "confirm" };
         }
 
+        lastExplicitSignInAtRef.current = Date.now();
+        lastSessionRef.current = data.session;
         if (data.user && stateRef.current.user?.id !== data.user.id) {
           adoptUser(data.user);
         }
         return { status: "signed-in" };
+      } catch (err) {
+        return { status: "error", error: friendlyAuthError(errorMessage(err)) };
       } finally {
         authTransitioningRef.current = false;
       }
@@ -872,14 +958,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           error: gate.error || "Too many resend requests. Please wait a moment.",
         };
       }
-      const { error } = await db.auth.resend({
-        type: "signup",
-        email: trimmedEmail,
-        options: { emailRedirectTo: window.location.origin },
-      });
-      if (error) return { ok: false, error: friendlyAuthError(error.message) };
-      notify("Verification email sent. Please check your inbox and spam folder.");
-      return { ok: true };
+      try {
+        const { error } = await db.auth.resend({
+          type: "signup",
+          email: trimmedEmail,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (error) return { ok: false, error: friendlyAuthError(error.message) };
+        notify("Verification email sent. Please check your inbox and spam folder.");
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: friendlyAuthError(errorMessage(err)) };
+      }
     },
     [notify],
   );
@@ -897,11 +987,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           error: gate.error || "Too many password reset requests. Please wait a moment.",
         };
       }
-      const { error } = await db.auth.resetPasswordForEmail(trimmedEmail, {
-        redirectTo: window.location.origin,
-      });
-      if (error) return { ok: false, error: friendlyAuthError(error.message) };
-      return { ok: true };
+      try {
+        const { error } = await db.auth.resetPasswordForEmail(trimmedEmail, {
+          redirectTo: window.location.origin,
+        });
+        if (error) return { ok: false, error: friendlyAuthError(error.message) };
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: friendlyAuthError(errorMessage(err)) };
+      }
     },
     [],
   );
@@ -916,20 +1010,25 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             "Password must be at least 8 characters and include uppercase, lowercase, and a number.",
         };
       }
-      const { error } = await db.auth.updateUser({ password: newPassword });
-      if (error) return { ok: false, error: friendlyAuthError(error.message) };
-      setAuthPageOpen(false);
-      update({ authMode: "signin" });
-      notify("Password updated successfully.");
-      return { ok: true };
+      try {
+        const { error } = await db.auth.updateUser({ password: newPassword });
+        if (error) return { ok: false, error: friendlyAuthError(error.message) };
+        clearAuthCallbackUrl();
+        setAuthPageOpen(false);
+        update({ authMode: "signin" });
+        notify("Password updated successfully.");
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: friendlyAuthError(errorMessage(err)) };
+      }
     },
     [notify, update],
   );
 
   const signOut = useCallback(async () => {
     explicitSignOutRef.current = true;
-    resetWorkspace();
-    setAuthPageOpen(false);
+    lastExplicitSignInAtRef.current = 0;
+    resetWorkspace(true);
     const signOutEpoch = signOutEpochRef.current;
     try {
       const { error } = await db.auth.signOut({ scope: "local" });

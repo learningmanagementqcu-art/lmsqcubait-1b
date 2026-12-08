@@ -1,3 +1,4 @@
+import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useWorkspace } from "./app/WorkspaceContext";
 import { AppShell } from "./components/AppShell";
 import { SearchOverlay, SearchShortcut } from "./components/SearchOverlay";
@@ -6,6 +7,49 @@ import { ModalRouter } from "./features/forms/ModalRouter";
 import { AuthPage } from "./pages/AuthPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { PublicPage } from "./pages/PublicPage";
+
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: "" };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || "Unexpected rendering error." };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("EduVance UI error:", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#f6f8f6] px-4">
+          <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 text-center">
+            <h1 className="text-lg font-bold text-slate-900">Something interrupted your view</h1>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Your session is safe. Reload the workspace to continue from where you left off.
+            </p>
+            {this.state.message && (
+              <p className="text-[11px] font-mono text-slate-500 bg-slate-50 rounded-lg p-2 break-words">
+                {this.state.message}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="w-full h-10 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors"
+            >
+              Reload EduVance
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function Toast() {
   const { toast } = useWorkspace();
@@ -56,12 +100,12 @@ export default function App() {
   }
 
   return (
-    <>
+    <AppErrorBoundary>
       {body}
       <ModalRouter />
       <SearchOverlay />
       <SearchShortcut />
       <Toast />
-    </>
+    </AppErrorBoundary>
   );
 }
